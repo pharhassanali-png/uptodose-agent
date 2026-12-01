@@ -347,11 +347,20 @@ def cmd_poll(tg=None):
     updates = tg.call("getUpdates", offset=offset, timeout=0,
                       allowed_updates=["callback_query", "message"])
     posts = load_posts()
+    log(f"telegram: {len(updates)} new update(s)")
     for u in updates:
         offset = max(offset, u["update_id"] + 1)
         cq = u.get("callback_query")
         msg = u.get("message")
-        if msg and str(msg.get("chat", {}).get("id")) == tg.chat and msg.get("text", "").startswith("/status"):
+        if msg and str(msg.get("chat", {}).get("id")) != tg.chat:
+            log("telegram: message from a chat that is not TELEGRAM_CHAT_ID — ignored")
+            try:
+                tg.call("sendMessage", chat_id=msg["chat"]["id"],
+                        text="⛔ هذا البوت خاص. إذا كنت صاحبه: رقمك لا يطابق TELEGRAM_CHAT_ID في GitHub.")
+            except RuntimeError:
+                pass
+            continue
+        if msg and msg.get("text", "").startswith("/status"):
             lines = [f"{p.status.get('state', 'new'):18} {p.slug}" for p in posts] or ["لا توجد منشورات"]
             tg.send("الحالة:\n" + "\n".join(lines))
             continue
