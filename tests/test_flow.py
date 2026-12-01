@@ -154,6 +154,6 @@ kinds = [(u.rsplit("/", 1)[1], d.get("media_type"), d.get("is_carousel_item")) f
 assert kinds == [("media", None, "true"), ("media", None, "true"),
                  ("media", "CAROUSEL", None), ("media_publish", None, None)], kinds
 assert reqs[2][2]["children"] == "c1,c2" and reqs[3][2]["creation_id"] == "c3"
-assert all(u.startswith("https://graph.instagram.com/v25.0/999/") for _, u, _ in reqs)
+assert all(u.startswith("https://graph.facebook.com/v25.0/999/") for _, u, _ in reqs)
 print("9 ✓ Instagram carousel API sequence correct")
 print("\nALL TESTS PASSED")

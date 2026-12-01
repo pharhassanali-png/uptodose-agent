@@ -17,8 +17,11 @@ jobs:
       - name: Refresh token and store it as the new secret
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_API: ${{ vars.IG_API }}
           GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
           python agent/agent.py refresh
-          gh secret set IG_ACCESS_TOKEN --repo "$GITHUB_REPOSITORY" < new_token.txt
-          rm -f new_token.txt
+          if [ -f new_token.txt ]; then
+            gh secret set IG_ACCESS_TOKEN --repo "$GITHUB_REPOSITORY" < new_token.txt
+            rm -f new_token.txt
+          fi

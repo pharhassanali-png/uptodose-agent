@@ -33,8 +33,11 @@ import yaml
 ROOT = Path(os.environ.get("AGENT_ROOT", Path(__file__).resolve().parent.parent))
 POSTS = ROOT / "posts"
 STATE = ROOT / "state"
-IG_API = os.environ.get("IG_API", "https://graph.instagram.com/v25.0")
+# New Meta apps use "Unified login": a never-expiring system-user token on graph.facebook.com.
+# Older apps with "Instagram login" use graph.instagram.com and a 60-day token (set IG_API for those).
+IG_API = os.environ.get("IG_API", "").strip() or "https://graph.facebook.com/v25.0"
 IG_HOST = IG_API.rsplit("/", 1)[0]
+UNIFIED = "graph.facebook.com" in IG_API
 TZ = dt.timezone(dt.timedelta(hours=3))  # Baghdad
 IMAGE_EXT = {".jpg", ".jpeg"}
 VIDEO_EXT = {".mp4", ".mov"}
@@ -217,14 +220,23 @@ class Telegram:
 class Instagram:
     def __init__(self):
         self.token = env("IG_ACCESS_TOKEN")
-        self.user = env("IG_USER_ID", required=False) or "me"
+        self.user = env("IG_USER_ID", required=False)
         expected = env("IG_USERNAME", required=False).lstrip("@").lower()
-        if self.user == "me" or expected:
+        if UNIFIED:
+            if not self.user:
+                accounts = self.get("me/assigned_instagram_accounts", fields="id,username").get("data", [])
+                match = [a for a in accounts if not expected or a.get("username", "").lower() == expected]
+                if len(match) != 1:
+                    names = ", ".join("@" + a.get("username", "?") for a in accounts) or "لا يوجد"
+                    raise RuntimeError(f"لم أحدد حساب إنستغرام من الرمز (الحسابات: {names}) — أضف IG_USER_ID")
+                self.user = match[0]["id"]
+            username = self.get(self.user, fields="username").get("username", "")
+        else:
             me = self.get("me", fields="user_id,username")
-            if expected and me.get("username", "").lower() != expected:
-                raise RuntimeError(f"الرمز يخص حساب @{me.get('username')} وليس @{expected} — أوقفت النشر")
-            if self.user == "me":
-                self.user = me["user_id"]
+            self.user = self.user or me["user_id"]
+            username = me.get("username", "")
+        if expected and username.lower() != expected:
+            raise RuntimeError(f"الرمز يخص حساب @{username} وليس @{expected} — أوقفت النشر")
 
     def _check(self, r):
         try:
@@ -439,6 +451,9 @@ def cmd_publish(tg=None, ig=None):
 
 
 def cmd_refresh():
+    if UNIFIED:
+        log("Unified login system-user token does not expire — nothing to refresh")
+        return
     token = env("IG_ACCESS_TOKEN")
     r = requests.get(f"{IG_HOST}/refresh_access_token",
                      params={"grant_type": "ig_refresh_token", "access_token": token},
