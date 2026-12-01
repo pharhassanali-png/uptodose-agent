@@ -1,0 +1,24 @@
+name: Refresh Instagram token
+
+on:
+  schedule:
+    - cron: "17 6 1,15 * *"    # 1st and 15th of each month (token lasts 60 days)
+  workflow_dispatch:
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r agent/requirements.txt
+      - name: Refresh token and store it as the new secret
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          python agent/agent.py refresh
+          gh secret set IG_ACCESS_TOKEN --repo "$GITHUB_REPOSITORY" < new_token.txt
+          rm -f new_token.txt

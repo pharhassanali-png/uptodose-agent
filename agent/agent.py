@@ -1,0 +1,459 @@
+#!/usr/bin/env python3
+"""
+وكيل نشر إنستغرام مع موافقة بشرية عبر تيليغرام.
+Instagram publishing agent with human approval via Telegram.
+
+Commands:
+  validate   check every post folder (run before pushing a new post)
+  poll       read approve / reject / retry taps from Telegram
+  review     send new or changed posts to Telegram for approval
+  publish    publish approved posts whose time has come
+  run        poll + review + publish (what the scheduled workflow runs)
+  refresh    refresh the long-lived Instagram token (writes it to new_token.txt)
+
+Safety rules built in:
+  * nothing is published unless the owner tapped "approve" in Telegram;
+  * approval is tied to a fingerprint of the caption + media: any change after
+    approval cancels it and asks again;
+  * only the configured TELEGRAM_CHAT_ID can approve;
+  * a post interrupted mid-publish is never retried automatically (no duplicates).
+"""
+import datetime as dt
+import hashlib
+import json
+import os
+import sys
+import time
+import urllib.parse
+from pathlib import Path
+
+import requests
+import yaml
+
+ROOT = Path(os.environ.get("AGENT_ROOT", Path(__file__).resolve().parent.parent))
+POSTS = ROOT / "posts"
+STATE = ROOT / "state"
+IG_API = os.environ.get("IG_API", "https://graph.instagram.com/v25.0")
+IG_HOST = IG_API.rsplit("/", 1)[0]
+TZ = dt.timezone(dt.timedelta(hours=3))  # Baghdad
+IMAGE_EXT = {".jpg", ".jpeg"}
+VIDEO_EXT = {".mp4", ".mov"}
+TYPES = {"image", "carousel", "reel"}
+HTTP_TIMEOUT = 60
+
+
+# ---------------------------------------------------------------- helpers
+def log(msg):
+    print(f"[{dt.datetime.now(TZ):%Y-%m-%d %H:%M}] {msg}", flush=True)
+
+
+def env(name, required=True):
+    val = os.environ.get(name, "").strip()
+    if required and not val:
+        sys.exit(f"Missing environment variable / secret: {name}")
+    return val
+
+
+def now():
+    return dt.datetime.now(TZ)
+
+
+def parse_time(value):
+    if isinstance(value, dt.datetime):
+        return value if value.tzinfo else value.replace(tzinfo=TZ)
+    if isinstance(value, dt.date):
+        return dt.datetime(value.year, value.month, value.day, tzinfo=TZ)
+    text = str(value).strip().replace("T", " ")
+    for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d"):
+        try:
+            return dt.datetime.strptime(text, fmt).replace(tzinfo=TZ)
+        except ValueError:
+            pass
+    raise ValueError(f"publish_at غير مفهوم: {value!r} (الصيغة: 2026-12-05 19:00)")
+
+
+class Post:
+    def __init__(self, folder: Path):
+        self.dir = folder
+        self.slug = folder.name
+        self.meta = yaml.safe_load((folder / "post.yaml").read_text(encoding="utf-8")) or {}
+        self.status_file = folder / "status.json"
+        self.status = (json.loads(self.status_file.read_text(encoding="utf-8"))
+                       if self.status_file.exists() else {"state": "new"})
+
+    # content
+    @property
+    def type(self):
+        return str(self.meta.get("type", "")).lower()
+
+    @property
+    def media(self):
+        return [str(m) for m in (self.meta.get("media") or [])]
+
+    @property
+    def caption(self):
+        return str(self.meta.get("caption", "")).strip()
+
+    @property
+    def title(self):
+        return str(self.meta.get("title", self.slug))
+
+    @property
+    def publish_at(self):
+        return parse_time(self.meta["publish_at"])
+
+    def fingerprint(self):
+        h = hashlib.sha256((self.dir / "post.yaml").read_bytes())
+        for m in self.media + ([self.meta["cover"]] if self.meta.get("cover") else []):
+            h.update(m.encode())
+            h.update((self.dir / m).read_bytes())
+        return h.hexdigest()
+
+    def errors(self):
+        e = []
+        if not self.slug.isascii() or " " in self.slug:
+            e.append("اسم المجلد يجب أن يكون بالإنجليزية وبدون مسافات (مثال: 2026-12-05-cold-antibiotics)")
+        if self.type not in TYPES:
+            e.append(f"type يجب أن يكون واحداً من {sorted(TYPES)}")
+        if not self.caption:
+            e.append("caption فارغ")
+        elif len(self.caption) > 2200:
+            e.append(f"caption أطول من 2200 حرف ({len(self.caption)})")
+        if self.caption.count("#") > 30:
+            e.append("أكثر من 30 هاشتاك")
+        try:
+            self.publish_at
+        except (KeyError, ValueError) as ex:
+            e.append(f"publish_at: {ex}")
+        n = len(self.media)
+        if self.type == "image" and n != 1:
+            e.append("منشور image يحتاج صورة واحدة")
+        if self.type == "carousel" and not 2 <= n <= 10:
+            e.append("الكاروسيل يحتاج من 2 إلى 10 ملفات")
+        if self.type == "reel" and n != 1:
+            e.append("الريل يحتاج فيديو واحد")
+        for m in self.media:
+            p = self.dir / m
+            ext = p.suffix.lower()
+            if not p.exists():
+                e.append(f"الملف غير موجود: {m}")
+            elif self.type == "reel" and ext not in VIDEO_EXT:
+                e.append(f"الريل يجب أن يكون MP4/MOV: {m}")
+            elif self.type != "reel" and ext not in IMAGE_EXT:
+                e.append(f"إنستغرام يقبل صور JPEG فقط: {m}")
+            elif not m.isascii() or " " in m:
+                e.append(f"اسم الملف يجب أن يكون بالإنجليزية وبدون مسافات: {m}")
+        if self.meta.get("scientific_review") != "verified":
+            e.append("scientific_review ليس verified — لن يُرسل للموافقة قبل اكتمال المراجعة العلمية")
+        return e
+
+    def save(self, **changes):
+        self.status.update(changes)
+        self.status["updated_at"] = now().isoformat(timespec="minutes")
+        self.status_file.write_text(json.dumps(self.status, ensure_ascii=False, indent=2) + "\n",
+                                    encoding="utf-8")
+
+    def media_url(self, name):
+        base = env("MEDIA_BASE_URL").rstrip("/")
+        return f"{base}/posts/{urllib.parse.quote(self.slug)}/{urllib.parse.quote(name)}"
+
+
+def load_posts():
+    if not POSTS.exists():
+        return []
+    return [Post(d) for d in sorted(POSTS.iterdir()) if (d / "post.yaml").exists()]
+
+
+# ---------------------------------------------------------------- Telegram
+class Telegram:
+    def __init__(self):
+        self.token = env("TELEGRAM_BOT_TOKEN")
+        self.chat = env("TELEGRAM_CHAT_ID")
+
+    def call(self, method, files=None, **params):
+        url = f"https://api.telegram.org/bot{self.token}/{method}"
+        data = {k: (json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else v)
+                for k, v in params.items()}
+        r = requests.post(url, data=data, files=files, timeout=HTTP_TIMEOUT)
+        body = r.json()
+        if not body.get("ok"):
+            raise RuntimeError(f"Telegram {method}: {body.get('description')}")
+        return body["result"]
+
+    def send(self, text, buttons=None, reply_to=None):
+        params = {"chat_id": self.chat, "text": text[:4096]}
+        if buttons:
+            params["reply_markup"] = {"inline_keyboard": buttons}
+        if reply_to:
+            params["reply_to_message_id"] = reply_to
+        return self.call("sendMessage", **params)
+
+    def send_preview(self, post: Post):
+        """Send the actual slides / video so the owner approves what will be posted."""
+        if post.type == "reel":
+            with open(post.dir / post.media[0], "rb") as f:
+                self.call("sendVideo", files={"video": f}, chat_id=self.chat,
+                          caption=f"🎬 {post.title}")
+            return
+        handles, group = [], []
+        try:
+            for i, m in enumerate(post.media):
+                f = open(post.dir / m, "rb")
+                handles.append(f)
+                group.append({"type": "photo", "media": f"attach://f{i}"})
+            group[0]["caption"] = f"🖼 {post.title} ({len(group)} شرائح)"
+            files = {f"f{i}": h for i, h in enumerate(handles)}
+            if len(group) == 1:
+                self.call("sendPhoto", files={"photo": handles[0]}, chat_id=self.chat,
+                          caption=group[0]["caption"])
+            else:
+                self.call("sendMediaGroup", files=files, chat_id=self.chat, media=group)
+        finally:
+            for h in handles:
+                h.close()
+
+
+# ---------------------------------------------------------------- Instagram
+class Instagram:
+    def __init__(self):
+        self.token = env("IG_ACCESS_TOKEN")
+        self.user = env("IG_USER_ID", required=False) or "me"
+        expected = env("IG_USERNAME", required=False).lstrip("@").lower()
+        if self.user == "me" or expected:
+            me = self.get("me", fields="user_id,username")
+            if expected and me.get("username", "").lower() != expected:
+                raise RuntimeError(f"الرمز يخص حساب @{me.get('username')} وليس @{expected} — أوقفت النشر")
+            if self.user == "me":
+                self.user = me["user_id"]
+
+    def _check(self, r):
+        try:
+            body = r.json()
+        except ValueError:
+            body = {"error": {"message": r.text[:300]}}
+        if r.status_code >= 400 or "error" in body:
+            err = body.get("error", {})
+            raise RuntimeError(f"Instagram API: {err.get('message')} (code {err.get('code')})")
+        return body
+
+    def get(self, path, **params):
+        params["access_token"] = self.token
+        return self._check(requests.get(f"{IG_API}/{path}", params=params, timeout=HTTP_TIMEOUT))
+
+    def post(self, path, **params):
+        params["access_token"] = self.token
+        return self._check(requests.post(f"{IG_API}/{path}", data=params, timeout=HTTP_TIMEOUT))
+
+    def wait_ready(self, container_id, video=False):
+        tries = 30 if video else 10
+        for _ in range(tries):
+            status = self.get(container_id, fields="status_code,status").get("status_code")
+            if status in ("FINISHED", "PUBLISHED"):
+                return
+            if status in ("ERROR", "EXPIRED"):
+                detail = self.get(container_id, fields="status").get("status", "")
+                raise RuntimeError(f"Instagram رفض الملف ({status}) {detail}")
+            time.sleep(20 if video else 5)
+        raise RuntimeError("انتهت مهلة معالجة الملف في إنستغرام")
+
+    def publish(self, post: Post):
+        uid = self.user
+        if post.type == "image":
+            c = self.post(f"{uid}/media", image_url=post.media_url(post.media[0]),
+                          caption=post.caption)["id"]
+            self.wait_ready(c)
+        elif post.type == "carousel":
+            children = []
+            for m in post.media:
+                cid = self.post(f"{uid}/media", image_url=post.media_url(m),
+                                is_carousel_item="true")["id"]
+                children.append(cid)
+            for cid in children:
+                self.wait_ready(cid)
+            c = self.post(f"{uid}/media", media_type="CAROUSEL",
+                          children=",".join(children), caption=post.caption)["id"]
+            self.wait_ready(c)
+        else:  # reel
+            params = dict(media_type="REELS", video_url=post.media_url(post.media[0]),
+                          caption=post.caption, share_to_feed="true")
+            if post.meta.get("cover"):
+                params["cover_url"] = post.media_url(post.meta["cover"])
+            c = self.post(f"{uid}/media", **params)["id"]
+            self.wait_ready(c, video=True)
+        media_id = self.post(f"{uid}/media_publish", creation_id=c)["id"]
+        try:
+            link = self.get(media_id, fields="permalink").get("permalink", "")
+        except RuntimeError:
+            link = ""
+        return media_id, link
+
+
+# ---------------------------------------------------------------- commands
+def cmd_validate():
+    posts = load_posts()
+    bad = 0
+    for p in posts:
+        errs = p.errors()
+        print(f"{'✅' if not errs else '⚠️'} {p.slug}")
+        for e in errs:
+            print(f"    - {e}")
+        bad += bool(errs)
+    print(f"{len(posts)} منشور، {bad} يحتاج تصحيحاً")
+    return bad == 0
+
+
+def buttons_for(fp):
+    short = fp[:16]
+    return [[{"text": "✅ موافق — انشر في الموعد", "callback_data": f"ok:{short}"},
+             {"text": "❌ رفض", "callback_data": f"no:{short}"}]]
+
+
+def cmd_review(tg=None):
+    tg = tg or Telegram()
+    for p in load_posts():
+        state = p.status.get("state")
+        if state in ("published", "publishing"):
+            continue
+        errs = p.errors()
+        if errs:
+            if state != "draft" or p.status.get("errors") != errs:
+                p.save(state="draft", errors=errs)
+            continue
+        fp = p.fingerprint()
+        if state in ("awaiting_approval", "approved", "rejected", "failed") and p.status.get("hash") == fp:
+            continue  # nothing changed since last time
+        note = ""
+        if state == "approved":
+            note = "⚠️ تغيّر المحتوى بعد موافقتك، لذلك أُلغيت الموافقة السابقة.\n\n"
+        tg.send_preview(p)
+        text = (f"{note}📝 منشور جديد بانتظار موافقتك\n"
+                f"العنوان: {p.title}\nالنوع: {p.type}\n"
+                f"موعد النشر: {p.publish_at:%Y-%m-%d %H:%M} (بغداد)\n"
+                f"─────────\n{p.caption}")
+        msg = tg.send(text, buttons=buttons_for(fp))
+        p.save(state="awaiting_approval", hash=fp, errors=[], telegram_message_id=msg["message_id"])
+        log(f"sent for approval: {p.slug}")
+
+
+def _offset_file():
+    STATE.mkdir(exist_ok=True)
+    return STATE / "telegram_offset.json"
+
+
+def cmd_poll(tg=None):
+    tg = tg or Telegram()
+    of = _offset_file()
+    offset = json.loads(of.read_text())["offset"] if of.exists() else 0
+    updates = tg.call("getUpdates", offset=offset, timeout=0,
+                      allowed_updates=["callback_query", "message"])
+    posts = load_posts()
+    for u in updates:
+        offset = max(offset, u["update_id"] + 1)
+        cq = u.get("callback_query")
+        msg = u.get("message")
+        if msg and str(msg.get("chat", {}).get("id")) == tg.chat and msg.get("text", "").startswith("/status"):
+            lines = [f"{p.status.get('state', 'new'):18} {p.slug}" for p in posts] or ["لا توجد منشورات"]
+            tg.send("الحالة:\n" + "\n".join(lines))
+            continue
+        if not cq:
+            continue
+        if str(cq["from"]["id"]) != tg.chat:
+            tg.call("answerCallbackQuery", callback_query_id=cq["id"], text="غير مصرح")
+            log(f"ignored tap from unauthorised user {cq['from']['id']}")
+            continue
+        action, _, short = cq.get("data", "").partition(":")
+        post = next((p for p in posts if p.status.get("hash", "").startswith(short)), None)
+        reply = "هذا الطلب قديم أو تغيّر المحتوى — راجع الرسالة الأحدث"
+        if post:
+            fp = post.fingerprint()
+            state = post.status.get("state")
+            if fp != post.status.get("hash"):
+                pass  # content changed; review() will send a fresh request
+            elif action == "ok" and state == "awaiting_approval":
+                post.save(state="approved", approved_at=now().isoformat(timespec="minutes"))
+                reply = f"تمت الموافقة ✅ سيُنشر {post.publish_at:%Y-%m-%d %H:%M}"
+            elif action == "no" and state == "awaiting_approval":
+                post.save(state="rejected")
+                reply = "تم الرفض ❌ عدّل المنشور وسيُرسل لك من جديد"
+            elif action == "retry" and state == "failed":
+                post.save(state="approved", error="")
+                reply = "سأعيد المحاولة في الدورة القادمة 🔁"
+        tg.call("answerCallbackQuery", callback_query_id=cq["id"], text=reply[:190])
+        try:
+            tg.call("editMessageReplyMarkup", chat_id=tg.chat,
+                    message_id=cq["message"]["message_id"], reply_markup={"inline_keyboard": []})
+        except RuntimeError:
+            pass
+        tg.send(reply, reply_to=cq["message"]["message_id"])
+    of.write_text(json.dumps({"offset": offset}))
+
+
+def cmd_publish(tg=None, ig=None):
+    tg = tg or Telegram()
+    due = []
+    for p in load_posts():
+        st = p.status.get("state")
+        if st == "publishing":
+            # interrupted mid-publish last time: never retry blindly (could duplicate)
+            p.save(state="failed", error="انقطع النشر في منتصفه — تأكد من الحساب قبل إعادة المحاولة")
+            tg.send(f"⚠️ {p.title}: انقطع النشر في منتصفه. افتح إنستغرام وتأكد هل نُشر، "
+                    f"وإذا لم يُنشر اضغط إعادة المحاولة.",
+                    buttons=[[{"text": "🔁 إعادة المحاولة", "callback_data": f"retry:{p.status['hash'][:16]}"}]])
+            continue
+        if st == "approved" and p.publish_at <= now():
+            due.append(p)
+    if not due:
+        return
+    try:
+        ig = ig or Instagram()
+    except Exception as ex:  # noqa: BLE001
+        tg.send(f"❌ لم أنشر شيئاً: {ex}")
+        log(f"Instagram setup failed: {ex}")
+        return
+    for p in due:
+        if p.errors() or p.fingerprint() != p.status.get("hash"):
+            continue  # changed after approval → review() cancels approval and asks again
+        p.save(state="publishing")
+        try:
+            media_id, link = ig.publish(p)
+        except Exception as ex:  # noqa: BLE001
+            p.save(state="failed", error=str(ex)[:500])
+            tg.send(f"❌ فشل نشر «{p.title}»\n{ex}",
+                    buttons=[[{"text": "🔁 إعادة المحاولة", "callback_data": f"retry:{p.status['hash'][:16]}"}]])
+            log(f"FAILED {p.slug}: {ex}")
+            continue
+        p.save(state="published", media_id=media_id, permalink=link,
+               published_at=now().isoformat(timespec="minutes"))
+        tg.send(f"🎉 تم نشر «{p.title}»\n{link}")
+        log(f"published {p.slug} → {link}")
+
+
+def cmd_refresh():
+    token = env("IG_ACCESS_TOKEN")
+    r = requests.get(f"{IG_HOST}/refresh_access_token",
+                     params={"grant_type": "ig_refresh_token", "access_token": token},
+                     timeout=HTTP_TIMEOUT)
+    body = r.json()
+    if "access_token" not in body:
+        sys.exit(f"refresh failed: {body.get('error', body)}")
+    Path("new_token.txt").write_text(body["access_token"])
+    log(f"token refreshed, valid for {int(body.get('expires_in', 0)) // 86400} days")
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "run"
+    if cmd == "validate":
+        sys.exit(0 if cmd_validate() else 1)
+    if cmd == "refresh":
+        return cmd_refresh()
+    tg = Telegram()
+    if cmd in ("poll", "run"):
+        cmd_poll(tg)
+    if cmd in ("publish", "run"):
+        cmd_publish(tg)  # publish before review so a just-approved post goes out now
+    if cmd in ("review", "run"):
+        cmd_review(tg)
+
+
+if __name__ == "__main__":
+    main()
