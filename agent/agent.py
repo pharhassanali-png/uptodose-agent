@@ -453,6 +453,25 @@ def cmd_publish(tg=None, ig=None):
         log(f"published {p.slug} → {link}")
 
 
+def cmd_check(tg=None):
+    """Connection test: verifies token + account and reads the publishing quota. Publishes nothing."""
+    tg = tg or Telegram()
+    try:
+        ig = Instagram()
+        name = ig.get(ig.user, fields="username").get("username", "?")
+        quota = ig.get(f"{ig.user}/content_publishing_limit", fields="quota_usage,config").get("data", [{}])[0]
+        used = quota.get("quota_usage", 0)
+        total = (quota.get("config") or {}).get("quota_total", "?")
+    except Exception as ex:  # noqa: BLE001
+        tg.send(f"❌ فحص الاتصال بإنستغرام فشل:\n{ex}")
+        log(f"check failed: {ex}")
+        sys.exit(1)
+    tg.send(f"✅ الاتصال بإنستغرام سليم\nالحساب: @{name}\n"
+            f"النشر عبر الـ API خلال آخر 24 ساعة: {used} من {total}\n"
+            f"(هذا فحص فقط — لم يُنشر أي شيء)")
+    log(f"check ok: @{name}, quota {used}/{total}")
+
+
 def cmd_refresh():
     if UNIFIED:
         log("Unified login system-user token does not expire — nothing to refresh")
@@ -474,6 +493,8 @@ def main():
         sys.exit(0 if cmd_validate() else 1)
     if cmd == "refresh":
         return cmd_refresh()
+    if cmd == "check":
+        return cmd_check()
     tg = Telegram()
     if cmd in ("poll", "run"):
         cmd_poll(tg)
