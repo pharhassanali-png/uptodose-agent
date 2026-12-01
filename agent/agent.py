@@ -35,7 +35,10 @@ POSTS = ROOT / "posts"
 STATE = ROOT / "state"
 # New Meta apps use "Unified login": a never-expiring system-user token on graph.facebook.com.
 # Older apps with "Instagram login" use graph.instagram.com and a 60-day token (set IG_API for those).
-IG_API = os.environ.get("IG_API", "").strip() or "https://graph.facebook.com/v25.0"
+IG_API = os.environ.get("IG_API", "").strip() or (
+    "https://graph.instagram.com/v25.0"          # Instagram-user tokens start with "IG"
+    if os.environ.get("IG_ACCESS_TOKEN", "").strip().startswith("IG")
+    else "https://graph.facebook.com/v25.0")
 IG_HOST = IG_API.rsplit("/", 1)[0]
 UNIFIED = "graph.facebook.com" in IG_API
 TZ = dt.timezone(dt.timedelta(hours=3))  # Baghdad
