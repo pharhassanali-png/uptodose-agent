@@ -344,6 +344,7 @@ def cmd_poll(tg=None):
     tg = tg or Telegram()
     of = _offset_file()
     offset = json.loads(of.read_text())["offset"] if of.exists() else 0
+    log(f"telegram bot: @{tg.call('getMe').get('username')}")
     updates = tg.call("getUpdates", offset=offset, timeout=0,
                       allowed_updates=["callback_query", "message"])
     posts = load_posts()
