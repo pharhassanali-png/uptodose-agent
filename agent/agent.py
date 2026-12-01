@@ -186,6 +186,12 @@ class Telegram:
             raise RuntimeError(f"Telegram {method}: {body.get('description')}")
         return body["result"]
 
+    def answer(self, callback_id, text):
+        try:
+            self.call("answerCallbackQuery", callback_query_id=callback_id, text=text)
+        except RuntimeError as ex:  # tap older than Telegram's answer window: harmless
+            log(f"telegram: could not answer tap ({ex})")
+
     def send(self, text, buttons=None, reply_to=None):
         params = {"chat_id": self.chat, "text": text[:4096]}
         if buttons:
@@ -367,6 +373,7 @@ def cmd_poll(tg=None):
     log(f"telegram: {len(updates)} new update(s)")
     for u in updates:
         offset = max(offset, u["update_id"] + 1)
+        of.write_text(json.dumps({"offset": offset}))
         cq = u.get("callback_query")
         msg = u.get("message")
         if msg and str(msg.get("chat", {}).get("id")) != tg.chat:
@@ -384,7 +391,7 @@ def cmd_poll(tg=None):
         if not cq:
             continue
         if str(cq["from"]["id"]) != tg.chat:
-            tg.call("answerCallbackQuery", callback_query_id=cq["id"], text="غير مصرح")
+            tg.answer(cq["id"], "غير مصرح")
             log(f"ignored tap from unauthorised user {cq['from']['id']}")
             continue
         action, _, short = cq.get("data", "").partition(":")
@@ -395,6 +402,8 @@ def cmd_poll(tg=None):
             state = post.status.get("state")
             if fp != post.status.get("hash"):
                 pass  # content changed; review() will send a fresh request
+            elif action == "ok" and state == "approved":
+                reply = f"تمت الموافقة ✅ سيُنشر {post.publish_at:%Y-%m-%d %H:%M}"
             elif action == "ok" and state == "awaiting_approval":
                 post.save(state="approved", approved_at=now().isoformat(timespec="minutes"))
                 reply = f"تمت الموافقة ✅ سيُنشر {post.publish_at:%Y-%m-%d %H:%M}"
@@ -404,7 +413,7 @@ def cmd_poll(tg=None):
             elif action == "retry" and state == "failed":
                 post.save(state="approved", error="")
                 reply = "سأعيد المحاولة في الدورة القادمة 🔁"
-        tg.call("answerCallbackQuery", callback_query_id=cq["id"], text=reply[:190])
+        tg.answer(cq["id"], reply[:190])
         try:
             tg.call("editMessageReplyMarkup", chat_id=tg.chat,
                     message_id=cq["message"]["message_id"], reply_markup={"inline_keyboard": []})
@@ -498,7 +507,10 @@ def main():
         return cmd_check()
     tg = Telegram()
     if cmd in ("poll", "run"):
-        cmd_poll(tg)
+        try:
+            cmd_poll(tg)
+        except Exception as ex:  # noqa: BLE001 — never let a Telegram hiccup block publishing
+            log(f"poll failed, continuing: {ex}")
     if cmd in ("publish", "run"):
         cmd_publish(tg)  # publish before review so a just-approved post goes out now
     if cmd in ("review", "run"):

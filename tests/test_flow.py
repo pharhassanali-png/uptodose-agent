@@ -156,4 +156,18 @@ assert kinds == [("media", None, "true"), ("media", None, "true"),
 assert reqs[2][2]["children"] == "c1,c2" and reqs[3][2]["creation_id"] == "c3"
 assert all(u.startswith("https://graph.facebook.com/v25.0/999/") for _, u, _ in reqs)
 print("9 ✓ Instagram carousel API sequence correct")
+# 10. stale tap: Telegram refuses to answer it, agent must not crash and must confirm
+class StaleTG(FakeTG):
+    def call(self, method, files=None, **p):
+        if method == "answerCallbackQuery":
+            raise RuntimeError("Bad Request: query is too old")
+        return super().call(method, files, **p)
+st = StaleTG()
+s2 = json.loads((post_dir / "status.json").read_text()); s2["state"] = "approved"
+(post_dir / "status.json").write_text(json.dumps(s2))
+st.sent.append(("sendMessage", {"reply_markup": 1}))
+st.tap(f"ok:{s2['hash'][:16]}")
+agent.cmd_poll(st)
+assert any("تمت الموافقة" in p.get("text", "") for m, p in st.sent if m == "sendMessage")
+print("10 ✓ stale tap answered gracefully, confirmation still sent")
 print("\nALL TESTS PASSED")
