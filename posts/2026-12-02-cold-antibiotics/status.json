@@ -4,5 +4,6 @@
   "errors": [],
   "telegram_message_id": 14,
   "updated_at": "2026-12-01T21:28+03:00",
-  "approved_at": "2026-12-01T21:28+03:00"
+  "approved_at": "2026-12-01T21:28+03:00",
+  "confirm_sent": true
 }

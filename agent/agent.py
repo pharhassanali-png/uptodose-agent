@@ -397,6 +397,7 @@ def cmd_poll(tg=None):
         action, _, short = cq.get("data", "").partition(":")
         post = next((p for p in posts if p.status.get("hash", "").startswith(short)), None)
         reply = "هذا الطلب قديم أو تغيّر المحتوى — راجع الرسالة الأحدث"
+        silent = False
         if post:
             fp = post.fingerprint()
             state = post.status.get("state")
@@ -404,8 +405,10 @@ def cmd_poll(tg=None):
                 pass  # content changed; review() will send a fresh request
             elif action == "ok" and state == "approved":
                 reply = f"تمت الموافقة ✅ سيُنشر {post.publish_at:%Y-%m-%d %H:%M}"
+                if post.status.get("confirm_sent"):
+                    silent = True  # repeated tap on an already-confirmed approval
             elif action == "ok" and state == "awaiting_approval":
-                post.save(state="approved", approved_at=now().isoformat(timespec="minutes"))
+                post.save(state="approved", approved_at=now().isoformat(timespec="minutes"), confirm_sent=True)
                 reply = f"تمت الموافقة ✅ سيُنشر {post.publish_at:%Y-%m-%d %H:%M}"
             elif action == "no" and state == "awaiting_approval":
                 post.save(state="rejected")
@@ -419,7 +422,10 @@ def cmd_poll(tg=None):
                     message_id=cq["message"]["message_id"], reply_markup={"inline_keyboard": []})
         except RuntimeError:
             pass
-        tg.send(reply, reply_to=cq["message"]["message_id"])
+        if not silent:
+            tg.send(reply, reply_to=cq["message"]["message_id"])
+            if post and post.status.get("state") == "approved":
+                post.save(confirm_sent=True)
     of.write_text(json.dumps({"offset": offset}))
 
 
