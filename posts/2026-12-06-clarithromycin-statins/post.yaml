@@ -1,0 +1,48 @@
+title: "Clinical Pearl: Clarithromycin + Statins"
+type: carousel
+media:
+  - slides/01.jpg
+  - slides/02.jpg
+  - slides/03.jpg
+  - slides/04.jpg
+  - slides/05.jpg
+  - slides/06.jpg
+  - slides/07.jpg
+  - slides/08.jpg
+publish_at: "2026-12-06 20:00"
+audience: pharmacists, pharmacy & medical students
+pillar: Drug–Drug Interactions · Clinical Pearls
+scientific_review: verified
+reviewed_on: "2026-12-02"
+caption: |
+  💊 Clinical Pearl | Clarithromycin + Statin
+
+  موسم التهابات الصدر = موسم وصف الكلاريثرومايسين… وهواية من مرضانا الكبار على ستاتين.
+  هذا التداخل يتكرر، والوقاية منه بسيطة 👇
+
+  🔬 الآلية: Clarithromycin يثبط CYP3A4 وOATP1B1/1B3، فيرتفع تركيز الستاتين ويزيد خطر myopathy وrhabdomyolysis.
+
+  📋 حسب الستاتين:
+  🔴 Simvastatin: ممنوع (Contraindicated)، ويتوقف طول الكورس
+  🟠 Atorvastatin: تجنّب، أو إيقاف مؤقت، أو لا يتجاوز 20 mg يومياً
+  🟡 Pravastatin: بحذر مع توعية المريض
+  🟢 Rosuvastatin / Fluvastatin: يمكن الاستمرار
+
+  ✅ البديل الأبسط إذا مناسب سريرياً: azithromycin، لأنه ما يثبط CYP3A4.
+  📊 بدراسة سكانية لكبار السن (Patel 2013): خطر دخول المستشفى بـ rhabdomyolysis تضاعف تقريباً (RR 2.17) مقارنة بالأزيثرومايسين، مع زيادة مطلقة صغيرة.
+
+  🧩 حالة: مريضة 72 سنة على simvastatin 40 mg انوصفلها clarithromycin لالتهاب رئوي. شنو توصيتك؟ اكتبها بالتعليقات 👇
+
+  📌 احفظها كمرجع سريع، وشاركها مع زملائك.
+
+  المحتوى لأغراض التثقيف الصحي ولا يُعد بديلاً عن استشارة الطبيب أو الصيدلي.
+
+  📚 المصادر (تمت المراجعة: 2 ديسمبر 2026):
+  1. Patel AM, et al. Statin toxicity from macrolide antibiotic coprescription. Ann Intern Med. 2013;158(12):869-76. PMID: 23778904
+  2. FDA prescribing information — simvastatin; atorvastatin (Lipitor)
+  3. MHRA Drug Safety Update — Statins: interactions, and updated advice for atorvastatin
+  4. NHS Specialist Pharmacy Service — Managing interactions between macrolides and statins
+  5. Jacobson TA. Am J Cardiol. 2004;94:1140-6
+  6. Medsafe (2014) — Statins and CYP interactions
+
+  #ClinicalPharmacy #DrugInteractions #صيدلة_سريرية #تداخلات_دوائية #صيدلي #طلاب_الصيدلة #ClinicalPearl #Pharmacology
