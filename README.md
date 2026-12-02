@@ -83,3 +83,9 @@ posts/2026-12-05-cold-antibiotics/
 - المستودع **عام**، لذلك تكون الصور مرئية لمن يعرف الرابط قبل نشرها. إنستغرام يشترط أن تكون الملفات على رابط عام لحظة النشر.
 - يوقف GitHub الجدولة تلقائياً إذا لم يحدث أي نشاط في المستودع 60 يوماً. النشر المنتظم يبقيه فعالاً، وإذا توقفت الجدولة يكفي الضغط على **Enable workflow**.
 - لفحص المنشورات محلياً قبل رفعها: `python agent/agent.py validate`.
+
+## التشغيل كل 5 دقائق (cron-job.org)
+
+جدولة GitHub غير مضمونة (قد تتأخر أو لا تعمل لساعات)، لذلك تُشغِّل خدمة **cron-job.org** الوكيل كل 5 دقائق عبر
+`POST https://api.github.com/repos/pharhassanali-png/uptodose-agent/actions/workflows/agent.yml/dispatches` بالجسم `{"ref":"main"}`.
+الرمز المستخدم (`cron-job-trigger-uptodose-agent`) صلاحيته **Actions فقط** على هذا المستودع. لإيقاف التشغيل التلقائي: عطّل المهمة في cron-job.org أو احذف الرمز من إعدادات GitHub.

@@ -350,7 +350,7 @@ def cmd_review(tg=None):
         text = (f"{note}📝 منشور جديد بانتظار موافقتك\n"
                 f"العنوان: {p.title}\nالنوع: {p.type}\n"
                 f"موعد النشر: {p.publish_at:%Y-%m-%d %H:%M} (بغداد)\n"
-                f"⏱ بعد الضغط، التأكيد يوصلك خلال ~15 دقيقة (الوكيل يفحص دورياً)\n"
+                f"⏱ بعد الضغط، التأكيد يوصلك خلال ~5 دقائق\n"
                 f"─────────\n{p.caption}")
         msg = tg.send(text, buttons=buttons_for(fp))
         p.save(state="awaiting_approval", hash=fp, errors=[], telegram_message_id=msg["message_id"])
