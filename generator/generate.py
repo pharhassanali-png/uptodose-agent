@@ -218,17 +218,15 @@ def _ask_anthropic(user_msg):
 
 GEMINI_API = "https://generativelanguage.googleapis.com/v1beta"
 _GEMINI_MODEL = None
+_GEMINI_MODELS = None
 
 
-def gemini_model():
-    """GEMINI_MODEL if set, else the newest stable Flash model this key can use (names change often)."""
-    global _GEMINI_MODEL
-    if _GEMINI_MODEL:
-        return _GEMINI_MODEL
+def gemini_models():
+    """Candidate models, best first: GEMINI_MODEL if set, then stable Flash, then Flash-Lite (names change often)."""
+    global _GEMINI_MODELS
+    if _GEMINI_MODELS:
+        return _GEMINI_MODELS
     forced = os.environ.get("GEMINI_MODEL", "").strip()
-    if forced:
-        _GEMINI_MODEL = forced if forced.startswith("models/") else f"models/{forced}"
-        return _GEMINI_MODEL
     import requests
     r = requests.get(f"{GEMINI_API}/models", params={"key": os.environ["GEMINI_API_KEY"], "pageSize": 1000},
                      timeout=60)
@@ -238,21 +236,28 @@ def gemini_model():
 
     def score(n):
         base = n.split("/")[-1]
-        if not re.fullmatch(r"gemini-(\d+(?:\.\d+)?)-flash(-preview.*)?|gemini-flash-latest", base):
-            return None
-        if base == "gemini-flash-latest":
-            return (99, 1)
-        ver = float(re.match(r"gemini-(\d+(?:\.\d+)?)", base).group(1))
-        return (ver, 0 if "preview" in base else 1)
-    ranked = sorted((sc, n) for n in names if (sc := score(n)) is not None)
+        m = re.fullmatch(r"gemini-(\d+(?:\.\d+)?)-flash(-lite)?(-preview[\w-]*|-\d{3})?", base)
+        if m:
+            ver = float(m.group(1))
+            return (0 if m.group(2) else 1, 0 if m.group(3) and "preview" in m.group(3) else 1, ver)
+        if base in ("gemini-flash-latest", "gemini-flash-lite-latest"):
+            return (0 if "lite" in base else 1, 0, 0)  # aliases: last resort within their group
+        return None
+    scored = [(score(n), n) for n in names]
+    ranked = [n for sc, n in sorted((x for x in scored if x[0] is not None), reverse=True)]
+    if forced:
+        forced = forced if forced.startswith("models/") else f"models/{forced}"
+        ranked = [forced] + [n for n in ranked if n != forced]
     if not ranked:
         raise RuntimeError(f"ما لكيت نموذج Gemini Flash مناسب: {names[:10]}")
-    _GEMINI_MODEL = ranked[-1][1]
-    log(f"Gemini model: {_GEMINI_MODEL}")
-    return _GEMINI_MODEL
+    _GEMINI_MODELS = ranked[:5]
+    log("Gemini models: " + ", ".join(m.split("/")[-1] for m in _GEMINI_MODELS))
+    return _GEMINI_MODELS
 
 
 def _ask_gemini(user_msg):
+    """Free tier: on overload (503) or quota (429) move on to the next model instead of waiting long."""
+    global _GEMINI_MODEL
     import time
     import requests
     schema = json.dumps(POST_TOOL["input_schema"], ensure_ascii=False)
@@ -263,16 +268,28 @@ def _ask_gemini(user_msg):
         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4,
                              "maxOutputTokens": 16000},
     }
-    for attempt in range(5):
-        r = requests.post(f"{GEMINI_API}/{gemini_model()}:generateContent",
-                          params={"key": os.environ["GEMINI_API_KEY"]}, json=body, timeout=300)
-        if r.status_code in (429, 500, 503) and attempt < 4:  # free tier: requests per minute / busy
-            log(f"Gemini HTTP {r.status_code}, retrying in 65s")
-            time.sleep(65)
+    errors = []
+    models = gemini_models()
+    if _GEMINI_MODEL in models:  # keep using the model that worked last
+        models = [_GEMINI_MODEL] + [m for m in models if m != _GEMINI_MODEL]
+    for model in models:
+        for attempt in range(2):
+            r = requests.post(f"{GEMINI_API}/{model}:generateContent",
+                              params={"key": os.environ["GEMINI_API_KEY"]}, json=body, timeout=300)
+            if r.status_code in (500, 503) and attempt == 0:
+                time.sleep(20)
+                continue
+            break
+        if r.status_code in (429, 500, 503):
+            errors.append(f"{model.split('/')[-1]}: {r.status_code}")
+            log(f"Gemini {model.split('/')[-1]} HTTP {r.status_code} → next model")
             continue
         if r.status_code >= 400:
             raise RuntimeError(f"Gemini {r.status_code}: {r.text[:300]}")
+        _GEMINI_MODEL = model
         break
+    else:
+        raise RuntimeError("كل نماذج Gemini المجانية مشغولة أو خلص حدها اليومي: " + ", ".join(errors))
     try:
         parts = r.json()["candidates"][0]["content"]["parts"]
     except (ValueError, KeyError, IndexError):
