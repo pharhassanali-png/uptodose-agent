@@ -370,7 +370,10 @@ def cmd_review(tg=None):
         ai = p.meta.get("scientific_review") == "ai_draft"
         if ai:
             checks = "\n".join(f"☐ {c}" for c in p.meta.get("verify") or []) or "☐ كل الأرقام والجرعات والمصادر"
-            note += ("🤖 مسودة مولّدة آلياً — موافقتك هي المراجعة العلمية.\n"
+            rc = p.meta.get("ref_check") or []
+            ok_refs = sum(1 for r in rc if r.get("status") == "ok")
+            refs_line = f"📚 المراجع: {ok_refs} من {len(rc)} تحققت آلياً من PubMed/Crossref\n" if rc else ""
+            note += ("🤖 مسودة مولّدة آلياً — موافقتك هي المراجعة العلمية.\n" + refs_line +
                      f"🔎 تحقق قبل الموافقة:\n{checks}\n\n")
         if p.status.get("revisions"):
             note += f"✏️ نسخة معدّلة حسب طلبك: «{p.status['revisions'][-1].get('note', '')[:200]}»\n\n"

@@ -1,0 +1,53 @@
+# هوية UpToDose — عدّل هنا الألوان والخطوط والشعار وسيُطبَّق على كل التصاميم القادمة.
+# Brand kit: every template reads these values. Change and re-run; nothing else to edit.
+
+name: UpToDose
+handle: "@up.to.dose_rx"
+logo: brand/logo.svg          # SVG/PNG relative to generator/; set to "" to show the handle text instead
+
+colors:
+  navy: "#0B1F33"             # dark background / main text
+  teal: "#0D9488"             # brand accent
+  off_white: "#F8FAFC"        # light background
+  soft_blue: "#DBEAFE"        # summary boxes
+  red: "#DC2626"
+  amber: "#F59E0B"
+  orange: "#EA580C"
+  yellow: "#CA8A04"
+  blue: "#2563EB"
+  violet: "#8B5CF6"
+
+fonts:                         # files live in generator/fonts (all SIL OFL 1.1)
+  heading_ar: Cairo
+  body_ar: IBM Plex Sans Arabic
+  latin: Inter
+
+# series → accent colour (a colour name above or a hex) + badge text
+series:
+  iraqi:    {accent: amber,  badge_ar: "توعية دوائية",     badge_en: "Drug Awareness"}
+  myth:     {accent: red,    badge_ar: "خرافة أو حقيقة؟",  badge_en: "Myth or Fact?"}
+  msa:      {accent: "#3B82F6", badge_ar: "تثقيف صحي",     badge_en: "Health Education"}
+  clinical: {accent: teal,   badge_ar: "صيدلة سريرية",     badge_en: "Clinical Pharmacy"}
+  evidence: {accent: violet, badge_ar: "دليل علمي",        badge_en: "Evidence Update"}
+  ddi:      {accent: amber,  badge_ar: "تداخل دوائي",      badge_en: "Drug Interaction"}
+  case:     {accent: red,    badge_ar: "حالة سريرية",      badge_en: "Clinical Case"}
+  safety:   {accent: red,    badge_ar: "سلامة الدواء",     badge_en: "Medication Safety"}
+
+# hashtags added/kept by the caption normaliser (max 12 in total)
+hashtags:
+  always: ["#UpToDose", "#صيدلة_سريرية"]
+  ar: ["#صيدلي", "#معلومة_دوائية", "#سلامة_الدواء", "#العراق"]
+  en: ["#ClinicalPharmacy", "#Pharmacology", "#PharmD", "#MedEd"]
+  series:
+    myth: ["#خرافات_طبية"]
+    ddi: ["#DrugInteractions", "#تداخلات_دوائية"]
+    case: ["#ClinicalCase"]
+    evidence: ["#EvidenceBasedMedicine"]
+    safety: ["#MedicationSafety"]
+
+formats:
+  post:  {width: 1080, height: 1350}    # Instagram feed / carousel
+  story: {width: 1080, height: 1920}    # Stories & Reels
+export:
+  png_scale: 2                          # high-res PNG = 2160×2700 (post) / 2160×3840 (story)
+  reel_seconds_per_slide: 3.5

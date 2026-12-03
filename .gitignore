@@ -1,3 +1,4 @@
 __pycache__/
 new_token.txt
 .DS_Store
+posts/*/export/
