@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 مولّد المحتوى الأسبوعي — يكتب المنشورات بـ Claude ويصممها تلقائياً.
-Weekly content generator: writes posts with the Claude API and renders their slides.
+Weekly content generator: writes posts with an AI model and renders their slides.\nFree by default (GitHub Models with the workflow token); uses Claude if ANTHROPIC_API_KEY is set.
 
     python generator/generate.py week            # next Saturday → Friday (7 posts), skips days that already have a post
     python generator/generate.py week 2026-12-12 # a specific week start
@@ -176,6 +176,13 @@ def pick_topic(slot, st):
 
 # ---------------------------------------------------------------- Claude
 def ask_claude(user_msg):
+    """Uses the Claude API if ANTHROPIC_API_KEY is set, otherwise the free GitHub Models API."""
+    if os.environ.get("ANTHROPIC_API_KEY", "").strip():
+        return _ask_anthropic(user_msg)
+    return _ask_github_models(user_msg)
+
+
+def _ask_anthropic(user_msg):
     import anthropic
     client = anthropic.Anthropic()
     resp = client.messages.create(
@@ -186,6 +193,50 @@ def ask_claude(user_msg):
         if block.type == "tool_use":
             return block.input
     raise RuntimeError("Claude لم يرجع منشوراً")
+
+
+GH_MODEL = os.environ.get("GH_MODEL", "").strip() or "openai/gpt-4.1"
+
+
+def _ask_github_models(user_msg):
+    """Free, rate-limited inference with the workflow's own GITHUB_TOKEN (permission models: read)."""
+    import requests
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if not token:
+        raise RuntimeError("لا يوجد GITHUB_TOKEN ولا ANTHROPIC_API_KEY")
+    body = {
+        "model": GH_MODEL, "temperature": 0.4, "max_tokens": 4000,
+        "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user_msg}],
+        "tools": [{"type": "function", "function": {
+            "name": POST_TOOL["name"], "description": POST_TOOL["description"],
+            "parameters": POST_TOOL["input_schema"]}}],
+        "tool_choice": {"type": "function", "function": {"name": POST_TOOL["name"]}},
+    }
+    for attempt in range(4):
+        r = requests.post("https://models.github.ai/inference/chat/completions", json=body, timeout=180,
+                          headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+        if r.status_code == 429 and attempt < 3:  # free tier: requests per minute
+            wait = int(r.headers.get("retry-after", "60") or 60)
+            log(f"GitHub Models rate limit, waiting {min(wait, 120)}s")
+            import time
+            time.sleep(min(wait, 120))
+            continue
+        if r.status_code >= 400:
+            raise RuntimeError(f"GitHub Models {r.status_code}: {r.text[:300]}")
+        break
+    msg = r.json()["choices"][0]["message"]
+    calls = msg.get("tool_calls") or []
+    if not calls:
+        raise RuntimeError("النموذج لم يرجع منشوراً")
+    data = json.loads(calls[0]["function"]["arguments"])
+    missing = [k for k in POST_TOOL["input_schema"]["required"] if k not in data]
+    if missing or len(data.get("slides") or []) < 3:
+        raise RuntimeError(f"منشور ناقص من النموذج: {missing or 'شرائح قليلة'}")
+    return data
+
+
+def model_name():
+    return MODEL if os.environ.get("ANTHROPIC_API_KEY", "").strip() else GH_MODEL
 
 
 def brief(day, cfg, topic, recent):
@@ -226,7 +277,7 @@ def write_post(folder: Path, data, publish_at, extra=None):
         "audience": extra.get("audience", "") if extra else "",
         "pillar": data["series"],
         "scientific_review": "ai_draft",
-        "generated_by": MODEL,
+        "generated_by": model_name(),
         "verify": data.get("verify") or [],
         "caption": data["caption"].strip() + "\n",
         "design": {"series": data["series"], "lang": data["lang"], "slides": data["slides"]},
