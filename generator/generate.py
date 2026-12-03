@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 مولّد المحتوى الأسبوعي — يكتب المنشورات بـ Claude ويصممها تلقائياً.
-Weekly content generator: writes posts with an AI model and renders their slides.\nFree by default (GitHub Models with the workflow token); uses Claude if ANTHROPIC_API_KEY is set.
+Weekly content generator: writes posts with an AI model and renders their slides.\nFree with Google Gemini (GEMINI_API_KEY, free tier); uses Claude instead if ANTHROPIC_API_KEY is set.
 
     python generator/generate.py week            # next Saturday → Friday (7 posts), skips days that already have a post
     python generator/generate.py week 2026-12-12 # a specific week start
@@ -176,10 +176,12 @@ def pick_topic(slot, st):
 
 # ---------------------------------------------------------------- Claude
 def ask_claude(user_msg):
-    """Uses the Claude API if ANTHROPIC_API_KEY is set, otherwise the free GitHub Models API."""
+    """Claude if ANTHROPIC_API_KEY is set (paid), otherwise Google Gemini's free tier (GEMINI_API_KEY)."""
     if os.environ.get("ANTHROPIC_API_KEY", "").strip():
         return _ask_anthropic(user_msg)
-    return _ask_github_models(user_msg)
+    if os.environ.get("GEMINI_API_KEY", "").strip():
+        return _ask_gemini(user_msg)
+    raise RuntimeError("أضف السر GEMINI_API_KEY (مجاني من aistudio.google.com)")
 
 
 def _ask_anthropic(user_msg):
@@ -195,52 +197,84 @@ def _ask_anthropic(user_msg):
     raise RuntimeError("Claude لم يرجع منشوراً")
 
 
-GH_MODEL = os.environ.get("GH_MODEL", "").strip() or "openai/gpt-4.1"
+GEMINI_API = "https://generativelanguage.googleapis.com/v1beta"
+_GEMINI_MODEL = None
 
 
-def _ask_github_models(user_msg):
-    """Free, rate-limited inference with the workflow's own GITHUB_TOKEN (permission models: read)."""
+def gemini_model():
+    """GEMINI_MODEL if set, else the newest stable Flash model this key can use (names change often)."""
+    global _GEMINI_MODEL
+    if _GEMINI_MODEL:
+        return _GEMINI_MODEL
+    forced = os.environ.get("GEMINI_MODEL", "").strip()
+    if forced:
+        _GEMINI_MODEL = forced if forced.startswith("models/") else f"models/{forced}"
+        return _GEMINI_MODEL
     import requests
-    token = os.environ.get("GITHUB_TOKEN", "").strip()
-    if not token:
-        raise RuntimeError("لا يوجد GITHUB_TOKEN ولا ANTHROPIC_API_KEY")
+    r = requests.get(f"{GEMINI_API}/models", params={"key": os.environ["GEMINI_API_KEY"], "pageSize": 1000},
+                     timeout=60)
+    r.raise_for_status()
+    names = [m["name"] for m in r.json().get("models", [])
+             if "generateContent" in m.get("supportedGenerationMethods", [])]
+
+    def score(n):
+        base = n.split("/")[-1]
+        if not re.fullmatch(r"gemini-(\d+(?:\.\d+)?)-flash(-preview.*)?|gemini-flash-latest", base):
+            return None
+        if base == "gemini-flash-latest":
+            return (99, 1)
+        ver = float(re.match(r"gemini-(\d+(?:\.\d+)?)", base).group(1))
+        return (ver, 0 if "preview" in base else 1)
+    ranked = sorted((sc, n) for n in names if (sc := score(n)) is not None)
+    if not ranked:
+        raise RuntimeError(f"ما لكيت نموذج Gemini Flash مناسب: {names[:10]}")
+    _GEMINI_MODEL = ranked[-1][1]
+    log(f"Gemini model: {_GEMINI_MODEL}")
+    return _GEMINI_MODEL
+
+
+def _ask_gemini(user_msg):
+    import time
+    import requests
+    schema = json.dumps(POST_TOOL["input_schema"], ensure_ascii=False)
+    prompt = (user_msg + "\n\nReturn ONLY one JSON object (no markdown) that matches this JSON schema:\n" + schema)
     body = {
-        "model": GH_MODEL, "temperature": 0.4, "max_tokens": 4000,
-        "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user_msg}],
-        "tools": [{"type": "function", "function": {
-            "name": POST_TOOL["name"], "description": POST_TOOL["description"],
-            "parameters": POST_TOOL["input_schema"]}}],
-        "tool_choice": {"type": "function", "function": {"name": POST_TOOL["name"]}},
+        "systemInstruction": {"parts": [{"text": SYSTEM}]},
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4,
+                             "maxOutputTokens": 16000},
     }
-    for attempt in range(4):
-        r = requests.post("https://models.github.ai/inference/chat/completions", json=body, timeout=180,
-                          headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
-        if r.status_code == 429 and attempt < 3:  # free tier: requests per minute
-            wait = int(r.headers.get("retry-after", "60") or 60)
-            log(f"GitHub Models rate limit, waiting {min(wait, 120)}s")
-            import time
-            time.sleep(min(wait, 120))
+    for attempt in range(5):
+        r = requests.post(f"{GEMINI_API}/{gemini_model()}:generateContent",
+                          params={"key": os.environ["GEMINI_API_KEY"]}, json=body, timeout=300)
+        if r.status_code in (429, 500, 503) and attempt < 4:  # free tier: requests per minute / busy
+            log(f"Gemini HTTP {r.status_code}, retrying in 65s")
+            time.sleep(65)
             continue
         if r.status_code >= 400:
-            raise RuntimeError(f"GitHub Models {r.status_code}: {r.text[:300]}")
+            raise RuntimeError(f"Gemini {r.status_code}: {r.text[:300]}")
         break
     try:
-        msg = r.json()["choices"][0]["message"]
+        parts = r.json()["candidates"][0]["content"]["parts"]
     except (ValueError, KeyError, IndexError):
-        raise RuntimeError(f"GitHub Models رد غير متوقع (HTTP {r.status_code}, "
-                           f"{r.headers.get('content-type')}): {r.text[:300]!r}")
-    calls = msg.get("tool_calls") or []
-    if not calls:
-        raise RuntimeError("النموذج لم يرجع منشوراً")
-    data = json.loads(calls[0]["function"]["arguments"])
+        raise RuntimeError(f"Gemini رد غير متوقع: {r.text[:300]!r}")
+    text = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
+    data = json.loads(text)
     missing = [k for k in POST_TOOL["input_schema"]["required"] if k not in data]
-    if missing or len(data.get("slides") or []) < 3:
-        raise RuntimeError(f"منشور ناقص من النموذج: {missing or 'شرائح قليلة'}")
+    slides = data.get("slides") or []
+    bad = [s.get("kind") for s in slides if s.get("kind") not in render.KINDS]
+    if missing or len(slides) < 3 or bad:
+        raise RuntimeError(f"منشور ناقص من Gemini: {missing or bad or 'شرائح قليلة'}")
+    if data.get("series") not in render.SERIES:
+        data["series"] = "clinical"
     return data
 
 
 def model_name():
-    return MODEL if os.environ.get("ANTHROPIC_API_KEY", "").strip() else GH_MODEL
+    if os.environ.get("ANTHROPIC_API_KEY", "").strip():
+        return MODEL
+    return (_GEMINI_MODEL or "gemini").split("/")[-1]
 
 
 def brief(day, cfg, topic, recent):
