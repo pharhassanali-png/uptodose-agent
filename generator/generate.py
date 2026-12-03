@@ -51,7 +51,7 @@ AUDIENCE = {
 }
 DIALECT_RULE = {
     "iraqi": "Write ALL Arabic text (slides and caption) in natural, friendly IRAQI ARABIC dialect "
-             "(e.g. شنو، شلون، هواية، لازم، مو، اكو، ماكو، دزّه). Drug names in English.",
+             "(e.g. شنو، شلون، هواية، لازم، مو، اكو، ماكو، دزّه). Use the words most Iraqis understand: injection = إبرة (never شكة)، tablet = حباية. Drug names in English.",
     "msa": "Write ALL Arabic text in clear Modern Standard Arabic (الفصحى), simple and warm. Drug names in English.",
     "en": "Write slides in professional English. The caption: first a short English summary, then a short "
           "Arabic (Iraqi-friendly) explanation so local followers engage too.",
