@@ -21,6 +21,7 @@ concurrency:
 
 permissions:
   contents: write
+  models: read               # free GitHub Models inference with the built-in token
 
 jobs:
   generate:
@@ -56,7 +57,9 @@ jobs:
       - name: Write and design posts
         if: steps.mode.outputs.mode != 'none'
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_MODEL: ${{ vars.GH_MODEL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # optional: leave unset to stay free
           CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
           PUBLISH_TIME: ${{ vars.PUBLISH_TIME }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
