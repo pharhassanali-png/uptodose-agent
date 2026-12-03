@@ -111,9 +111,11 @@ posts/2026-12-05-cold-antibiotics/
 
 **السلامة العلمية:** المنشورات المولّدة تحمل `scientific_review: ai_draft`، وكل معاينة فيها قائمة «🔎 تحقق قبل الموافقة». **موافقتك هي المراجعة العلمية** — لا تضغط ✅ قبل ما تتأكد من الأرقام والمصادر.
 
-**مجاني بالكامل:** الكتابة تتم بـ **GitHub Models** (افتراضياً `openai/gpt-4.1`) باستخدام رمز GitHub Actions نفسه — بدون مفتاح ولا بطاقة. الحد المجاني يكفي 7 منشورات بالأسبوع مع التعديلات.
-- (اختياري) Variables: `GH_MODEL` لتغيير النموذج، و `PUBLISH_TIME` لتغيير الساعة (الافتراضي `20:00`).
-- (اختياري، مدفوع) إذا أضفت سراً باسم `ANTHROPIC_API_KEY` يستخدم Claude بدلاً منه.
+**مجاني بالكامل:** الكتابة تتم بـ **Google Gemini** على الطبقة المجانية (بدون بطاقة). يختار الوكيل تلقائياً أحدث نموذج Flash متاح.
+1. ادخل [aistudio.google.com](https://aistudio.google.com) بحساب Google ← **Get API key** ← **Create API key**.
+2. GitHub ← Settings ← Secrets and variables ← Actions ← New repository secret: الاسم `GEMINI_API_KEY`.
+- (اختياري) Variables: `GEMINI_MODEL` لتثبيت نموذج معيّن، و `PUBLISH_TIME` لتغيير الساعة (الافتراضي `20:00`).
+- (اختياري، مدفوع) سر `ANTHROPIC_API_KEY` يجعل الكتابة بـ Claude بدلاً من Gemini.
 - للتجربة: Actions ← **Generate weekly posts** ← Run workflow، أو أرسل `/generate` للبوت.
 
 **إضافة مواضيع:** عدّل `generator/topics.yaml` وأضف سطراً بالقائمة المناسبة. إذا خلصت القائمة، Claude يقترح مواضيع جديدة بنفسه بدون تكرار.
