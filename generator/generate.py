@@ -224,7 +224,11 @@ def _ask_github_models(user_msg):
         if r.status_code >= 400:
             raise RuntimeError(f"GitHub Models {r.status_code}: {r.text[:300]}")
         break
-    msg = r.json()["choices"][0]["message"]
+    try:
+        msg = r.json()["choices"][0]["message"]
+    except (ValueError, KeyError, IndexError):
+        raise RuntimeError(f"GitHub Models رد غير متوقع (HTTP {r.status_code}, "
+                           f"{r.headers.get('content-type')}): {r.text[:300]!r}")
     calls = msg.get("tool_calls") or []
     if not calls:
         raise RuntimeError("النموذج لم يرجع منشوراً")
