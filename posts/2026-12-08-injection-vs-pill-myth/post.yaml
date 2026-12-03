@@ -1,0 +1,121 @@
+title: Injection vs Pill Myth
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+publish_at: 2026-12-08 20:00
+audience: the general Iraqi public (patients, families) — no jargon
+pillar: myth
+scientific_review: ai_draft
+generated_by: gemini-flash-latest
+verify:
+- Equivalence of oral vs IM bioavailability/clinical efficacy for commonly used analgesics and antibiotics in non-severe cases
+- WHO policy recommendation on minimizing unnecessary injections to prevent transmission of infection and complications
+- Complications associated with IM injections including sciatic nerve injury and gluteal abscess
+- 'المرجع: 📘 [1] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [2] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [3] دليل/نشرة/مرجع — يحتاج مراجعتك'
+ref_check:
+- ref: 'WHO: Best Practices for Injections and Related Procedures Toolkit (2010)'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: 'NHS: Oral vs Intravenous antibiotics and medicines (2022)'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: 'CDC: Clinical Safety of Injections and Safe Practices'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+caption: 'منو منا مو رايح ومكلّب بالصيدلاني: "فدوة دكتور اضربني إبرة حتى أطيب بسرعة"؟ 💉
+
+
+  ثقافة "الشكة أسرع وأقوى" متوارثة ومنتشرة حيل عدنا بالعراق، بس علمياً: الحباية بنفس قوة الإبرة بأغلب الحالات!
+
+
+  أغلب المسكنات والمضادات المصنوعة كحبوب تمتص بالأمعاء بشكل ممتاز وتنطي نفس المفعول العلاجي التام. الفرق بالسرعة مجرد دقايق بسيطة، بس الشكة تجي وياها مخاطر خراج، والتهاب، وأذية للأعصاب، وحساسية مفاجئة.
+
+
+  القاعدة الذهبية بالطب: ما دام معدتك شغالة وتكدر تبلع، الحباية دائماً هي الخيار الأول والأسلم لجسمك.
+
+
+  هم جنت تتوقع الإبرة مفعولها أقوى من الحباية؟ شاركنا رأيك بالتعليقات 👇
+
+
+  احفظ البوست ودزّه لكل واحد يحب الإبر أكثر من الحبوب!
+
+
+  ملاحظة: هذا المحتوى للتثقيف الصحي ولا يغني عن استشارة طبيبك أو صيدلانيك.
+
+
+  📚 المصادر:
+
+  - WHO: Best Practices for Injections (2010)
+
+  - NHS: Choosing between oral and injectable medicines (2022)
+
+
+  #UpToDose #صيدلة_سريرية #خرافات_طبية #صحة_العراق #توعية_دوائية #ادوية #العراق #ClinicalPharmacy #MedSafety #صيدلي #معلومة_دوائية #سلامة_الدواء
+
+  '
+design:
+  series: myth
+  lang: ar
+  slides:
+  - kind: cover
+    badge: خرافة شائعة
+    title: الإبرة أقوى وأسرع
+    highlight: من الحباية؟
+    subtitle: ليش نفضل الشكة على البلع؟ وشنو الحقيقة العلمية؟
+  - kind: verdict
+    badge: حكم الصيدلاني
+    verdict: myth
+    statement: الإبرة مو دائماً أقوى ولا أحسن من الحباية
+    text: نفس المادة ونفس النتيجة النهائية بأغلب الحالات. والفرق بالسرعة دقايق معدودة ما تسوى مجازفة الشكة.
+  - kind: flow
+    heading: شلون تشتغل الحباية بجسمك؟
+    points:
+    - الحباية تذوب بالمعدة وتمتصها الأمعاء بسهولة
+    - توصل للدم وتنطي نفس تركيز مادة الإبرة
+    - تأدي نفس مفعول العلاج وتوصلك للشفاء التام
+    source: WHO Guidelines on Rational Injection Use
+  - kind: grid
+    heading: مخاطر الشكة اللي هواية يغلسون عنها
+    points:
+    - icon: alert
+      title: التهاب وخراج
+      text: مكان الشكة بالعضلة ممكن يلتهب ويسوي خراج ومده
+    - icon: pain
+      title: أذية العصب
+      text: ضربة الإبرة بمكان غلط ممكن تأذي عصب الرجل
+    - icon: allergy
+      title: حساسية سريعة
+      text: التحسس من الإبرة يصير فوري وصعب تلحك عليه
+    - icon: cross
+      title: نقل العدوى
+      text: أي تلوث بالأدوات أو الجلد يدخل البكتيريا مباشرة
+  - kind: qa
+    heading: شوكت صدك نحتاج الإبرة؟
+    items:
+    - q: المريض ديتقيأ أو فاقد الوعي؟
+      a: هنا الحباية متكدر تشتغل، فالإبرة تصير ضرورية حتى ننقذ الموقف.
+    - q: الحالات الطارئة جداً بالمستشفى؟
+      a: من نحتاج الدواء يوصل مباشرة بالوريد تحت مراقبة الأطباء.
+  - kind: summary
+    badge: الزبدة
+    heading: شنو الصح اللي لازم نتذكره؟
+    points:
+    - طول ما تكدر تبلع، **الحباية أأمن وأرخص** ونفس الفعالية بالضبط.
+    - عوف **خبطات المسكنات والستيرويد** العضلية لكل نشلة ووجع بسيط.
+    - الإبرة خليها **للحالات الطارئة والمستشفى** وبأمر طبيب بس.
+  - kind: cta
+    title: صحتكم تهمنا
+    text: دز البوست لأهلك وأصدقائك اللي ميرتاحون إلا بالشكة!
+    refs:
+    - 'WHO: Best Practices for Injections and Related Procedures Toolkit (2010)'
+    - 'NHS: Oral vs Intravenous antibiotics and medicines (2022)'
+    - 'CDC: Clinical Safety of Injections and Safe Practices'
+slot: iraqi
