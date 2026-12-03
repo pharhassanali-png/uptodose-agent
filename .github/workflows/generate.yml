@@ -1,0 +1,78 @@
+name: Generate weekly posts
+
+on:
+  schedule:
+    - cron: "0 7 * * 4"     # every Thursday 10:00 Baghdad → next Saturday…Friday (7 posts)
+    - cron: "17 * * * *"    # hourly safety net for edit requests from Telegram
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "week = write next week's posts · revise = apply Telegram edit requests"
+        default: week
+        type: choice
+        options: [week, revise]
+      start:
+        description: "optional week start (YYYY-MM-DD, a Saturday)"
+        required: false
+
+concurrency:
+  group: content-generator
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decide what to do
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "0 7 * * 4" ]; then
+            echo "mode=week" >> "$GITHUB_OUTPUT"
+          elif grep -l '"revision_requested"' posts/*/status.json >/dev/null 2>&1; then
+            echo "mode=revise" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=none" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.mode.outputs.mode != 'none'
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        if: steps.mode.outputs.mode != 'none'
+        run: |
+          pip install -r generator/requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Write and design posts
+        if: steps.mode.outputs.mode != 'none'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+          PUBLISH_TIME: ${{ vars.PUBLISH_TIME }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python generator/generate.py ${{ steps.mode.outputs.mode }} ${{ inputs.start }}
+
+      - name: Save posts
+        if: always() && steps.mode.outputs.mode != 'none'
+        run: |
+          git config user.name "content-generator"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A -- posts state
+          if ! git diff --cached --quiet; then
+            git commit -m "generator: ${{ steps.mode.outputs.mode }} posts"
+            for i in 1 2 3 4 5; do
+              git pull --rebase --autostash && git push && break
+              sleep 10
+            done
+          fi

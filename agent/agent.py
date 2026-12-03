@@ -9,6 +9,9 @@ Commands:
   review     send new or changed posts to Telegram for approval
   publish    publish approved posts whose time has come
   run        poll + review + publish (what the scheduled workflow runs)
+
+Telegram commands: /status, /generate (write next week's posts now), /cancel (drop a pending edit request).
+Posts with a `design:` block (made by generator/) get a third button "✏️ اطلب تعديل".
   refresh    refresh the long-lived Instagram token (writes it to new_token.txt)
 
 Safety rules built in:
@@ -149,7 +152,7 @@ class Post:
                 e.append(f"إنستغرام يقبل صور JPEG فقط: {m}")
             elif not m.isascii() or " " in m:
                 e.append(f"اسم الملف يجب أن يكون بالإنجليزية وبدون مسافات: {m}")
-        if self.meta.get("scientific_review") != "verified":
+        if self.meta.get("scientific_review") not in ("verified", "ai_draft"):
             e.append("scientific_review ليس verified — لن يُرسل للموافقة قبل اكتمال المراجعة العلمية")
         return e
 
@@ -323,17 +326,34 @@ def cmd_validate():
     return bad == 0
 
 
-def buttons_for(fp):
+def buttons_for(fp, editable=False):
     short = fp[:16]
-    return [[{"text": "✅ موافق — انشر في الموعد", "callback_data": f"ok:{short}"},
+    rows = [[{"text": "✅ موافق — انشر في الموعد", "callback_data": f"ok:{short}"},
              {"text": "❌ رفض", "callback_data": f"no:{short}"}]]
+    if editable:
+        rows.append([{"text": "✏️ اطلب تعديل", "callback_data": f"edit:{short}"}])
+    return rows
+
+
+def dispatch_generator(mode):
+    """Start the generator workflow now (falls back to its hourly schedule if this fails)."""
+    repo, token = os.environ.get("GITHUB_REPOSITORY", ""), os.environ.get("GITHUB_TOKEN", "")
+    if not (repo and token):
+        log("generator dispatch skipped (no GITHUB_TOKEN) — hourly schedule will pick it up")
+        return False
+    r = requests.post(f"https://api.github.com/repos/{repo}/actions/workflows/generate.yml/dispatches",
+                      headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
+                      json={"ref": os.environ.get("GITHUB_REF_NAME", "main"), "inputs": {"mode": mode}},
+                      timeout=HTTP_TIMEOUT)
+    log(f"generator dispatch ({mode}): HTTP {r.status_code}")
+    return r.status_code == 204
 
 
 def cmd_review(tg=None):
     tg = tg or Telegram()
     for p in load_posts():
         state = p.status.get("state")
-        if state in ("published", "publishing"):
+        if state in ("published", "publishing", "awaiting_note", "revision_requested"):
             continue
         errs = p.errors()
         if errs:
@@ -347,12 +367,19 @@ def cmd_review(tg=None):
         if state == "approved":
             note = "⚠️ تغيّر المحتوى بعد موافقتك، لذلك أُلغيت الموافقة السابقة.\n\n"
         tg.send_preview(p)
+        ai = p.meta.get("scientific_review") == "ai_draft"
+        if ai:
+            checks = "\n".join(f"☐ {c}" for c in p.meta.get("verify") or []) or "☐ كل الأرقام والجرعات والمصادر"
+            note += ("🤖 مسودة مولّدة آلياً — موافقتك هي المراجعة العلمية.\n"
+                     f"🔎 تحقق قبل الموافقة:\n{checks}\n\n")
+        if p.status.get("revisions"):
+            note += f"✏️ نسخة معدّلة حسب طلبك: «{p.status['revisions'][-1].get('note', '')[:200]}»\n\n"
         text = (f"{note}📝 منشور جديد بانتظار موافقتك\n"
                 f"العنوان: {p.title}\nالنوع: {p.type}\n"
                 f"موعد النشر: {p.publish_at:%Y-%m-%d %H:%M} (بغداد)\n"
                 f"⏱ بعد الضغط، التأكيد يوصلك خلال ~5 دقائق\n"
                 f"─────────\n{p.caption}")
-        msg = tg.send(text, buttons=buttons_for(fp))
+        msg = tg.send(text, buttons=buttons_for(fp, editable=bool(p.meta.get("design"))))
         p.save(state="awaiting_approval", hash=fp, errors=[], telegram_message_id=msg["message_id"])
         log(f"sent for approval: {p.slug}")
 
@@ -384,6 +411,30 @@ def cmd_poll(tg=None):
             except RuntimeError:
                 pass
             continue
+        if msg and msg.get("text", "").startswith("/generate"):
+            ok = dispatch_generator("week")
+            tg.send("🛠 بدأت أجهّز منشورات الأسبوع الجاي، تاخذ ~10 دقائق." if ok
+                    else "⚠️ ما كدرت أشغّل المولّد الآن. شغّله من GitHub ← Actions ← Generate weekly posts.")
+            continue
+        waiting = [p for p in posts if p.status.get("state") == "awaiting_note"]
+        if msg and msg.get("text", "").startswith("/cancel") and waiting:
+            for p in waiting:
+                p.save(state="new")  # review() sends the preview again with its buttons
+            tg.send("تمام، لغيت طلب التعديل. راح توصلك المعاينة من جديد.")
+            continue
+        if msg and msg.get("text") and not msg["text"].startswith("/") and waiting:
+            reply_id = (msg.get("reply_to_message") or {}).get("message_id")
+            target = next((p for p in waiting if p.status.get("note_prompt_id") == reply_id), None)
+            if target is None and len(waiting) == 1:
+                target = waiting[0]
+            if target is None:
+                tg.send("عندي أكثر من منشور ينتظر تعديل — سوّ Reply على رسالة المنشور المقصود.")
+                continue
+            target.save(state="revision_requested", revision_note=msg["text"][:1500])
+            dispatch_generator("revise")
+            tg.send(f"👍 وصل طلب التعديل على «{target.title}». أعدّله وأرجعلك بالمعاينة الجديدة خلال ~10 دقائق.",
+                    reply_to=msg["message_id"])
+            continue
         if msg and msg.get("text", "").startswith("/status"):
             lines = [f"{p.status.get('state', 'new'):18} {p.slug}" for p in posts] or ["لا توجد منشورات"]
             tg.send("الحالة:\n" + "\n".join(lines))
@@ -413,6 +464,13 @@ def cmd_poll(tg=None):
             elif action == "no" and state == "awaiting_approval":
                 post.save(state="rejected")
                 reply = "تم الرفض ❌ عدّل المنشور وسيُرسل لك من جديد"
+            elif action == "edit" and state == "awaiting_approval":
+                prompt = tg.send(f"✏️ شنو التعديل المطلوب على «{post.title}»؟\n"
+                                 f"اكتبه كـ Reply على هذه الرسالة (مثلاً: بسّط الشريحة 3، أو غيّر الغلاف لسؤال).",
+                                 buttons=None)
+                post.save(state="awaiting_note", note_prompt_id=prompt["message_id"])
+                reply = "بانتظار ملاحظتك ✏️"
+                silent = True
             elif action == "retry" and state == "failed":
                 post.save(state="approved", error="")
                 reply = "سأعيد المحاولة في الدورة القادمة 🔁"

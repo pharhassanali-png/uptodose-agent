@@ -1,0 +1,49 @@
+# بنك المواضيع — Topic bank
+# الوكيل يأخذ أول موضوع غير مستخدم من القائمة المناسبة لكل يوم.
+# إذا خلصت القائمة، يقترح Claude موضوعاً جديداً بنفسه (ويتجنب تكرار ما نُشر).
+# أضف مواضيعك بأي وقت: سطر واحد يكفي. series و lang اختياريان.
+#
+# series: iraqi | myth | msa | clinical | evidence | ddi | case | safety
+
+iraqi:        # السبت والثلاثاء والجمعة — لهجة عراقية، للجمهور العام
+  - {topic: "خرافة: الإبرة أقوى وأسرع من الحبة", series: myth}
+  - {topic: "أدوية الضغط: لا توقفها لأن الضغط صار طبيعي", series: iraqi}
+  - {topic: "تخزين الأدوية بحر الصيف وبالسيارة", series: iraqi}
+  - {topic: "خرافة: الأوميبرازول آمن تاخذه سنين بدون مراجعة", series: myth}
+  - {topic: "البروفين والفولتارين والكلى: منو لازم ينتبه", series: iraqi}
+  - {topic: "خرافة: إبرة الكورتيزون تشافي الزكام والآلام بسرعة وبدون ضرر", series: myth}
+  - {topic: "أدوية الكحة والزكام للأطفال الصغار: شوكت ممنوعة", series: iraqi}
+  - {topic: "خرافة: فيتامين D كل ما تاخذ أكثر أحسن", series: myth}
+  - {topic: "قطرة العين بعد ما تنفتح: كم تبقى صالحة", series: iraqi}
+  - {topic: "خرافة: كل إسهال يحتاج مضاد حيوي", series: myth}
+  - {topic: "الحليب والمضادات الحيوية: سيبروفلوكساسين ودوكسيسايكلين", series: iraqi}
+  - {topic: "الميتفورمين: شلون تاخذه حتى تقل مشاكل المعدة", series: iraqi}
+
+clinical:     # الأحد — English, clinical pharmacy for pharmacists & students
+  - {topic: "Renal dose adjustment in practice: Cockcroft-Gault pitfalls", series: clinical}
+  - {topic: "QT-prolonging drug combinations: a practical checklist", series: clinical}
+  - {topic: "Warfarin and common antibiotics: which interactions matter", series: ddi}
+  - {topic: "Drug-induced hyperkalemia: the usual suspects", series: clinical}
+  - {topic: "Serotonin syndrome: high-risk drug combinations", series: ddi}
+  - {topic: "Vancomycin AUC-guided dosing: the basics", series: clinical}
+
+msa:          # الاثنين — العربية الفصحى، تثقيف صحي للجمهور العربي
+  - {topic: "كيف تقرأ نشرة الدواء في دقيقتين", series: msa}
+  - {topic: "مقاومة المضادات الحيوية: لماذا تهمّك أنت", series: msa}
+  - {topic: "الجرعة المنسية: ماذا تفعل؟", series: msa}
+  - {topic: "الأعشاب ليست دائماً آمنة: تداخلاتها مع الأدوية", series: msa}
+  - {topic: "الأدوية أثناء الحمل: قواعد عامة قبل أي دواء", series: msa}
+
+evidence:     # الأربعاء — English, drug updates, evidence & guidelines
+  - {topic: "SGLT2 inhibitors beyond diabetes: heart failure and CKD evidence", series: evidence}
+  - {topic: "Aspirin for primary prevention: what the guidelines say now", series: evidence}
+  - {topic: "Short-course antibiotics: when shorter is as good", series: evidence}
+  - {topic: "GLP-1 receptor agonists: key safety points for pharmacists", series: evidence}
+
+safety:       # الخميس — حالات سريرية وسلامة دواء (عربي أو إنكليزي بالتناوب)
+  - {topic: "Case: hypoglycaemia in an elderly patient on a sulfonylurea", series: case, lang: en}
+  - {topic: "أدوية متشابهة بالاسم أو الشكل: أخطاء تتكرر بالصيدليات", series: safety, lang: ar}
+  - {topic: "Case: hyperkalaemia with ACE inhibitor + spironolactone + trimethoprim", series: case, lang: en}
+  - {topic: "الميثوتركسيت أسبوعي مو يومي: خطأ ممكن يكون قاتل", series: safety, lang: ar}
+  - {topic: "Case: lithium toxicity after starting an NSAID", series: case, lang: en}
+  - {topic: "الأفيونات مع المهدئات: ليش هذا الخليط خطر", series: safety, lang: ar}
