@@ -274,12 +274,19 @@ def _ask_gemini(user_msg):
         models = [_GEMINI_MODEL] + [m for m in models if m != _GEMINI_MODEL]
     for model in models:
         for attempt in range(2):
-            r = requests.post(f"{GEMINI_API}/{model}:generateContent",
-                              params={"key": os.environ["GEMINI_API_KEY"]}, json=body, timeout=300)
-            if r.status_code in (500, 503) and attempt == 0:
+            try:
+                r = requests.post(f"{GEMINI_API}/{model}:generateContent",
+                                  params={"key": os.environ["GEMINI_API_KEY"]}, json=body, timeout=150)
+            except requests.RequestException as ex:
+                log(f"Gemini {model.split('/')[-1]}: {type(ex).__name__}")
+                r = type("R", (), {"status_code": 503, "text": str(ex)})()
+            if r.status_code in (500, 503) and attempt == 0:  # noqa: SIM102
                 time.sleep(20)
                 continue
             break
+        if r.status_code == 404:  # model retired
+            errors.append(f"{model.split('/')[-1]}: 404")
+            continue
         if r.status_code in (429, 500, 503):
             errors.append(f"{model.split('/')[-1]}: {r.status_code}")
             log(f"Gemini {model.split('/')[-1]} HTTP {r.status_code} → next model")
@@ -452,6 +459,35 @@ def next_saturday(today):
     return today + dt.timedelta(days=(5 - today.weekday()) % 7 or 7)
 
 
+def generate_day(day, st, recent, browser):
+    """Write + design the post for one date. Returns (line for Telegram, error)."""
+    cfg = SCHEDULE[day.weekday()]
+    topic = pick_topic(cfg["slot"], st) or {}
+    if cfg["slot"] == "safety" and not topic.get("lang"):
+        topic["lang"] = "ar" if day.isocalendar()[1] % 2 else "en"
+    msg = brief(day, cfg, topic, recent)
+    publish_at = f"{day:%Y-%m-%d} {PUBLISH_TIME}"
+    extra = {"audience": AUDIENCE[cfg["slot"]], "slot": cfg["slot"]}
+    try:
+        data = ask_claude(msg)
+        folder = POSTS / f"{day:%Y-%m-%d}-{slugify(data.get('slug') or data['title'])}"
+        data, problems = produce(folder, browser, msg, publish_at, extra, data)
+    except Exception as ex:  # noqa: BLE001 — one bad day must not stop the others
+        log(f"FAILED {day}: {ex}")
+        return None, f"{day:%a %m-%d}: {str(ex)[:150]}"
+    if topic.get("topic"):
+        st["used"].append(topic["topic"])
+    st.setdefault("titles", []).append(data["title"])
+    recent.append(data["title"])
+    save_state(st)
+    log(f"generated {folder.name}")
+    return f"• {day:%a %m-%d} — {data['title']}" + (" ⚠️ نص طويل" if problems else ""), None
+
+
+def has_post(day):
+    return any(POSTS.glob(f"{day:%Y-%m-%d}-*/post.yaml"))
+
+
 def cmd_week(start=None, browser=None):
     today = dt.datetime.now(TZ).date()
     start = dt.date.fromisoformat(start) if start else next_saturday(today)
@@ -460,41 +496,47 @@ def cmd_week(start=None, browser=None):
     made, skipped, failed = [], [], []
     for i in range(7):
         day = start + dt.timedelta(days=i)
-        if any(POSTS.glob(f"{day:%Y-%m-%d}-*/post.yaml")):
+        if has_post(day):
             skipped.append(f"{day:%a %m-%d}")
             continue
-        cfg = SCHEDULE[day.weekday()]
-        topic = pick_topic(cfg["slot"], st) or {}
-        if cfg["slot"] == "safety" and not topic.get("lang"):
-            topic["lang"] = "ar" if day.isocalendar()[1] % 2 else "en"
-        msg = brief(day, cfg, topic, recent)
-        publish_at = f"{day:%Y-%m-%d} {PUBLISH_TIME}"
-        extra = {"audience": AUDIENCE[cfg["slot"]], "slot": cfg["slot"]}
-        try:
-            data = ask_claude(msg)
-            folder = POSTS / f"{day:%Y-%m-%d}-{slugify(data.get('slug') or data['title'])}"
-            data, problems = produce(folder, browser, msg, publish_at, extra, data)
-        except Exception as ex:  # noqa: BLE001 — one bad day must not stop the week
-            log(f"FAILED {day}: {ex}")
-            failed.append(f"{day:%a %m-%d}: {str(ex)[:150]}")
-            continue
-        if topic.get("topic"):
-            st["used"].append(topic["topic"])
-        st.setdefault("titles", []).append(data["title"])
-        recent.append(data["title"])
-        save_state(st)
-        made.append(f"• {day:%a %m-%d} — {data['title']}" + (" ⚠️ نص طويل" if problems else ""))
-        log(f"generated {folder.name}")
-    text = f"🗓 جهّزت منشورات الأسبوع ({start:%m-%d} → {start + dt.timedelta(days=6):%m-%d})\n"
+        line, err = generate_day(day, st, recent, browser)
+        (made.append(line) if line else failed.append(err))
+    text = f"🗓 منشورات الأسبوع ({start:%m-%d} → {start + dt.timedelta(days=6):%m-%d})\n"
     text += "\n".join(made) if made else "لم يُولَّد شيء جديد."
-    if skipped:
-        text += f"\n\nأيام عندها منشور مسبقاً: {', '.join(skipped)}"
     if failed:
-        text += "\n\n❌ فشل:\n" + "\n".join(failed)
+        text += ("\n\n⏳ أيام ما انكتبت لأن نماذج Gemini المجانية مشغولة — راح أكملها تلقائياً خلال الساعات الجاية:\n"
+                 + "\n".join(f"• {f.split(':')[0]}" for f in failed))
     if made:
-        text += "\n\nراح توصلك المعاينات للموافقة خلال دقائق. راجع قائمة «تحقق قبل الموافقة» بكل منشور."
+        text += "\n\nالمعاينات توصلك للموافقة خلال دقائق. راجع قائمة «تحقق قبل الموافقة» بكل منشور."
     telegram(text)
-    return not failed
+    return True
+
+
+FILL_HORIZON = 9  # days ahead the hourly run keeps filled
+
+
+def missing_days(horizon=FILL_HORIZON):
+    today = dt.datetime.now(TZ).date()
+    return [d for d in (today + dt.timedelta(days=i) for i in range(2, horizon + 1)) if not has_post(d)]
+
+
+def cmd_fill(browser=None, max_posts=2):
+    """Hourly catch-up: write up to `max_posts` missing days so free-tier limits are spread out."""
+    days = missing_days()[:max_posts]
+    if not days:
+        return True
+    st = load_state()
+    recent = existing_titles() + st.get("titles", [])
+    made = []
+    for day in days:
+        line, err = generate_day(day, st, recent, browser)
+        if line:
+            made.append(line)
+        elif "مشغولة" in (err or "") or "429" in (err or "") or "503" in (err or ""):
+            break  # the free models are busy now: try again next hour
+    if made:
+        telegram("🛠 كمّلت منشورات ناقصة:\n" + "\n".join(made) + "\n\nالمعاينات توصلك للموافقة خلال دقائق.")
+    return True
 
 
 def cmd_revise(browser=None):
@@ -544,6 +586,9 @@ def main():
                 sys.exit(0 if ok else 1)
             elif args[0] == "revise":
                 cmd_revise(browser)
+            elif args[0] == "fill":
+                cmd_revise(browser)
+                cmd_fill(browser)
             else:
                 sys.exit(f"unknown command {args[0]}")
         finally:
