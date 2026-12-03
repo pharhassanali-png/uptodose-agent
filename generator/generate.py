@@ -1,0 +1,370 @@
+#!/usr/bin/env python3
+"""
+مولّد المحتوى الأسبوعي — يكتب المنشورات بـ Claude ويصممها تلقائياً.
+Weekly content generator: writes posts with the Claude API and renders their slides.
+
+    python generator/generate.py week            # next Saturday → Friday (7 posts), skips days that already have a post
+    python generator/generate.py week 2026-12-12 # a specific week start
+    python generator/generate.py revise          # rewrite posts the owner asked to edit from Telegram
+
+Nothing here publishes anything: generated posts are marked `scientific_review: ai_draft`
+and still go through the Telegram approval of agent.py.
+"""
+import datetime as dt
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+HERE = Path(__file__).resolve().parent
+ROOT = Path(os.environ.get("AGENT_ROOT", HERE.parent))
+POSTS = ROOT / "posts"
+STATE = ROOT / "state"
+TOPICS = Path(os.environ.get("TOPICS_FILE", HERE / "topics.yaml"))
+TZ = dt.timezone(dt.timedelta(hours=3))
+MODEL = os.environ.get("CLAUDE_MODEL", "").strip() or "claude-opus-5-5"
+PUBLISH_TIME = os.environ.get("PUBLISH_TIME", "").strip() or "20:00"
+
+sys.path.insert(0, str(HERE))
+import render  # noqa: E402
+
+# Python weekday: Mon=0 … Sun=6
+SCHEDULE = {
+    5: {"slot": "iraqi", "lang": "ar", "dialect": "iraqi"},       # السبت
+    6: {"slot": "clinical", "lang": "en", "dialect": "en"},       # الأحد
+    0: {"slot": "msa", "lang": "ar", "dialect": "msa"},           # الاثنين
+    1: {"slot": "iraqi", "lang": "ar", "dialect": "iraqi"},       # الثلاثاء
+    2: {"slot": "evidence", "lang": "en", "dialect": "en"},       # الأربعاء
+    3: {"slot": "safety", "lang": None, "dialect": None},         # الخميس (ar/en alternating)
+    4: {"slot": "iraqi", "lang": "ar", "dialect": "iraqi"},       # الجمعة
+}
+AUDIENCE = {
+    "iraqi": "the general Iraqi public (patients, families) — no jargon",
+    "msa": "the general Arab public — clear educational Modern Standard Arabic",
+    "clinical": "pharmacists, pharmacy and medical students",
+    "evidence": "pharmacists, physicians, pharmacy and medical students",
+    "safety": "pharmacists and pharmacy students (cases) or the public (safety awareness)",
+}
+DIALECT_RULE = {
+    "iraqi": "Write ALL Arabic text (slides and caption) in natural, friendly IRAQI ARABIC dialect "
+             "(e.g. شنو، شلون، هواية، لازم، مو، اكو، ماكو، دزّه). Drug names in English.",
+    "msa": "Write ALL Arabic text in clear Modern Standard Arabic (الفصحى), simple and warm. Drug names in English.",
+    "en": "Write slides in professional English. The caption: first a short English summary, then a short "
+          "Arabic (Iraqi-friendly) explanation so local followers engage too.",
+    "ar": "Write slides in Arabic (clear, may lean Iraqi for the public; precise terms for professionals). "
+          "Drug names in English.",
+}
+
+SYSTEM = """You write evidence-based Instagram carousel posts for @up.to.dose_rx, the clinical pharmacy
+account of Hassan Ali Al-Hasnawy, a lecturer at an Iraqi College of Pharmacy. The goal: local engagement
+plus international scientific credibility.
+
+ACCURACY (most important)
+- State only well-established facts consistent with current product labels (FDA/EMA/MHRA), major
+  guidelines (WHO, NICE, ADA, ACC/AHA, KDIGO, IDSA…) and standard references (BNF, Lexicomp).
+- Never invent a study, statistic, PMID, DOI or guideline recommendation. Cite a specific paper only
+  if you are certain it exists; otherwise cite the guideline/label/reference by name and year.
+- Put every claim a pharmacist should double-check before approval in `verify` (doses, numbers,
+  contraindications, study results). The owner reviews this list before approving.
+- No individual dosing instructions for the public; send them to their pharmacist/doctor when relevant.
+- Iraq context matters: many medicines are bought without prescription; summer heat is extreme;
+  injections and corticosteroid shots are often overused.
+
+DESIGN (the slides are rendered from your JSON by a fixed template — you only supply text)
+- 6 to 9 slides. Slide 1 is ALWAYS kind=cover. The last slide is ALWAYS kind=cta with `refs`.
+  The slide before it is usually kind=summary (the save-worthy one).
+- Cover: `title` + `highlight` together ≤ 9 words, a hook (question, surprise, myth); `subtitle` ≤ 12 words.
+  For series myth, slide 2 should be kind=verdict.
+- Max ~30 words per slide. Short lines. Use **bold** for the 1–3 key words of a slide.
+- NO emoji anywhere in slide text (the caption may use emoji).
+- Mix slide kinds for rhythm: points (3–4 items with icons), levels (risk cards red/orange/yellow/green),
+  compare (wrong vs right), stat (one big number), case (patient + question), summary, cta.
+- Put a short `source` footnote on slides that state numbers or recommendations.
+
+CAPTION
+- Line 1 is a hook. Then 4–8 short lines with the key message and one practical takeaway, a question
+  for comments, "احفظه/شاركه" call to action, the disclaimer line, a "📚 المصادر" list, and 6–10 hashtags
+  (mix Arabic + English, always include #صيدلة_سريرية or #ClinicalPharmacy). Max 1900 characters.
+"""
+
+SLIDE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "kind": {"type": "string", "enum": list(render.KINDS)},
+        "badge": {"type": "string"}, "title": {"type": "string"}, "highlight": {"type": "string"},
+        "subtitle": {"type": "string"}, "text": {"type": "string"}, "heading": {"type": "string"},
+        "icon": {"type": "string", "enum": list(render.ICONS)},
+        "numbered": {"type": "boolean"},
+        "points": {"type": "array", "items": {"anyOf": [
+            {"type": "string"},
+            {"type": "object", "properties": {
+                "icon": {"type": "string", "enum": list(render.ICONS)},
+                "title": {"type": "string"}, "text": {"type": "string"}}, "required": ["title"]}]}},
+        "items": {"type": "array", "items": {"type": "object", "properties": {
+            "name": {"type": "string"}, "level": {"type": "string", "enum": list(render.LEVEL)},
+            "label": {"type": "string"}, "text": {"type": "string"}}, "required": ["name", "level", "label"]}},
+        "bad": {"type": "object", "properties": {"title": {"type": "string"},
+                                                 "items": {"type": "array", "items": {"type": "string"}}}},
+        "good": {"type": "object", "properties": {"title": {"type": "string"},
+                                                  "items": {"type": "array", "items": {"type": "string"}}}},
+        "verdict": {"type": "string", "enum": ["myth", "fact", "partly"]},
+        "statement": {"type": "string"},
+        "number": {"type": "string"}, "label": {"type": "string"},
+        "patient": {"type": "string"}, "details": {"type": "array", "items": {"type": "string"}},
+        "question": {"type": "string"},
+        "refs": {"type": "array", "items": {"type": "string"}},
+        "source": {"type": "string"},
+    },
+    "required": ["kind"],
+}
+POST_TOOL = {
+    "name": "submit_post",
+    "description": "Submit the finished Instagram carousel post.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "title": {"type": "string", "description": "short internal title"},
+            "slug": {"type": "string", "description": "2-5 lowercase English words joined by hyphens"},
+            "series": {"type": "string", "enum": list(render.SERIES)},
+            "lang": {"type": "string", "enum": ["ar", "en"]},
+            "slides": {"type": "array", "items": SLIDE_SCHEMA, "minItems": 6, "maxItems": 9},
+            "caption": {"type": "string"},
+            "verify": {"type": "array", "items": {"type": "string"},
+                       "description": "claims the pharmacist must double-check before approving"},
+        },
+        "required": ["title", "slug", "series", "lang", "slides", "caption", "verify"],
+    },
+}
+
+
+def log(msg):
+    print(f"[{dt.datetime.now(TZ):%Y-%m-%d %H:%M}] {msg}", flush=True)
+
+
+# ---------------------------------------------------------------- state
+def load_state():
+    f = STATE / "generator.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"used": [], "titles": []}
+
+
+def save_state(st):
+    STATE.mkdir(exist_ok=True)
+    (STATE / "generator.json").write_text(json.dumps(st, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def existing_titles():
+    out = []
+    for d in sorted(POSTS.glob("*/post.yaml")):
+        try:
+            out.append(str((yaml.safe_load(d.read_text(encoding="utf-8")) or {}).get("title", "")))
+        except yaml.YAMLError:
+            pass
+    return out
+
+
+def pick_topic(slot, st):
+    bank = (yaml.safe_load(TOPICS.read_text(encoding="utf-8")) or {}) if TOPICS.exists() else {}
+    for t in bank.get(slot) or []:
+        t = t if isinstance(t, dict) else {"topic": str(t)}
+        if t["topic"] not in st["used"]:
+            return t
+    return None
+
+
+# ---------------------------------------------------------------- Claude
+def ask_claude(user_msg):
+    import anthropic
+    client = anthropic.Anthropic()
+    resp = client.messages.create(
+        model=MODEL, max_tokens=8000, system=SYSTEM,
+        tools=[POST_TOOL], tool_choice={"type": "tool", "name": "submit_post"},
+        messages=[{"role": "user", "content": user_msg}])
+    for block in resp.content:
+        if block.type == "tool_use":
+            return block.input
+    raise RuntimeError("Claude لم يرجع منشوراً")
+
+
+def brief(day, cfg, topic, recent):
+    lang = topic.get("lang") or cfg["lang"] or "ar"
+    dialect = cfg["dialect"] or lang
+    if cfg["slot"] == "safety":
+        dialect = lang
+    lines = [f"Publish date: {day:%A %Y-%m-%d}.",
+             f"Slot: {cfg['slot']}. Audience: {AUDIENCE[cfg['slot']]}.",
+             f"Slide language: {lang}. {DIALECT_RULE[dialect]}"]
+    if topic.get("topic"):
+        lines.append(f"Topic: {topic['topic']}")
+        if topic.get("series"):
+            lines.append(f"Series (template): {topic['series']}")
+        if topic.get("notes"):
+            lines.append(f"Notes from the owner: {topic['notes']}")
+    else:
+        lines.append("The topic bank is empty for this slot: choose a fresh, useful, high-engagement topic "
+                     "that fits the slot and is NOT a repeat of the recent posts below.")
+    if recent:
+        lines.append("Recent posts (do not repeat): " + " | ".join(recent[-30:]))
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------- writing posts
+def slugify(text):
+    s = re.sub(r"[^a-z0-9]+", "-", str(text).lower()).strip("-")
+    return "-".join(s.split("-")[:6]) or "post"
+
+
+def write_post(folder: Path, data, publish_at, extra=None):
+    folder.mkdir(parents=True, exist_ok=True)
+    meta = {
+        "title": data["title"],
+        "type": "carousel",
+        "media": [],
+        "publish_at": publish_at,
+        "audience": extra.get("audience", "") if extra else "",
+        "pillar": data["series"],
+        "scientific_review": "ai_draft",
+        "generated_by": MODEL,
+        "verify": data.get("verify") or [],
+        "caption": data["caption"].strip() + "\n",
+        "design": {"series": data["series"], "lang": data["lang"], "slides": data["slides"]},
+    }
+    if extra:
+        meta.update({k: v for k, v in extra.items() if k != "audience"})
+    (folder / "post.yaml").write_text(
+        yaml.safe_dump(meta, allow_unicode=True, sort_keys=False, width=1000), encoding="utf-8")
+
+
+def render_with_retry(folder: Path, browser, data, user_msg, publish_at, extra):
+    problems = render.render_post(folder, browser)
+    if not problems:
+        return data, []
+    log(f"{folder.name}: {problems} — asking Claude to shorten")
+    data = ask_claude(user_msg + "\n\nYour previous draft overflowed the slide template: "
+                      + "; ".join(problems) + ". Write it again with clearly shorter slide text.")
+    write_post(folder, data, publish_at, extra)
+    return data, render.render_post(folder, browser)
+
+
+def telegram(text):
+    token, chat = os.environ.get("TELEGRAM_BOT_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
+    if not (token and chat):
+        return
+    import requests
+    try:
+        requests.post(f"https://api.telegram.org/bot{token}/sendMessage",
+                      data={"chat_id": chat, "text": text[:4096]}, timeout=30)
+    except requests.RequestException as ex:
+        log(f"telegram notify failed: {ex}")
+
+
+def next_saturday(today):
+    return today + dt.timedelta(days=(5 - today.weekday()) % 7 or 7)
+
+
+def cmd_week(start=None, browser=None):
+    today = dt.datetime.now(TZ).date()
+    start = dt.date.fromisoformat(start) if start else next_saturday(today)
+    st = load_state()
+    recent = existing_titles() + st.get("titles", [])
+    made, skipped, failed = [], [], []
+    for i in range(7):
+        day = start + dt.timedelta(days=i)
+        if any(POSTS.glob(f"{day:%Y-%m-%d}-*/post.yaml")):
+            skipped.append(f"{day:%a %m-%d}")
+            continue
+        cfg = SCHEDULE[day.weekday()]
+        topic = pick_topic(cfg["slot"], st) or {}
+        if cfg["slot"] == "safety" and not topic.get("lang"):
+            topic["lang"] = "ar" if day.isocalendar()[1] % 2 else "en"
+        msg = brief(day, cfg, topic, recent)
+        publish_at = f"{day:%Y-%m-%d} {PUBLISH_TIME}"
+        extra = {"audience": AUDIENCE[cfg["slot"]], "slot": cfg["slot"]}
+        try:
+            data = ask_claude(msg)
+            folder = POSTS / f"{day:%Y-%m-%d}-{slugify(data.get('slug') or data['title'])}"
+            write_post(folder, data, publish_at, extra)
+            data, problems = render_with_retry(folder, browser, data, msg, publish_at, extra)
+        except Exception as ex:  # noqa: BLE001 — one bad day must not stop the week
+            log(f"FAILED {day}: {ex}")
+            failed.append(f"{day:%a %m-%d}: {str(ex)[:150]}")
+            continue
+        if topic.get("topic"):
+            st["used"].append(topic["topic"])
+        st.setdefault("titles", []).append(data["title"])
+        recent.append(data["title"])
+        save_state(st)
+        made.append(f"• {day:%a %m-%d} — {data['title']}" + (" ⚠️ نص طويل" if problems else ""))
+        log(f"generated {folder.name}")
+    text = f"🗓 جهّزت منشورات الأسبوع ({start:%m-%d} → {start + dt.timedelta(days=6):%m-%d})\n"
+    text += "\n".join(made) if made else "لم يُولَّد شيء جديد."
+    if skipped:
+        text += f"\n\nأيام عندها منشور مسبقاً: {', '.join(skipped)}"
+    if failed:
+        text += "\n\n❌ فشل:\n" + "\n".join(failed)
+    if made:
+        text += "\n\nراح توصلك المعاينات للموافقة خلال دقائق. راجع قائمة «تحقق قبل الموافقة» بكل منشور."
+    telegram(text)
+    return not failed
+
+
+def cmd_revise(browser=None):
+    done = 0
+    for status_file in sorted(POSTS.glob("*/status.json")):
+        status = json.loads(status_file.read_text(encoding="utf-8"))
+        if status.get("state") != "revision_requested":
+            continue
+        folder = status_file.parent
+        meta = yaml.safe_load((folder / "post.yaml").read_text(encoding="utf-8")) or {}
+        note = status.get("revision_note", "")
+        previous = {"title": meta.get("title"), "series": (meta.get("design") or {}).get("series"),
+                    "lang": (meta.get("design") or {}).get("lang"),
+                    "slides": (meta.get("design") or {}).get("slides"), "caption": meta.get("caption")}
+        msg = ("Revise this post according to the owner's request. Keep everything that the request does not "
+               "touch. Keep the same slug.\n\nOWNER'S REQUEST:\n" + note +
+               "\n\nCURRENT POST (JSON):\n" + json.dumps(previous, ensure_ascii=False))
+        if not meta.get("design"):
+            status.update(state="rejected", error="هذا المنشور مصمم يدوياً — عدّله بنفسك")
+            status_file.write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            telegram(f"⚠️ «{meta.get('title')}» مصمم يدوياً، ما أكدر أعدله آلياً.")
+            continue
+        extra = {k: meta[k] for k in ("audience", "slot") if k in meta}
+        try:
+            data = ask_claude(msg)
+            data["slug"] = folder.name
+            write_post(folder, data, str(meta.get("publish_at")), extra)
+            render_with_retry(folder, browser, data, msg, str(meta.get("publish_at")), extra)
+        except Exception as ex:  # noqa: BLE001
+            log(f"revise failed {folder.name}: {ex}")
+            telegram(f"❌ ما كدرت أعدّل «{meta.get('title')}»: {str(ex)[:300]}")
+            continue
+        history = status.get("revisions", []) + [{"note": note, "at": dt.datetime.now(TZ).isoformat(timespec="minutes")}]
+        status_file.write_text(json.dumps({"state": "new", "revisions": history}, ensure_ascii=False, indent=2) + "\n",
+                               encoding="utf-8")
+        done += 1
+        log(f"revised {folder.name}")
+    return done
+
+
+def main():
+    args = sys.argv[1:] or ["week"]
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        browser = render.launch(p)
+        try:
+            if args[0] == "week":
+                ok = cmd_week(args[1] if len(args) > 1 else None, browser)
+                cmd_revise(browser)
+                sys.exit(0 if ok else 1)
+            elif args[0] == "revise":
+                cmd_revise(browser)
+            else:
+                sys.exit(f"unknown command {args[0]}")
+        finally:
+            browser.close()
+
+
+if __name__ == "__main__":
+    main()
