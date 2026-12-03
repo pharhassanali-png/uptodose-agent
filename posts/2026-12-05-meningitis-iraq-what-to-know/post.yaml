@@ -1,0 +1,164 @@
+title: 'السحايا بالعراق: شنو لازم تعرف هسه (1/3)'
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+- slides/08.jpg
+- slides/09.jpg
+publish_at: 2026-12-05 20:00
+audience: the general Iraqi public (patients, families) — no jargon
+pillar: iraqi
+slot: iraqi
+series_name: سلسلة السحايا 1/3
+scientific_review: ai_draft
+generated_by: claude (chat) — topic requested by owner
+verify:
+- رقم 4358 حالة (أغلبها اشتباه) وتصريح «ضمن المعدلات المتوقعة» — بيان وزارة الصحة 28 تشرين الثاني 2026
+- قائمة علامات الخطر (الكبار والرضّع) — WHO / NICE NG240
+- عبارة «الفيروسي هو الأشيع وغالباً أخف» — WHO / CDC
+ref_check:
+- ref: WHO. Meningitis — fact sheet
+  status: manual
+  note: مرجع إرشادي — راجعه
+- ref: 'NICE guideline NG240: Meningitis (bacterial) and meningococcal disease (2024)'
+  status: manual
+  note: مرجع إرشادي — راجعه
+- ref: وزارة الصحة العراقية — بيان 28 تشرين الثاني 2026
+  status: manual
+  note: بيان رسمي — راجعه
+caption: 'السحايا صارت حديث كل بيت بالعراق… بس شنو الحقيقة؟ 🧠
+
+
+  وزارة الصحة سجّلت 4358 حالة خلال 2026، أغلبها حالات اشتباه، وتكول الأرقام ضمن المعدلات المتوقعة.
+
+  يعني: ننتبه، بس بدون هلع.
+
+
+  ✅ الأهم تعرف علامات الخطر:
+
+  حرارة عالية مع صداع شديد، تيبّس الرقبة، استفراغ ونعاس أو تشوّش، أو بقع جلدية ما تختفي من تضغط عليها.
+
+  وعند الرضيع: نافوخ منتفخ، رفض الرضاعة، بكاء أو خمول مو طبيعي.
+
+
+  🚑 إذا شفت هالعلامات: الطوارئ فوراً، لا تنتظر للصبح، ولا تعطي مضاد حيوي بالبيت.
+
+
+  هاي أول منشور من سلسلة 3 منشورات عن السحايا — تابعنا للثاني عن المخالطين واللقاحات.
+
+
+  اكو سؤال يدور براسك عن السحايا؟ اكتبه بالتعليقات 👇
+
+  احفظ المنشور ودزّه لكل أم وأب تعرفهم.
+
+
+  المحتوى للتثقيف الصحي ولا يغني عن استشارة الطبيب أو الصيدلي.
+
+
+  📚 المصادر:
+
+  1. WHO — Meningitis fact sheet
+
+  2. NICE NG240: Meningitis (bacterial) and meningococcal disease (2024)
+
+  3. وزارة الصحة العراقية — بيان 28 تشرين الثاني 2026
+
+
+  #UpToDose #صيدلة_سريرية #السحايا #التهاب_السحايا #العراق #صحة_الطفل #توعية_صحية #صيدلي #سلامة_الدواء #ClinicalPharmacy
+
+  '
+design:
+  series: safety
+  lang: ar
+  badge: السحايا 1/3
+  slides:
+  - kind: cover
+    title: السحايا بالعراق
+    highlight: نخاف لو ننتبه؟
+    subtitle: شنو لازم تعرف حتى تحمي عائلتك
+    icon: headache
+  - kind: stat
+    number: '4358'
+    label: حالة مسجّلة بالعراق خلال 2026
+    text: 'أغلبها **حالات اشتباه**، والوزارة تكول الأرقام **ضمن المعدلات المتوقعة**.
+
+      يعني: انتبه، بس بدون هلع.'
+    source: وزارة الصحة العراقية — 28 تشرين الثاني 2026
+  - kind: points
+    heading: شنو هي السحايا؟
+    points:
+    - icon: headache
+      title: التهاب أغشية الدماغ
+      text: الأغشية اللي تغلف الدماغ والحبل الشوكي
+    - icon: virus
+      title: فيروسية
+      text: هي الأشيع، وغالباً أخف وتطيب
+    - icon: bacteria
+      title: بكتيرية
+      text: أقل، بس **خطيرة** وتحتاج علاج فوري بالمستشفى
+    source: WHO — Meningitis fact sheet
+  - kind: redflags
+    heading: علامات الخطر
+    points:
+    - حرارة عالية ويا صداع شديد
+    - تيبّس الرقبة
+    - استفراغ ونعاس أو تشوّش
+    - بقع بالجلد ما تختفي من تضغط عليها
+    action: روح للطوارئ فوراً — لا تنتظر للصبح
+    source: NICE NG240 · WHO
+  - kind: grid
+    heading: عند الرضيع انتبه لـ
+    points:
+    - icon: baby
+      title: نافوخ منتفخ
+      text: المنطقة الطرية براس الطفل
+    - icon: fever
+      title: حرارة أو برودة
+      text: مع خمول مو طبيعي
+    - icon: vomiting
+      title: رفض الرضاعة
+      text: أو استفراغ متكرر
+    - icon: sleep
+      title: بكاء أو نعاس
+      text: غير طبيعي وصعب تهديه
+    source: NICE NG240 · CDC
+  - kind: compare
+    heading: الصح والغلط
+    bad:
+      title: غلط
+      items:
+      - مضاد حيوي بالبيت «احتياط»
+      - تنزّل الحرارة وتنتظر
+      - تصدّك كل إشاعة
+    good:
+      title: صح
+      items:
+      - الطوارئ فوراً من تشوف العلامات
+      - كمّل لقاحات طفلك بمركز الرعاية
+      - المعلومة من وزارة الصحة
+  - kind: checklist
+    heading: شلون نقلل العدوى؟
+    points:
+    - غسل اليدين بالماي والصابون
+    - لا تشاركون القنينة والكاسة والملعقة
+    - غطّي الكحة والعطسة
+    - هوّي الصف والبيت
+    - اللقاحات حسب جدول وزارة الصحة
+  - kind: summary
+    points:
+    - انتبه بدون هلع
+    - علامات الخطر = طوارئ فوراً
+    - لا مضاد حيوي بالبيت بدون طبيب
+    - النظافة واللقاحات أهم وقاية
+  - kind: cta
+    title: دزّه لكل أم وأب تعرفهم
+    text: 'المنشور الجاي: المخالطين واللقاحات'
+    refs:
+    - WHO. Meningitis — fact sheet
+    - 'NICE NG240: Meningitis (bacterial) and meningococcal disease (2024)'
+    - Iraqi Ministry of Health statement, 28 Nov 2026

@@ -1,0 +1,166 @@
+title: 'Suspected bacterial meningitis: the first hour (3/3)'
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+- slides/08.jpg
+publish_at: 2026-12-09 20:00
+audience: pharmacists, physicians, pharmacy and medical students
+pillar: evidence
+slot: evidence
+series_name: سلسلة السحايا 3/3
+scientific_review: ai_draft
+generated_by: claude (chat) — topic requested by owner
+verify:
+- 'Empirical regimens by age (IDSA 2004 / ESCMID 2016): 1 mo–50 y ceftriaxone/cefotaxime + vancomycin; >50 y or immunocompromised + ampicillin; neonates ampicillin + cefotaxime or an aminoglycoside'
+- 'Adult doses: ceftriaxone 2 g IV q12h; vancomycin 15–20 mg/kg q8–12h (level-guided); ampicillin 2 g IV q4h; dexamethasone 10 mg (0.15 mg/kg) IV q6h × 4 days'
+- 'Chemoprophylaxis (adults, meningococcal close contacts): ciprofloxacin 500 mg PO ×1; rifampicin 600 mg PO q12h × 2 days; ceftriaxone 250 mg IM ×1 — CDC'
+- 'Dexamethasone: start before/with the first antibiotic dose; not recommended once antibiotics are already given (IDSA)'
+ref_check:
+- ref: 'Tunkel AR, et al. Clin Infect Dis. 2004;39:1267-84. PMID: 15494903'
+  status: ok
+  note: 'PubMed: «Practice guidelines for the management of bacterial meningitis.»'
+- ref: 'van de Beek D, et al. Clin Microbiol Infect. 2016;22 Suppl 3:S37-62. PMID: 27062097'
+  status: ok
+  note: 'PubMed: «ESCMID guideline: diagnosis and treatment of acute bacterial meningitis.»'
+- ref: 'de Gans J, van de Beek D. N Engl J Med. 2002;347:1549-56. PMID: 12432041'
+  status: ok
+  note: 'PubMed: «Dexamethasone in adults with bacterial meningitis.»'
+- ref: CDC. Meningococcal chemoprophylaxis
+  status: manual
+  note: مرجع إرشادي — راجعه
+caption: 'Suspected bacterial meningitis: the first hour decides the outcome ⏱️
+
+
+  With meningitis in the news across Iraq, here is a pharmacist-level checklist:
+
+  • Blood cultures — but never let them (or a CT) delay antibiotics.
+
+  • Dexamethasone just before or with the first antibiotic dose.
+
+  • Empirical cover by age and risk: ceftriaxone + vancomycin; add ampicillin for Listeria (>50 y, immunocompromised); neonates differ.
+
+  • Chemoprophylaxis only for close contacts of meningococcal disease, as decided by public health.
+
+
+  بالعربي: الساعة الأولى هي الأهم — الكورتيزون (dexamethasone) قبل أو مع أول جرعة مضاد، والعلاج التجريبي حسب العمر، وما نأخر المضاد بسبب الأشعة أو البزل.
+
+
+  Which part do you see delayed most in practice? Tell us below 👇
+
+  Save this as a quick reference and share it with your team.
+
+
+  Educational content — always follow local protocols and specialist advice.
+
+
+  📚 References:
+
+  1. Tunkel AR, et al. IDSA guidelines. Clin Infect Dis. 2004;39:1267-84. PMID: 15494903
+
+  2. van de Beek D, et al. ESCMID guideline. Clin Microbiol Infect. 2016;22 Suppl 3:S37-62. PMID: 27062097
+
+  3. de Gans J, van de Beek D. N Engl J Med. 2002;347:1549-56. PMID: 12432041
+
+  4. CDC — Meningococcal disease: chemoprophylaxis
+
+
+  #UpToDose #صيدلة_سريرية #ClinicalPharmacy #Meningitis #InfectiousDiseases #EvidenceBasedMedicine #PharmD #MedEd #التهاب_السحايا #العراق
+
+  '
+design:
+  series: evidence
+  lang: en
+  badge: Meningitis 3/3
+  slides:
+  - kind: cover
+    title: Suspected bacterial meningitis
+    highlight: The first hour
+    subtitle: What the pharmacist must get right
+    icon: ambulance
+  - kind: flow
+    heading: Do it in this order
+    points:
+    - icon: blood
+      title: Blood cultures
+      text: Fast — never delay antibiotics
+    - icon: pills
+      title: Dexamethasone
+      text: Just before or with the 1st antibiotic dose
+    - icon: syringe
+      title: Empirical antibiotics
+      text: Within the first hour
+    - icon: microscope
+      title: LP when safe
+      text: Do not wait for CT to treat
+    source: IDSA 2004 · ESCMID 2016
+  - kind: table
+    heading: Empirical cover by patient
+    columns:
+    - Patient
+    - Empirical regimen
+    rows:
+    - - Neonate (< 1 mo)
+      - Ampicillin + cefotaxime (or an aminoglycoside)
+    - - 1 mo – 50 y
+      - Ceftriaxone (or cefotaxime) + vancomycin*
+    - - '> 50 y / immunocompromised'
+      - Ceftriaxone + vancomycin + **ampicillin** (Listeria)
+    text: '*Vancomycin for possible cephalosporin-resistant pneumococci — follow local resistance data.'
+    source: IDSA 2004 (PMID 15494903) · ESCMID 2016
+  - kind: drug_card
+    generic: Adult doses (normal renal function)
+    class: Check local protocol & renal function
+    icon: syringe
+    fields:
+    - label: Ceftriaxone
+      value: 2 g IV q12h
+    - label: Vancomycin
+      value: 15–20 mg/kg IV q8–12h, level/AUC-guided
+    - label: Ampicillin
+      value: 2 g IV q4h
+    - label: Dexamethasone
+      value: 10 mg (0.15 mg/kg) IV q6h × 4 days
+    source: IDSA 2004 · ESCMID 2016
+  - kind: stat
+    heading: Why dexamethasone?
+    number: RR 0.48
+    label: mortality with early dexamethasone vs placebo
+    text: Adults with bacterial meningitis; largest benefit in **pneumococcal** disease. Not recommended once antibiotics are already given.
+    source: de Gans 2002, NEJM (PMID 12432041)
+  - kind: table
+    heading: 'Close contacts: chemoprophylaxis'
+    columns:
+    - Drug (adult)
+    - Dose
+    - Note
+    rows:
+    - - Ciprofloxacin
+      - 500 mg PO × 1
+      - Simple, single dose
+    - - Rifampicin
+      - 600 mg PO q12h × 2 d
+      - Interactions; red urine/tears
+    - - Ceftriaxone
+      - 250 mg IM × 1
+      - Option in pregnancy
+    text: Meningococcal disease only — contacts defined by public health.
+    source: CDC chemoprophylaxis guidance
+  - kind: summary
+    points:
+    - Antibiotics within the hour — no delay for CT/LP
+    - Dexamethasone before or with dose 1
+    - Add ampicillin if > 50 y or immunocompromised
+    - 'Prophylaxis: close contacts of meningococcal cases'
+  - kind: cta
+    title: Share it with your team
+    refs:
+    - 'Tunkel AR, et al. Clin Infect Dis. 2004;39:1267-84. PMID: 15494903'
+    - 'van de Beek D, et al. Clin Microbiol Infect. 2016;22 Suppl 3:S37-62. PMID: 27062097'
+    - 'de Gans J, van de Beek D. N Engl J Med. 2002;347:1549-56. PMID: 12432041'
+    - CDC. Meningococcal disease — chemoprophylaxis

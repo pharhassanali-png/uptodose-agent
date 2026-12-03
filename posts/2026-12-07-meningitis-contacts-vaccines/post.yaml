@@ -1,0 +1,147 @@
+title: 'التهاب السحايا: المخالطون واللقاحات (2/3)'
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+- slides/08.jpg
+publish_at: 2026-12-07 20:00
+audience: the general Arab public — clear educational Modern Standard Arabic
+pillar: msa
+slot: msa
+series_name: سلسلة السحايا 2/3
+scientific_review: ai_draft
+generated_by: claude (chat) — topic requested by owner
+verify:
+- 'الوقاية الدوائية للمخالطين اللصيقين: للحالات البكتيرية المؤكدة أو المحتملة (المكورات السحائية / المستدمية) وبقرار صحي — CDC / NICE NG240'
+- لا وقاية بالمضادات للتهاب السحايا الفيروسي
+- اللقاحات المذكورة عامة (Hib، المكورات الرئوية، المكورات السحائية) — تأكد من المتوفر في الجدول العراقي قبل الموافقة
+ref_check:
+- ref: CDC. Meningococcal disease — prevention / prophylaxis
+  status: manual
+  note: مرجع إرشادي — راجعه
+- ref: NICE NG240 (2024)
+  status: manual
+  note: مرجع إرشادي — راجعه
+- ref: WHO. Meningitis — fact sheet
+  status: manual
+  note: مرجع إرشادي — راجعه
+caption: 'أُصيب أحد زملاء طفلك أو أقاربك بالتهاب السحايا… هل يحتاج الجميع مضاداً حيوياً؟ 💊
+
+
+  الجواب المختصر: لا.
+
+  الدواء الوقائي يُعطى للمخالطين اللصيقين فقط، وعندما يكون السبب بكتيرياً محدداً، وبقرار من الطبيب أو فرق الصحة العامة.
+
+
+  🔹 المخالط اللصيق: من يسكن في البيت نفسه، أو تبادل اللعاب (تقبيل، مشاركة أدوات الأكل والشرب) خلال الأيام السابقة للمرض.
+
+  🔹 السحايا الفيروسية لا تحتاج مضاداً حيوياً وقائياً.
+
+  🔹 أفضل حماية طويلة الأمد: إكمال لقاحات الطفولة في مراكز الرعاية الصحية الأولية.
+
+
+  ⚠️ إعطاء المضاد الحيوي «احتياطاً» دون سبب لا يحمي، وقد يسبب آثاراً جانبية ويزيد مقاومة البكتيريا.
+
+
+  هذا المنشور الثاني من سلسلة السحايا — والثالث للصيادلة والأطباء عن العلاج في الساعة الأولى.
+
+
+  ما السؤال الذي يتكرر عليك من أهلك؟ شاركه في التعليقات 👇
+
+
+  المحتوى للتثقيف الصحي ولا يغني عن استشارة الطبيب أو الصيدلي.
+
+
+  📚 المصادر:
+
+  1. CDC — Meningococcal disease: prevention & chemoprophylaxis
+
+  2. NICE NG240: Meningitis (bacterial) and meningococcal disease (2024)
+
+  3. WHO — Meningitis fact sheet
+
+
+  #UpToDose #صيدلة_سريرية #التهاب_السحايا #اللقاحات #تثقيف_صحي #صحة_الطفل #صيدلي #معلومة_دوائية #العراق #ClinicalPharmacy
+
+  '
+design:
+  series: msa
+  lang: ar
+  badge: السحايا 2/3
+  slides:
+  - kind: cover
+    title: أُصيب أحد المقرّبين
+    highlight: بالسحايا… فماذا أفعل؟
+    subtitle: المخالطون، الدواء الوقائي، واللقاحات
+    icon: family
+  - kind: verdict
+    verdict: myth
+    statement: كل من خالط المريض يحتاج مضاداً حيوياً احتياطاً
+    text: الوقاية الدوائية للمخالطين **اللصيقين فقط**، وعندما يكون السبب **بكتيرياً محدداً**، وبقرار صحي.
+  - kind: points
+    heading: من هو المخالط اللصيق؟
+    points:
+    - icon: hospital
+      title: يسكن في البيت نفسه
+      text: أو نام في المكان نفسه مع المريض
+    - icon: woman
+      title: تبادل اللعاب
+      text: تقبيل، أو مشاركة أدوات الأكل والشرب
+    - icon: calendar
+      title: خلال الأيام السابقة
+      text: للمرض — وتحددها فرق الصحة العامة
+    source: CDC · NICE NG240
+  - kind: flow
+    heading: ماذا يحدث بعد التشخيص؟
+    points:
+    - icon: hospital
+      title: تشخيص الحالة في المستشفى
+    - icon: microscope
+      title: تحديد السبب
+      text: فيروسي أم بكتيري؟ وأي جرثوم؟
+    - icon: search
+      title: الصحة العامة تحدد المخالطين
+    - icon: pills
+      title: دواء وقائي عند الحاجة فقط
+  - kind: grid
+    heading: اللقاحات تحمي على المدى الطويل
+    points:
+    - icon: syringe
+      title: المستدمية النزلية (Hib)
+      text: ضمن لقاحات الطفولة
+    - icon: syringe
+      title: المكورات الرئوية
+      text: للأطفال وكبار السن
+    - icon: syringe
+      title: المكورات السحائية
+      text: حسب التوصيات المحلية
+    - icon: hospital
+      title: مركز الرعاية الأولية
+      text: تأكد من اكتمال جدول طفلك
+    source: WHO · وزارة الصحة
+  - kind: qa
+    heading: أسئلة يكررها الأهل
+    items:
+    - q: هل أعطي طفلي مضاداً حيوياً احتياطاً؟
+      a: لا، إلا بقرار من الطبيب أو فرق الصحة العامة.
+    - q: هل السحايا الفيروسية خطيرة؟
+      a: غالباً أخف وتُشفى، لكن الأعراض تتشابه فيجب تقييم الطبيب.
+    - q: هل نغلق المدرسة؟
+      a: القرار للجهات الصحية؛ التهوية والنظافة تقلل العدوى.
+  - kind: summary
+    points:
+    - الوقاية الدوائية للمخالطين اللصيقين فقط
+    - وبقرار طبي بعد معرفة السبب
+    - لا مضاد حيوي «احتياطاً»
+    - أكمل لقاحات طفلك
+  - kind: cta
+    text: 'المنشور الثالث: العلاج في الساعة الأولى (للصيادلة والأطباء)'
+    refs:
+    - CDC. Meningococcal disease — prevention and chemoprophylaxis
+    - 'NICE NG240: Meningitis (bacterial) and meningococcal disease (2024)'
+    - WHO. Meningitis — fact sheet
