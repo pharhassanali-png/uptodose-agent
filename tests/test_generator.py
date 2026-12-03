@@ -41,6 +41,9 @@ def fake_claude(msg):
 
 gen.ask_claude = fake_claude
 gen.telegram = lambda text: None
+gen.send_exports = lambda folder, title: None
+ORIG_CHECK = gen.refs.check_all
+gen.refs.check_all = lambda refs: [{"ref": r, "status": "manual", "note": "دليل"} for r in refs]
 
 # an existing post on the Sunday must be skipped
 (tmp / "posts" / "2026-12-13-existing").mkdir()
@@ -93,5 +96,44 @@ with sync_playwright() as p:
     assert len(tg.sent) > n_before
     assert "نسخة معدّلة" in [p for m, p in tg.sent if m == "sendMessage"][-1]["text"]
     print("4 ✓ revised post re-rendered and sent again for approval")
+
+# hashtags: brand tags added, duplicates removed, max 12
+cap = gen.normalise_caption("سطر\n#صيدلة_سريرية #UpToDose #a #b", "myth", "ar")
+tags = cap.strip().splitlines()[-1].split()
+assert tags[0] == "#UpToDose" and "#خرافات_طبية" in tags and len(tags) == len(set(t.lower() for t in tags)) <= 12
+print("5 ✓ caption hashtags normalised")
+
+# reference checker with fake PubMed / Crossref answers
+import refs  # noqa: E402
+
+
+class R:
+    def __init__(self, code, body):
+        self.status_code, self._b = code, body
+
+    def json(self):
+        return self._b
+
+
+def fake_get(url, **p):
+    if "esummary" in url:
+        good = {"title": "Statin toxicity from macrolide antibiotic coprescription", "pubdate": "2013 Jun 18",
+                "sortfirstauthor": "Patel AM"}
+        return R(200, {"result": {p["id"]: good if p["id"] == "23778904" else {"error": "cannot get document summary"}}})
+    if "crossref" in url:
+        return R(404 if "bad" in url else 200, {"message": {"title": ["A paper"]}})
+    return R(200, {"esearchresult": {"idlist": []}})
+
+
+refs._get = fake_get
+refs.check_all = ORIG_CHECK
+refs.time.sleep = lambda s: None
+res = refs.check_all(["Patel AM, et al. Ann Intern Med. 2013;158:869-76. PMID: 23778904",
+                      "Smith J, et al. 2019. PMID: 11111111",
+                      "Jones B, et al. Lancet. 2015. PMID: 23778904",
+                      "doi:10.1000/bad.doi", "NICE NG28 (2022)"])
+assert [r["status"] for r in res] == ["ok", "bad", "mismatch", "bad", "manual"], res
+assert refs.has_errors(res)
+print("6 ✓ references: real PMID ok, fake PMID / wrong author / dead DOI flagged, guideline left for review")
 
 print("all generator tests passed")

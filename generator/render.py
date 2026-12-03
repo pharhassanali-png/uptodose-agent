@@ -1,152 +1,237 @@
 #!/usr/bin/env python3
 """
-يحوّل وصف الشرائح في post.yaml (المفتاح design) إلى صور JPEG بمقاس 1080×1350.
-Renders the `design:` block of a post.yaml into 1080x1350 JPEG slides.
+UpToDose design engine — يحوّل وصف الشرائح (design: في post.yaml) إلى تصاميم جاهزة.
 
-    python generator/render.py posts/2026-12-08-some-post        # one post
-    python generator/render.py --all                              # every post with a design block
+    python generator/render.py posts/2026-12-08-some-post            # render one post
+    python generator/render.py --all                                  # every post with a design block
+    python generator/render.py --gallery out/                         # every template, AR + EN, post + story
 
-Each slide is a small HTML page (fonts embedded) screenshotted with Playwright/Chromium.
-Text that does not fit is shrunk automatically; if it still overflows, rendering fails
-with a clear error so nothing ugly reaches Telegram.
+Outputs for a post folder:
+    slides/NN.jpg                  1080×1350 JPEG — what the agent publishes after approval
+    export/png/NN.png              high-res PNG (brand.yaml export.png_scale; default 2160×2700)
+    export/story/NN.png            1080×1920 Stories/Reels version of every slide
+    export/<slug>-carousel.zip     ZIP of the high-res PNGs (+ caption.txt)
+    export/<slug>-story.zip        ZIP of the story PNGs
+    export/<slug>-reel.mp4         silent 1080×1920 slideshow for a Reel (needs ffmpeg)
+
+Brand (colours, fonts, logo, badges) comes from generator/brand.yaml. Text that does not fit
+is shrunk step by step; if it still overflows, the slide is reported as a problem.
 """
 import base64
 import html
 import os
 import re
+import shutil
+import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 import yaml
 
 HERE = Path(__file__).resolve().parent
 FONTS = HERE / "fonts"
-W, H = 1080, 1350
-HANDLE = "@up.to.dose_rx"
+ICON_DIR = HERE / "icons"
+BRAND = yaml.safe_load((HERE / "brand.yaml").read_text(encoding="utf-8"))
+C = BRAND["colors"]
+FORMATS = BRAND["formats"]
+W = FORMATS["post"]["width"]
+H = FORMATS["post"]["height"]
+HANDLE = BRAND["handle"]
 
-NAVY, TEAL, OFF, SOFT, RED, AMBER = "#0B1F33", "#0D9488", "#F8FAFC", "#DBEAFE", "#DC2626", "#F59E0B"
 
-# series → accent colour + default badge
-SERIES = {
-    "iraqi":    {"accent": AMBER,     "badge_ar": "توعية دوائية",       "badge_en": "Drug Awareness"},
-    "myth":     {"accent": RED,       "badge_ar": "خرافة أو حقيقة؟",    "badge_en": "Myth or Fact?"},
-    "msa":      {"accent": "#3B82F6", "badge_ar": "تثقيف صحي",          "badge_en": "Health Education"},
-    "clinical": {"accent": TEAL,      "badge_ar": "صيدلة سريرية",       "badge_en": "Clinical Pharmacy"},
-    "evidence": {"accent": "#8B5CF6", "badge_ar": "دليل علمي",          "badge_en": "Evidence Update"},
-    "ddi":      {"accent": AMBER,     "badge_ar": "تداخل دوائي",        "badge_en": "Drug Interaction"},
-    "case":     {"accent": RED,       "badge_ar": "حالة سريرية",        "badge_en": "Clinical Case"},
-    "safety":   {"accent": RED,       "badge_ar": "سلامة الدواء",       "badge_en": "Medication Safety"},
-}
-LEVEL = {"red": RED, "orange": "#EA580C", "yellow": "#CA8A04", "green": TEAL, "blue": "#2563EB"}
+def colour(v):
+    return C.get(v, v)
 
-# minimal line icons (24x24, stroke=currentColor)
-ICONS = {
-    "pill": '<path d="M10.5 20.5 3.5 13.5a5 5 0 0 1 7-7l7 7a5 5 0 0 1-7 7Z"/><path d="m8.5 8.5 7 7"/>',
-    "warning": '<path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4"/><path d="M12 17h.01"/>',
+
+SERIES = {k: {"accent": colour(v["accent"]), "badge_ar": v["badge_ar"], "badge_en": v["badge_en"]}
+          for k, v in BRAND["series"].items()}
+LEVEL = {"red": C["red"], "orange": C["orange"], "yellow": C["yellow"], "green": C["teal"], "blue": C["blue"]}
+
+# ---------------------------------------------------------------- icons
+# a few line icons (stroke) + the Healthicons medical set (CC0, vendored in generator/icons)
+LINE_ICONS = {
     "check": '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
     "cross": '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
-    "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5h.01"/>',
+    "warning": '<path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4"/><path d="M12 17h.01"/>',
     "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    "heart": '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/>',
-    "flask": '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7 15h10"/>',
-    "child": '<circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 11h8M10 21l2-6 2 6"/>',
-    "elderly": '<circle cx="11" cy="4.5" r="2.5"/><path d="M11 7v6l-3 8M11 13l3 3v5M17 12v9M11 9l4 2"/>',
-    "pregnancy": '<circle cx="11" cy="4.5" r="2.5"/><path d="M10 7c-2 2-2 6 0 8M10 15v6M13 21v-5"/><path d="M11 9c3 0 5 2 5 4s-2 3-5 3"/>',
-    "kidney": '<path d="M8 4c-3 0-5 3-5 8s2 8 5 8 4-3 3-6 2-3 2-5-1-5-5-5Z"/><path d="M13 12h4a3 3 0 0 0 3-3"/>',
-    "liver": '<path d="M3 9c0-3 3-4 7-4h7c2 0 4 1 4 3 0 5-6 11-11 11-3 0-4-2-4-4 0-2-3-3-3-6Z"/>',
-    "heartbeat": '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
-    "drop": '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11Z"/>',
-    "food": '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 0-3 3-3 6s1 4 3 4v8"/>',
-    "bacteria": '<rect x="6" y="8" width="12" height="8" rx="4"/><path d="M6 12H3M21 12h-3M9 8V5M15 8V5M9 16v3M15 16v3"/>',
-    "book": '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>',
-    "stethoscope": '<path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="12" r="2"/>',
-    "question": '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17h.01"/>',
-    "syringe": '<path d="m18 2 4 4M17 7l3-3M19 9 9 19l-4 1 1-4L16 6l3 3ZM12 10l2 2M9 13l2 2"/>',
-    "thermometer": '<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0Z"/><path d="M12 9v7"/>',
+    "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
     "shield": '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>',
     "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>',
+    "flask": '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7 15h10"/>',
+    "save": '<path d="M6 3h12v18l-6-4-6 4V3Z"/>',
+    "share": '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+    "follow": '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/>',
 }
+HEALTH_ICONS = {p.stem: p.read_text(encoding="utf-8") for p in sorted(ICON_DIR.glob("*.svg"))}
+ALIASES = {"pregnancy": "pregnancy", "drop": "blood", "thermometer": "fever"}  # names used by older posts
+ICONS = sorted(set(LINE_ICONS) | set(HEALTH_ICONS))
 
 
 def icon(name, color, size=44):
-    path = ICONS.get(name or "", ICONS["info"])
-    return (f'<svg class="ic" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" '
-            f'stroke="{color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{path}</svg>')
+    name = ALIASES.get(name, name) or "info"
+    if name in LINE_ICONS:
+        return (f'<svg class="ic" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" '
+                f'stroke="{color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+                f'{LINE_ICONS[name]}</svg>')
+    svg = HEALTH_ICONS.get(name) or HEALTH_ICONS.get("info") or ""
+    size = round(size * 1.2)
+    svg = re.sub(r'\swidth="\d+"', "", svg, count=1)
+    svg = re.sub(r'\sheight="\d+"', "", svg, count=1)
+    return svg.replace("<svg", f'<svg class="ic" width="{size}" height="{size}" style="color:{color}"', 1)
+
+
+# Latin words, numbers, units and symbols inside Arabic text are isolated as left-to-right runs,
+# so "500 mg × 3", "≤ 20 mg", "25°C" and "@handle" are not scrambled by the bidi algorithm.
+_LTR_RUN = re.compile(r"[(≤≥<>±~@A-Za-z0-9][A-Za-z0-9@._%°+\-–×≤≥/:,()' ]*[A-Za-z0-9%°)_]|[@A-Za-z0-9]")
+
+
+def _isolate(t):
+    if not re.search(r"[\u0600-\u06FF]", t):
+        return f'<bdi dir="ltr">{t}</bdi>' if t else t  # e.g. a table cell "500 mg × 3" inside an RTL slide
+    return _LTR_RUN.sub(lambda m: f'<bdi dir="ltr">{m.group(0)}</bdi>', t)
 
 
 def fmt(text):
-    """escape + **bold** + line breaks"""
-    t = html.escape(str(text or "").strip())
+    """escape + bidi isolation + **bold** + line breaks"""
+    t = html.escape(str(text if text is not None else "").strip(), quote=False)
+    t = "\n".join(_isolate(line) for line in t.split("\n"))
     t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
     return t.replace("\n", "<br>")
 
 
-def font_face():
-    def b64(name):
-        return base64.b64encode((FONTS / name).read_bytes()).decode()
-    return (f"@font-face{{font-family:Cairo;src:url(data:font/ttf;base64,{b64('Cairo.ttf')}) format('truetype');font-weight:200 1000;}}"
-            f"@font-face{{font-family:Inter;src:url(data:font/ttf;base64,{b64('Inter.ttf')}) format('truetype');font-weight:100 900;}}")
+# ---------------------------------------------------------------- fonts / logo
+def _b64(path):
+    return base64.b64encode(path.read_bytes()).decode()
 
 
-_FONTS_CSS = None
+def font_css():
+    out = [f"@font-face{{font-family:Cairo;src:url(data:font/ttf;base64,{_b64(FONTS / 'Cairo.ttf')});font-weight:200 1000}}",
+           f"@font-face{{font-family:Inter;src:url(data:font/ttf;base64,{_b64(FONTS / 'Inter.ttf')});font-weight:100 900}}"]
+    for w, n in ((400, "Regular"), (500, "Medium"), (600, "SemiBold"), (700, "Bold")):
+        f = FONTS / f"IBMPlexSansArabic-{n}.ttf"
+        if f.exists():
+            out.append(f"@font-face{{font-family:'IBM Plex Sans Arabic';src:url(data:font/ttf;base64,{_b64(f)});"
+                       f"font-weight:{w}}}")
+    return "".join(out)
+
+
+def logo_html(dark):
+    path = BRAND.get("logo")
+    fg = "#FFFFFF" if dark else colour("navy")
+    if path and (HERE / path).exists():
+        p = HERE / path
+        if p.suffix.lower() == ".svg":
+            return f'<span class="logo" style="color:{fg}">{p.read_text(encoding="utf-8")}</span>'
+        mime = "image/png" if p.suffix.lower() == ".png" else "image/jpeg"
+        return f'<img class="logo" src="data:{mime};base64,{_b64(p)}">'
+    return f'<span class="h">{html.escape(HANDLE)}</span>'
+
+
+_FONT_CSS = None
 
 CSS = """
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:1080px;height:1350px;overflow:hidden}
-body{font-family:Inter,Cairo,sans-serif;background:var(--bg);color:var(--fg);position:relative;
+html,body{width:var(--W);height:var(--H);overflow:hidden}
+body{font-family:var(--latin),var(--body-ar),sans-serif;background:var(--bg);color:var(--fg);position:relative;
      -webkit-font-smoothing:antialiased}
-body.ar{font-family:Cairo,Inter,sans-serif}
-.top{position:absolute;top:78px;left:88px;right:88px;display:flex;justify-content:space-between;
-     font:700 26px Inter,sans-serif;direction:ltr}
+body.ar{font-family:var(--body-ar),var(--latin),sans-serif}
+h1,h2,.t,.tag,.ch,.q,.badge,.sub,.stmt,.quote,.qq,.er,.k{font-family:var(--heading-ar),var(--latin),sans-serif}
+body.en h1,body.en h2,body.en .t,body.en .ch,body.en .q,body.en .sub,body.en .badge,body.en .stmt,
+body.en .quote,body.en .qq,body.en .er,body.en .k{font-family:var(--latin),sans-serif}
+.top{position:absolute;top:var(--top-y);left:88px;right:88px;display:flex;justify-content:space-between;
+     align-items:center;direction:ltr;font:700 26px var(--latin),sans-serif}
 .top .h{color:var(--accent2)} .top .n{color:var(--muted)}
+.logo{display:block;height:46px} .logo svg{height:46px;width:auto;display:block}
+.handle{position:absolute;bottom:calc(var(--bottom) - 72px);left:88px;font:600 22px var(--latin);color:var(--muted);direction:ltr}
 .bar{position:absolute;bottom:0;left:0;height:12px;background:var(--accent)}
-.foot{position:absolute;bottom:52px;left:88px;right:88px;font-size:23px;font-weight:600;color:var(--muted);
-      line-height:1.35}
-.content{position:absolute;top:170px;bottom:120px;left:88px;right:88px;display:flex;flex-direction:column;
-         justify-content:var(--justify,flex-start);gap:calc(30px*var(--s));overflow:hidden}
+.foot{position:absolute;bottom:calc(var(--bottom) - 72px);right:88px;left:360px;font-size:22px;font-weight:500;
+      color:var(--muted);line-height:1.35;text-align:end}
+.content{position:absolute;top:var(--top);bottom:var(--bottom);left:88px;right:88px;display:flex;flex-direction:column;
+         justify-content:var(--justify,center);gap:calc(30px*var(--s));overflow:hidden}
 .badge{align-self:flex-start;background:var(--accent);color:#fff;font-weight:800;font-size:calc(32px*var(--s));
-       padding:12px 30px;border-radius:999px;line-height:1.3}
-h1{font-size:calc(96px*var(--s));line-height:1.12;font-weight:900;letter-spacing:-.5px}
+       padding:10px 30px;border-radius:999px;line-height:1.35}
+h1{font-size:calc(100px*var(--s));line-height:1.12;font-weight:900;letter-spacing:-.5px}
 h1 .hl{color:var(--accent)}
-h2{font-size:calc(74px*var(--s));line-height:1.2;font-weight:900}
-.sub{font-size:calc(44px*var(--s));line-height:1.4;font-weight:700}
-.p{font-size:calc(40px*var(--s));line-height:1.55;font-weight:500;color:var(--fg2)}
+h2{font-size:calc(72px*var(--s));line-height:1.2;font-weight:900}
+.sub{font-size:calc(46px*var(--s));line-height:1.4;font-weight:700}
+.p{font-size:calc(40px*var(--s));line-height:1.6;font-weight:500;color:var(--fg2)}
 .note{font-size:calc(32px*var(--s));color:var(--muted);font-weight:600}
-b{font-weight:800;color:var(--strong)}
+b{font-weight:700;color:var(--strong)}
 .item{display:flex;gap:calc(26px*var(--s));align-items:flex-start;background:var(--card);border-radius:28px;
       padding:calc(28px*var(--s)) calc(32px*var(--s));border:2px solid var(--line)}
 .item .ic{flex:none;margin-top:4px}
-.item .t{font-size:calc(44px*var(--s));font-weight:800;line-height:1.3;color:var(--strong)}
-.item .d{font-size:calc(36px*var(--s));font-weight:500;line-height:1.5;color:var(--fg2);margin-top:4px}
-.num{flex:none;width:calc(62px*var(--s));height:calc(62px*var(--s));border-radius:50%;background:var(--accent);
-     color:#fff;font:800 calc(32px*var(--s)) Inter;display:flex;align-items:center;justify-content:center}
+.t{font-size:calc(44px*var(--s));font-weight:800;line-height:1.3;color:var(--strong)}
+.d{font-size:calc(36px*var(--s));font-weight:500;line-height:1.55;color:var(--fg2);margin-top:4px}
+.num{flex:none;width:calc(66px*var(--s));height:calc(66px*var(--s));border-radius:50%;background:var(--accent);
+     color:#fff;font:800 calc(34px*var(--s)) var(--latin);display:flex;align-items:center;justify-content:center}
 .lvl{border-width:3px}
 .lvl .tag{font-size:calc(38px*var(--s));font-weight:900;line-height:1.3}
 .lvl .name{flex:none;width:36%;font-size:calc(40px*var(--s));font-weight:800;color:var(--strong);line-height:1.3;
-           direction:ltr;text-align:var(--start)}
+           direction:ltr;text-align:var(--start);font-family:var(--latin)}
 .cmp{display:flex;gap:28px;align-items:stretch}
 .col{flex:1;border-radius:28px;padding:34px 30px;display:flex;flex-direction:column;gap:calc(22px*var(--s))}
-.col .ch{display:flex;gap:16px;align-items:center;font-size:calc(40px*var(--s));font-weight:900}
+.ch{display:flex;gap:16px;align-items:center;font-size:calc(42px*var(--s));font-weight:900}
 .col .li{font-size:calc(37px*var(--s));line-height:1.45;font-weight:600}
-.verdict{font-size:calc(120px*var(--s));font-weight:900;line-height:1}
-.stmt{font-size:calc(50px*var(--s));font-weight:800;line-height:1.35;padding-inline-start:30px;
+.verdict{display:flex;gap:24px;align-items:center;font:900 calc(124px*var(--s))/1 var(--heading-ar),var(--latin)}
+.stmt{font-size:calc(52px*var(--s));font-weight:800;line-height:1.35;padding-inline-start:30px;
       border-inline-start:10px solid var(--accent)}
-.big{font:900 calc(190px*var(--s))/1 Inter,Cairo;color:var(--accent);direction:ltr;text-align:var(--start)}
-.case{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:38px 40px;
-      display:flex;flex-direction:column;gap:14px}
-.case .row{font-size:calc(38px*var(--s));line-height:1.45;font-weight:600}
-.case .row::before{content:"•";color:var(--accent);font-weight:900;margin-inline-end:14px}
-.cover-ic{position:absolute;bottom:90px;inset-inline-end:70px;opacity:.16}
-.q{background:var(--accent);color:#fff;border-radius:28px;padding:34px 40px;font-size:calc(42px*var(--s));
+.big{font:900 calc(200px*var(--s))/1 var(--latin),var(--heading-ar);color:var(--accent);direction:ltr;text-align:var(--start)}
+.box{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:38px 40px;
+     display:flex;flex-direction:column;gap:14px}
+.row{font-size:calc(38px*var(--s));line-height:1.45;font-weight:600}
+.row::before{content:"•";color:var(--accent);font-weight:900;margin-inline-end:14px}
+.q{background:var(--accent);color:#fff;border-radius:28px;padding:34px 40px;font-size:calc(44px*var(--s));
    font-weight:900;line-height:1.35}
-.sum{background:var(--card2);border-radius:32px;padding:44px 44px;display:flex;flex-direction:column;
+.sum{background:var(--card2);border-radius:32px;padding:44px;display:flex;flex-direction:column;
      gap:calc(24px*var(--s));border:3px dashed var(--accent)}
-.sum .li{display:flex;gap:20px;font-size:calc(42px*var(--s));font-weight:700;line-height:1.4;color:var(--strong)}
+.sum .li,.chk .li{display:flex;gap:20px;align-items:flex-start;font-size:calc(42px*var(--s));font-weight:700;line-height:1.4;color:var(--strong)}
+.sum .li .ic,.chk .li .ic{flex:none;margin-top:6px}
 .save{display:flex;gap:16px;align-items:center;font-size:calc(32px*var(--s));font-weight:800;color:var(--accent2)}
-.refs{font-size:calc(24px*var(--s));line-height:1.5;color:var(--muted);direction:ltr;text-align:left;font-weight:500}
+.refs{font:500 calc(24px*var(--s))/1.5 var(--latin);color:var(--muted);direction:ltr;text-align:left}
 .disc{font-size:calc(24px*var(--s));color:var(--muted);line-height:1.5}
-.cta-actions{display:flex;flex-direction:column;gap:22px}
-.cta-actions div{display:flex;gap:20px;align-items:center;font-size:calc(40px*var(--s));font-weight:800}
+.acts{display:flex;flex-direction:column;gap:22px}
+.acts div{display:flex;gap:20px;align-items:center;font-size:calc(42px*var(--s));font-weight:800}
+.cover-ic{position:absolute;bottom:0;inset-inline-end:0;opacity:.14}
+.drug{display:flex;gap:28px;align-items:center}
+.drug .gen{font:900 calc(76px*var(--s))/1.1 var(--latin);direction:ltr;color:var(--strong)}
+.drug .cls{font-size:calc(36px*var(--s));color:var(--accent);font-weight:700;margin-top:6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:calc(20px*var(--s)) 28px;background:var(--card);
+    border:2px solid var(--line);border-radius:28px;padding:36px 40px}
+.kv .k{font-size:calc(34px*var(--s));font-weight:800;color:var(--accent);white-space:nowrap}
+.kv .v{font-size:calc(34px*var(--s));font-weight:500;line-height:1.45;color:var(--fg2)}
+table{width:100%;border-collapse:separate;border-spacing:0;border-radius:24px;overflow:hidden;border:2px solid var(--line);
+      background:var(--card)}
+th{background:var(--accent);color:#fff;font-size:calc(32px*var(--s));font-weight:800;padding:20px 22px;text-align:start}
+td{font-size:calc(31px*var(--s));padding:18px 22px;border-top:2px solid var(--line);line-height:1.4;font-weight:500}
+tr:nth-child(even) td{background:var(--zebra)}
+.steps{display:flex;flex-direction:column;gap:calc(26px*var(--s))}
+.step{display:flex;gap:26px;align-items:center}
+.tl{display:flex;flex-direction:column;border-inline-start:6px solid var(--accent);margin-inline-start:20px}
+.tl .ev{position:relative;padding-inline-start:44px;padding-bottom:calc(34px*var(--s))}
+.tl .ev::before{content:"";position:absolute;inset-inline-start:-19px;top:8px;width:32px;height:32px;border-radius:50%;
+                background:var(--bg);border:6px solid var(--accent);box-sizing:border-box}
+.tl .when{font:800 calc(32px*var(--s)) var(--latin),var(--heading-ar);color:var(--accent)}
+.flow{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.node{display:flex;gap:24px;align-items:center;background:var(--card);border:3px solid var(--accent);border-radius:26px;
+      padding:calc(22px*var(--s)) 32px}
+.node.end{background:var(--accent)}.node.end .t,.node.end .d{color:#fff}
+.down{align-self:center;color:var(--accent);font:900 calc(48px*var(--s))/1 var(--latin)}
+.quote{font-size:calc(60px*var(--s));font-weight:800;line-height:1.45}
+.qmark{font:900 220px/0.6 Georgia,serif;color:var(--accent)}
+.who{font-size:calc(32px*var(--s));color:var(--muted);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.cell{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:32px;display:flex;flex-direction:column;gap:14px}
+.cell .t{font-size:calc(38px*var(--s))}.cell .d{font-size:calc(31px*var(--s))}
+.flag{display:flex;gap:22px;align-items:center;background:var(--flagbg);border:3px solid var(--red);border-radius:24px;
+      padding:calc(22px*var(--s)) 30px;font-size:calc(40px*var(--s));font-weight:800;color:var(--strong)}
+.er{background:var(--red);color:#fff;border-radius:24px;padding:28px 34px;font-size:calc(40px*var(--s));font-weight:900;
+    display:flex;gap:20px;align-items:center}
+.qa{display:flex;flex-direction:column;gap:calc(20px*var(--s))}
+.qq{display:flex;gap:18px;font-size:calc(40px*var(--s));font-weight:800;color:var(--strong)}
+.aa{display:flex;gap:18px;font-size:calc(36px*var(--s));font-weight:500;line-height:1.5;color:var(--fg2);
+    padding-bottom:calc(20px*var(--s));border-bottom:2px solid var(--line)}
+.m{flex:none;font:900 calc(40px*var(--s)) var(--latin),var(--heading-ar);color:var(--accent)}
 """
 
 FIT_JS = """
@@ -154,22 +239,43 @@ FIT_JS = """
   const c = document.querySelector('.content');
   let s = 1;
   const fits = () => c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1;
-  while (!fits() && s > 0.62) { s -= 0.03; document.body.style.setProperty('--s', s.toFixed(2)); }
-  return {scale: s, overflow: !fits()};
+  while (!fits() && s > 0.6) { s -= 0.03; document.body.style.setProperty('--s', s.toFixed(2)); }
+  return {scale: +s.toFixed(2), overflow: !fits()};
 }
 """
 
 
 def theme(dark, accent):
     if dark:
-        return dict(bg=NAVY, fg="#FFFFFF", fg2="#CBD5E1", strong="#FFFFFF", muted="#94A3B8",
-                    card="#12304D", card2="#12304D", line="#1E3A5F", accent=accent, accent2=TEAL)
-    return dict(bg=OFF, fg=NAVY, fg2="#334155", strong=NAVY, muted="#64748B",
-                card="#FFFFFF", card2=SOFT, line="#E2E8F0", accent=accent, accent2=TEAL)
+        return dict(bg=C["navy"], fg="#FFFFFF", fg2="#CBD5E1", strong="#FFFFFF", muted="#94A3B8",
+                    card="#12304D", card2="#12304D", line="#1E3A5F", zebra="#0F2A44", flagbg="#3B1218",
+                    accent=accent, accent2=C["teal"], red=C["red"])
+    return dict(bg=C["off_white"], fg=C["navy"], fg2="#334155", strong=C["navy"], muted="#64748B",
+                card="#FFFFFF", card2=C["soft_blue"], line="#E2E8F0", zebra="#F1F5F9", flagbg="#FEF2F2",
+                accent=accent, accent2=C["teal"], red=C["red"])
 
 
-# ---------------------------------------------------------------- slide bodies
-def body_cover(s, ctx):
+def _t(ctx, ar, en):
+    return ar if ctx["ar"] else en
+
+
+def heading(s, default=None):
+    h = s.get("heading") or default
+    return [f"<h2>{fmt(h)}</h2>"] if h else []
+
+
+def _pt(p):
+    return p if isinstance(p, dict) else {"title": p}
+
+
+def _td(p):
+    p = _pt(p)
+    return (f'<div class="t">{fmt(p.get("title"))}</div>'
+            + (f'<div class="d">{fmt(p["text"])}</div>' if p.get("text") else ""))
+
+
+# ---------------------------------------------------------------- the 19 templates
+def t_cover(s, ctx):
     out = [f'<div class="badge">{fmt(s.get("badge") or ctx["badge"])}</div>']
     title = fmt(s.get("title"))
     if s.get("highlight"):
@@ -179,156 +285,281 @@ def body_cover(s, ctx):
         out.append(f'<div class="sub">{fmt(s["subtitle"])}</div>')
     if s.get("text"):
         out.append(f'<div class="p">{fmt(s["text"])}</div>')
-    swipe = s.get("note") or ("اسحب ←" if ctx["ar"] else "Swipe →")
-    out.append(f'<div class="note" style="margin-top:20px">{fmt(swipe)}</div>')
+    out.append(f'<div class="note" style="margin-top:20px">{fmt(s.get("note") or _t(ctx, "اسحب ←", "Swipe →"))}</div>')
     if s.get("icon"):
-        out.append(f'<div class="cover-ic">{icon(s["icon"], ctx["accent"], 260)}</div>')
-    return "\n".join(out), "center"
+        out.append(f'<div class="cover-ic">{icon(s["icon"], ctx["accent"], 300)}</div>')
+    return out
 
 
-def body_points(s, ctx):
-    out = []
-    if s.get("heading"):
-        out.append(f"<h2>{fmt(s['heading'])}</h2>")
+def t_verdict(s, ctx):
+    v = (s.get("verdict") or "myth").lower()
+    word, col = {"myth": (_t(ctx, "خرافة", "MYTH"), C["red"]), "fact": (_t(ctx, "حقيقة", "FACT"), C["teal"]),
+                 "partly": (_t(ctx, "نص ونص", "PARTLY TRUE"), C["orange"])}.get(v, ("?", C["red"]))
+    out = [f'<div class="stmt">{fmt(s.get("statement"))}</div>',
+           f'<div class="verdict" style="color:{col}">{icon("cross" if v == "myth" else "check", col, 110)}{word}</div>']
     if s.get("text"):
         out.append(f'<div class="p">{fmt(s["text"])}</div>')
-    numbered = s.get("numbered")
+    return out
+
+
+def t_points(s, ctx):
+    out = heading(s)
+    if s.get("text"):
+        out.append(f'<div class="p">{fmt(s["text"])}</div>')
     for i, p in enumerate(s.get("points") or [], 1):
-        p = p if isinstance(p, dict) else {"title": p}
-        lead = (f'<div class="num">{i}</div>' if numbered
-                else icon(p.get("icon"), ctx["accent"]))
-        d = f'<div class="d">{fmt(p["text"])}</div>' if p.get("text") else ""
-        out.append(f'<div class="item">{lead}<div><div class="t">{fmt(p.get("title"))}</div>{d}</div></div>')
-    return "\n".join(out), "center"
+        lead = f'<div class="num">{i}</div>' if s.get("numbered") else icon(_pt(p).get("icon"), ctx["accent"], 52)
+        out.append(f'<div class="item">{lead}<div>{_td(p)}</div></div>')
+    return out
 
 
-def body_levels(s, ctx):
-    out = [f"<h2>{fmt(s.get('heading'))}</h2>"] if s.get("heading") else []
+def t_levels(s, ctx):
+    out = heading(s)
     for it in s.get("items") or []:
         c = LEVEL.get(it.get("level"), ctx["accent"])
         text = f'<div class="d">{fmt(it["text"])}</div>' if it.get("text") else ""
-        out.append(f'<div class="item lvl" style="border-color:{c}">'
-                   f'<div class="name">{fmt(it.get("name"))}</div>'
+        out.append(f'<div class="item lvl" style="border-color:{c}"><div class="name">{fmt(it.get("name"))}</div>'
                    f'<div><div class="tag" style="color:{c}">{fmt(it.get("label"))}</div>{text}</div></div>')
-    return "\n".join(out), "center"
+    return out
 
 
-def body_compare(s, ctx):
-    out = [f"<h2>{fmt(s.get('heading'))}</h2>"] if s.get("heading") else []
+def t_compare(s, ctx):
+    out = heading(s)
     cols = []
-    for side, ic, col, bg in (("bad", "cross", RED, "#FEF2F2"), ("good", "check", TEAL, "#F0FDFA")):
+    for side, ic, col, bg in (("bad", "cross", C["red"], "#FEF2F2"), ("good", "check", C["teal"], "#F0FDFA")):
         d = s.get(side) or {}
-        if ctx["dark"]:
-            bg = "#12304D"
+        bg = "#12304D" if ctx["dark"] else bg
         lis = "".join(f'<div class="li">{fmt(x)}</div>' for x in d.get("items") or [])
+        title = d.get("title") or (_t(ctx, "غلط", "Don't") if side == "bad" else _t(ctx, "صح", "Do"))
         cols.append(f'<div class="col" style="background:{bg};border:3px solid {col}">'
-                    f'<div class="ch" style="color:{col}">{icon(ic, col, 46)}{fmt(d.get("title"))}</div>{lis}</div>')
+                    f'<div class="ch" style="color:{col}">{icon(ic, col, 48)}{fmt(title)}</div>{lis}</div>')
     out.append(f'<div class="cmp">{"".join(cols)}</div>')
-    return "\n".join(out), "center"
+    return out
 
 
-def body_verdict(s, ctx):
-    v = (s.get("verdict") or "myth").lower()
-    word, col = {"myth": (("خرافة" if ctx["ar"] else "MYTH"), RED),
-                 "fact": (("حقيقة" if ctx["ar"] else "FACT"), TEAL),
-                 "partly": (("نص ونص" if ctx["ar"] else "PARTLY TRUE"), "#EA580C")}.get(v, ("?", RED))
-    out = [f'<div class="stmt">{fmt(s.get("statement"))}</div>',
-           f'<div class="verdict" style="color:{col}">{icon("cross" if v == "myth" else "check", col, 96)} {word}</div>']
-    if s.get("text"):
-        out.append(f'<div class="p">{fmt(s["text"])}</div>')
-    return "\n".join(out), "center"
-
-
-def body_stat(s, ctx):
-    out = []
-    if s.get("heading"):
-        out.append(f"<h2>{fmt(s['heading'])}</h2>")
+def t_stat(s, ctx):
+    out = heading(s)
     out.append(f'<div class="big">{fmt(s.get("number"))}</div>')
     if s.get("label"):
         out.append(f'<div class="sub">{fmt(s["label"])}</div>')
     if s.get("text"):
         out.append(f'<div class="p">{fmt(s["text"])}</div>')
-    return "\n".join(out), "center"
+    return out
 
 
-def body_case(s, ctx):
-    out = [f"<h2>{fmt(s.get('heading') or ('حالة سريرية' if ctx['ar'] else 'Clinical case'))}</h2>"]
+def t_case(s, ctx):
+    out = heading(s, _t(ctx, "حالة سريرية", "Clinical case"))
     rows = "".join(f'<div class="row">{fmt(r)}</div>' for r in s.get("details") or [])
     patient = f'<div class="sub">{fmt(s["patient"])}</div>' if s.get("patient") else ""
-    out.append(f'<div class="case">{patient}{rows}</div>')
+    out.append(f'<div class="box">{patient}{rows}</div>')
     if s.get("question"):
         out.append(f'<div class="q">{fmt(s["question"])}</div>')
-    return "\n".join(out), "center"
+    return out
 
 
-def body_summary(s, ctx):
-    out = [f"<h2>{fmt(s.get('heading') or ('الخلاصة' if ctx['ar'] else 'Key takeaways'))}</h2>"]
-    lis = "".join(f'<div class="li">{icon("check", ctx["accent"], 44)}<div>{fmt(x)}</div></div>'
+def t_summary(s, ctx):
+    out = heading(s, _t(ctx, "الخلاصة", "Key takeaways"))
+    lis = "".join(f'<div class="li">{icon("check", ctx["accent"], 46)}<div>{fmt(x)}</div></div>'
                   for x in s.get("points") or [])
     out.append(f'<div class="sum">{lis}</div>')
-    save = "احفظها كمرجع سريع" if ctx["ar"] else "Save this for quick reference"
-    out.append(f'<div class="save">{icon("book", TEAL, 40)}{save}</div>')
-    return "\n".join(out), "center"
+    out.append(f'<div class="save">{icon("save", C["teal"], 40)}{_t(ctx, "احفظها كمرجع سريع", "Save this for quick reference")}</div>')
+    return out
 
 
-def body_cta(s, ctx):
-    ar = ctx["ar"]
-    out = [f"<h2>{fmt(s.get('title') or ('شاركها مع اللي يحتاجها' if ar else 'Share it with a colleague'))}</h2>"]
+def t_cta(s, ctx):
+    out = [f"<h2>{fmt(s.get('title') or _t(ctx, 'شاركها مع اللي يحتاجها', 'Share it with a colleague'))}</h2>"]
     if s.get("text"):
         out.append(f'<div class="p">{fmt(s["text"])}</div>')
-    acts = s.get("actions") or ((["احفظ المنشور", "دزّه لواحد يحتاجه", "تابع @up.to.dose_rx"]) if ar
-                                else ["Save this post", "Share with a colleague", "Follow @up.to.dose_rx"])
-    ics = ["book", "heart", "check"]
-    out.append('<div class="cta-actions">' + "".join(
-        f'<div>{icon(ics[i % 3], ctx["accent"], 48)}{fmt(a)}</div>' for i, a in enumerate(acts)) + "</div>")
+    acts = s.get("actions") or _t(ctx, ["احفظ المنشور", "دزّه لواحد يحتاجه", f"تابع {HANDLE}"],
+                                  ["Save this post", "Share with a colleague", f"Follow {HANDLE}"])
+    ics = ["save", "share", "follow"]
+    out.append('<div class="acts">' + "".join(
+        f'<div>{icon(ics[i % 3], ctx["accent"], 50)}{fmt(a)}</div>' for i, a in enumerate(acts)) + "</div>")
     if s.get("refs"):
         out.append('<div class="refs"><b style="color:inherit">References</b><br>'
-                   + "<br>".join(fmt(r) for r in s["refs"]) + "</div>")
-    disc = ("المحتوى للتثقيف الصحي ولا يغني عن استشارة الطبيب أو الصيدلي." if ar
-            else "Educational content — not a substitute for professional medical advice.")
-    out.append(f'<div class="disc">{disc}</div>')
-    return "\n".join(out), "center"
+                   + "<br>".join(f"{i}. {fmt(r)}" for i, r in enumerate(s["refs"], 1)) + "</div>")
+    out.append('<div class="disc">' + _t(ctx, "المحتوى للتثقيف الصحي ولا يغني عن استشارة الطبيب أو الصيدلي.",
+                                         "Educational content — not a substitute for professional medical advice.") + "</div>")
+    return out
 
 
-KINDS = {"cover": body_cover, "points": body_points, "levels": body_levels, "compare": body_compare,
-         "verdict": body_verdict, "stat": body_stat, "case": body_case, "summary": body_summary,
-         "cta": body_cta}
+def t_drug_card(s, ctx):
+    out = [f'<div class="drug">{icon(s.get("icon") or "pill", ctx["accent"], 110)}<div>'
+           f'<div class="gen">{fmt(s.get("generic"))}</div>'
+           + (f'<div class="cls">{fmt(s["class"])}</div>' if s.get("class") else "") + "</div></div>"]
+    rows = "".join(f'<div class="k">{fmt(f.get("label"))}</div><div class="v">{fmt(f.get("value"))}</div>'
+                   for f in s.get("fields") or [])
+    out.append(f'<div class="kv">{rows}</div>')
+    return out
 
 
-def slide_html(design, slide, i, n):
-    global _FONTS_CSS
-    if _FONTS_CSS is None:
-        _FONTS_CSS = font_face()
+def t_table(s, ctx):
+    out = heading(s)
+    head = "".join(f"<th>{fmt(c)}</th>" for c in s.get("columns") or [])
+    body = "".join("<tr>" + "".join(f"<td>{fmt(c)}</td>" for c in r) + "</tr>" for r in s.get("rows") or [])
+    out.append(f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>")
+    if s.get("text"):
+        out.append(f'<div class="p">{fmt(s["text"])}</div>')
+    return out
+
+
+def t_steps(s, ctx):
+    out = heading(s)
+    st = "".join(f'<div class="step"><div class="num">{i}</div><div>{_td(p)}</div></div>'
+                 for i, p in enumerate(s.get("points") or [], 1))
+    out.append(f'<div class="steps">{st}</div>')
+    return out
+
+
+def t_timeline(s, ctx):
+    out = heading(s)
+    ev = "".join(f'<div class="ev"><div class="when">{fmt(e.get("when"))}</div>{_td(e)}</div>'
+                 for e in s.get("events") or [])
+    out.append(f'<div class="tl">{ev}</div>')
+    return out
+
+
+def t_flow(s, ctx):
+    out = heading(s)
+    nodes = s.get("points") or []
+    parts = []
+    for i, p in enumerate(nodes):
+        last = i == len(nodes) - 1
+        parts.append(f'<div class="node{" end" if last else ""}">'
+                     f'{icon(_pt(p).get("icon") or "arrow", "#fff" if last else ctx["accent"], 50)}<div>{_td(p)}</div></div>')
+        if not last:
+            parts.append('<div class="down">↓</div>')
+    out.append(f'<div class="flow">{"".join(parts)}</div>')
+    return out
+
+
+def t_checklist(s, ctx):
+    out = heading(s)
+    lis = "".join(f'<div class="li">{icon("check", C["teal"], 48)}<div>{fmt(x)}</div></div>' for x in s.get("points") or [])
+    out.append(f'<div class="box chk" style="gap:26px">{lis}</div>')
+    return out
+
+
+def t_quote(s, ctx):
+    out = ['<div class="qmark">“</div>', f'<div class="quote">{fmt(s.get("text"))}</div>']
+    if s.get("label"):
+        out.append(f'<div class="who">— {fmt(s["label"])}</div>')
+    return out
+
+
+def t_grid(s, ctx):
+    out = heading(s)
+    cells = "".join(f'<div class="cell">{icon(_pt(p).get("icon"), ctx["accent"], 64)}{_td(p)}</div>'
+                    for p in (s.get("points") or [])[:6])
+    out.append(f'<div class="grid">{cells}</div>')
+    return out
+
+
+def t_redflags(s, ctx):
+    out = heading(s, _t(ctx, "علامات خطر", "Red flags"))
+    out += [f'<div class="flag">{icon("warning", C["red"], 50)}<div>{fmt(x)}</div></div>' for x in s.get("points") or []]
+    out.append(f'<div class="er">{icon("ambulance", "#fff", 56)}'
+               f'{fmt(s.get("action") or _t(ctx, "راجع الطوارئ فوراً", "Seek emergency care now"))}</div>')
+    return out
+
+
+def t_qa(s, ctx):
+    out = heading(s)
+    qa = "".join(f'<div class="qq"><span class="m">{_t(ctx, "س", "Q")}</span><div>{fmt(x.get("q"))}</div></div>'
+                 f'<div class="aa"><span class="m">{_t(ctx, "ج", "A")}</span><div>{fmt(x.get("a"))}</div></div>'
+                 for x in s.get("items") or [])
+    out.append(f'<div class="qa">{qa}</div>')
+    return out
+
+
+KINDS = {"cover": t_cover, "verdict": t_verdict, "points": t_points, "levels": t_levels, "compare": t_compare,
+         "stat": t_stat, "case": t_case, "summary": t_summary, "cta": t_cta, "drug_card": t_drug_card,
+         "table": t_table, "steps": t_steps, "timeline": t_timeline, "flow": t_flow, "checklist": t_checklist,
+         "quote": t_quote, "grid": t_grid, "redflags": t_redflags, "qa": t_qa}
+TOP_ALIGNED = {"table", "drug_card", "qa", "timeline"}
+DARK_KINDS = {"cover", "verdict", "quote"}
+
+
+def slide_html(design, slide, i, n, fmt_name="post"):
+    global _FONT_CSS
+    if _FONT_CSS is None:
+        _FONT_CSS = font_css()
     lang = slide.get("lang") or design.get("lang") or "ar"
     ar = lang == "ar"
     series = SERIES.get(design.get("series"), SERIES["clinical"])
     kind = slide.get("kind", "points")
-    dark = slide.get("dark", kind in ("cover", "verdict") or (kind == "stat" and i == 1))
-    accent = series["accent"]
-    ctx = {"ar": ar, "accent": accent, "dark": dark,
-           "badge": design.get("badge") or series["badge_ar" if ar else "badge_en"]}
     if kind not in KINDS:
         raise ValueError(f"نوع شريحة غير معروف: {kind}")
-    body, justify = KINDS[kind](slide, ctx)
+    dark = slide.get("dark", kind in DARK_KINDS)
+    accent = colour(design.get("accent") or series["accent"])
+    ctx = {"ar": ar, "accent": accent, "dark": dark,
+           "badge": design.get("badge") or series["badge_ar" if ar else "badge_en"]}
+    body = "\n".join(KINDS[kind](slide, ctx))
+    w, h = FORMATS[fmt_name]["width"], FORMATS[fmt_name]["height"]
+    story = fmt_name == "story"
     t = theme(dark, accent)
+    t.update({"W": f"{w}px", "H": f"{h}px", "s": "1",
+              "top": "320px" if story else "170px", "bottom": "340px" if story else "120px",
+              "top-y": "200px" if story else "70px",
+              "justify": "flex-start" if kind in TOP_ALIGNED else "center", "start": "right" if ar else "left",
+              "heading-ar": f"'{BRAND['fonts']['heading_ar']}'", "body-ar": f"'{BRAND['fonts']['body_ar']}'",
+              "latin": f"'{BRAND['fonts']['latin']}'"})
     vars_ = ";".join(f"--{k}:{v}" for k, v in t.items())
     foot = f'<div class="foot">{fmt(slide["source"])}</div>' if slide.get("source") else ""
+    handle = f'<div class="handle">{html.escape(HANDLE)}</div>' if BRAND.get("logo") else ""
     return f"""<!DOCTYPE html><html lang="{lang}" dir="{'rtl' if ar else 'ltr'}"><head><meta charset="utf-8">
-<style>{_FONTS_CSS}{CSS}</style></head>
-<body class="{'ar' if ar else 'en'}" style="{vars_};--s:1;--justify:{justify};--start:{'right' if ar else 'left'}">
-<div class="top"><span class="h">{HANDLE}</span><span class="n">{i}/{n}</span></div>
-<div class="content">{body}</div>{foot}
-<div class="bar" style="width:{round(W * i / n)}px"></div>
+<style>{_FONT_CSS}{CSS}</style></head>
+<body class="{'ar' if ar else 'en'}" style="{vars_}">
+<div class="top">{logo_html(dark)}<span class="n">{i}/{n}</span></div>
+<div class="content">{body}</div>{foot}{handle}
+<div class="bar" style="width:{round(w * i / n)}px"></div>
 </body></html>"""
 
 
+# ---------------------------------------------------------------- rendering & export
 def launch(p):
     exe = os.environ.get("CHROME_PATH")
     return p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
 
 
-def render_post(folder: Path, browser=None):
-    """Render folder/post.yaml design → slides/NN.jpg, update media list. Returns list of problems."""
+def _shoot(browser, html_doc, fmt_name, path, scale=1, jpeg=False):
+    w, h = FORMATS[fmt_name]["width"], FORMATS[fmt_name]["height"]
+    page = browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=scale)
+    try:
+        page.set_content(html_doc, wait_until="load")
+        page.evaluate("document.fonts.ready")
+        fit = page.evaluate(FIT_JS)
+        if jpeg:
+            page.screenshot(path=str(path), type="jpeg", quality=92)
+        else:
+            page.screenshot(path=str(path), type="png")
+        return fit
+    finally:
+        page.close()
+
+
+def make_reel(story_pngs, out_mp4, seconds):
+    """Silent 1080×1920 slideshow (add music in the Instagram app). Needs ffmpeg; skipped otherwise."""
+    ff = shutil.which("ffmpeg")
+    if not ff or not story_pngs:
+        return False
+    listfile = out_mp4.with_suffix(".txt")
+    lines = []
+    for p in story_pngs:
+        lines += [f"file '{p.resolve()}'", f"duration {seconds}"]
+    lines.append(f"file '{story_pngs[-1].resolve()}'")
+    listfile.write_text("\n".join(lines) + "\n")
+    cmd = [ff, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listfile),
+           "-vf", "scale=1080:1920:flags=lanczos,fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast",
+           "-crf", "20", "-movflags", "+faststart", str(out_mp4)]
+    ok = subprocess.run(cmd).returncode == 0
+    listfile.unlink(missing_ok=True)
+    return ok
+
+
+def render_post(folder: Path, browser=None, exports=None):
+    """Render folder/post.yaml design → slides/*.jpg (+ exports). Returns a list of problems."""
+    if exports is None:
+        exports = os.environ.get("RENDER_EXPORTS", "1") != "0"
     meta_path = folder / "post.yaml"
     meta = yaml.safe_load(meta_path.read_text(encoding="utf-8")) or {}
     design = meta.get("design")
@@ -341,43 +572,125 @@ def render_post(folder: Path, browser=None):
     out_dir.mkdir(exist_ok=True)
     for old in out_dir.glob("*.jpg"):
         old.unlink()
+    exp = folder / "export"
+    if exports:
+        shutil.rmtree(exp, ignore_errors=True)
+        (exp / "png").mkdir(parents=True)
+        (exp / "story").mkdir()
     problems, media = [], []
     own = browser is None
     if own:
         from playwright.sync_api import sync_playwright
         pw = sync_playwright().start()
         browser = launch(pw)
+    n = len(slides)
+    scale = BRAND["export"].get("png_scale", 2)
     try:
-        page = browser.new_page(viewport={"width": W, "height": H})
         for i, s in enumerate(slides, 1):
-            page.set_content(slide_html(design, s, i, len(slides)), wait_until="load")
-            page.evaluate("document.fonts.ready")
-            fit = page.evaluate(FIT_JS)
+            name = f"slides/{i:02d}.jpg"
+            post_html = slide_html(design, s, i, n, "post")
+            fit = _shoot(browser, post_html, "post", folder / name, jpeg=True)
             if fit["overflow"]:
                 problems.append(f"الشريحة {i}: النص أطول من المساحة حتى بعد التصغير")
-            name = f"slides/{i:02d}.jpg"
-            page.screenshot(path=str(folder / name), type="jpeg", quality=92)
             media.append(name)
-        page.close()
+            if exports:
+                _shoot(browser, post_html, "post", exp / "png" / f"{i:02d}.png", scale=scale)
+                sfit = _shoot(browser, slide_html(design, s, i, n, "story"), "story", exp / "story" / f"{i:02d}.png")
+                if sfit["overflow"]:
+                    problems.append(f"الشريحة {i} (ستوري): النص طويل")
     finally:
         if own:
             browser.close()
             pw.stop()
-    # keep the rest of the yaml as is; only rewrite media list
+    if exports:
+        slug = folder.name
+        caption = str(meta.get("caption", ""))
+        for kind, sub in (("carousel", "png"), ("story", "story")):
+            with zipfile.ZipFile(exp / f"{slug}-{kind}.zip", "w", zipfile.ZIP_DEFLATED) as z:
+                for p in sorted((exp / sub).glob("*.png")):
+                    z.write(p, f"{slug}/{p.name}")
+                z.writestr(f"{slug}/caption.txt", caption)
+        make_reel(sorted((exp / "story").glob("*.png")), exp / f"{slug}-reel.mp4",
+                  BRAND["export"].get("reel_seconds_per_slide", 3.5))
     meta["media"] = media
     meta["type"] = "carousel"
-    meta_path.write_text(yaml.safe_dump(meta, allow_unicode=True, sort_keys=False, width=1000),
-                         encoding="utf-8")
+    meta_path.write_text(yaml.safe_dump(meta, allow_unicode=True, sort_keys=False, width=1000), encoding="utf-8")
     return problems
+
+
+# ---------------------------------------------------------------- gallery (visual QA of every template)
+SAMPLES_AR = {
+    "cover": {"title": "الأوميبرازول", "highlight": "تاخذه على طول؟", "subtitle": "مو كل حرقة تحتاج حبة يومية", "icon": "stomach"},
+    "verdict": {"verdict": "myth", "statement": "الإبرة دائماً أقوى من الحبة", "text": "أغلب الأدوية الفموية **بنفس الفعالية** إذا انبلعت صح."},
+    "points": {"heading": "شوكت تراجع؟", "points": [{"icon": "calendar", "title": "أكثر من 8 أسابيع", "text": "بدون مراجعة السبب"},
+               {"icon": "elderly", "title": "كبار السن", "text": "خطر نقص المغنيسيوم أعلى"}, {"icon": "pills", "title": "أدوية ثانية", "text": "مثل **clopidogrel**"}]},
+    "levels": {"heading": "حسب الستاتين", "source": "FDA labels · MHRA", "items": [{"name": "Simvastatin", "level": "red", "label": "ممنوع", "text": "يتوقف طول الكورس"},
+               {"name": "Atorvastatin", "level": "orange", "label": "تجنّب", "text": "أو ≤ 20 mg"}, {"name": "Rosuvastatin", "level": "green", "label": "يكمل"}]},
+    "compare": {"heading": "الصح والغلط", "bad": {"items": ["بعد الأكل", "توقفه فجأة"]}, "good": {"items": ["قبل الفطور بنص ساعة", "تدريجياً مع الطبيب"]}},
+    "stat": {"number": "4 g", "label": "الحد الأقصى اليومي للباراسيتامول", "text": "للبالغين الأصحاء — وأقل لمرضى الكبد.", "source": "FDA label"},
+    "case": {"patient": "امرأة 72 سنة", "details": ["simvastatin 40 mg", "انوصفلها clarithromycin"], "question": "شنو توصيتك؟"},
+    "summary": {"points": ["أقل جرعة لأقصر مدة", "لا توقفه فجأة", "راجع الصيدلي"]},
+    "cta": {"refs": ["Freedberg DE, et al. Gastroenterology. 2017;152:706-15. PMID: 28257716"]},
+    "drug_card": {"generic": "Metformin", "class": "Biguanide", "icon": "diabetes", "fields": [
+        {"label": "الاستخدام", "value": "سكري النوع الثاني"}, {"label": "أشيع عرض", "value": "اضطراب المعدة — يقل مع الأكل"},
+        {"label": "تحذير", "value": "راجع وظائف الكلى (eGFR)"}, {"label": "مراقبة", "value": "B12 عند الاستخدام الطويل"}]},
+    "table": {"heading": "مقارنة سريعة", "columns": ["الدواء", "الجرعة", "ملاحظة"], "rows": [["Amoxicillin", "500 mg × 3", "مع أو بدون أكل"],
+              ["Azithromycin", "500 mg × 1", "3 أيام"], ["Doxycycline", "100 mg × 2", "بعيد عن الحليب"]]},
+    "steps": {"heading": "شلون تستخدم البخاخ", "points": [{"title": "رجّ البخاخ"}, {"title": "طلّع النفس كامل"}, {"title": "اضغط واسحب نفس بطيء"}, {"title": "احبس النفس 10 ثواني"}]},
+    "timeline": {"heading": "بعد ما تبدي الدواء", "events": [{"when": "أول أسبوع", "title": "غثيان خفيف", "text": "طبيعي ويخف"},
+                 {"when": "4 أسابيع", "title": "يبدي التأثير"}, {"when": "3 أشهر", "title": "فحص HbA1c"}]},
+    "flow": {"heading": "شلون يصير التداخل؟", "points": [{"icon": "pill", "title": "Clarithromycin"}, {"icon": "liver", "title": "يثبط CYP3A4"},
+             {"icon": "blood", "title": "يرتفع تركيز الستاتين"}, {"icon": "warning", "title": "خطر انحلال العضلات"}]},
+    "checklist": {"heading": "قبل ما تاخذ أي دواء", "points": ["اقرا الاسم العلمي", "تأكد من الجرعة", "اسأل عن التداخلات", "تأكد من تاريخ الانتهاء"]},
+    "quote": {"text": "الدواء الصحيح، بالجرعة الصحيحة، للمريض الصحيح، بالوقت الصحيح.", "label": "قاعدة الحقوق الخمسة"},
+    "grid": {"heading": "وين تخزن الدواء؟", "points": [{"icon": "sun", "title": "بعيد عن الشمس"}, {"icon": "water", "title": "بعيد عن الرطوبة"},
+             {"icon": "child", "title": "بعيد عن الأطفال"}, {"icon": "fever", "title": "أقل من 25°C"}]},
+    "redflags": {"points": ["ألم صدر مفاجئ", "ضيق نفس شديد", "تورم الوجه أو اللسان"]},
+    "qa": {"heading": "أسئلة تتكرر", "items": [{"q": "أكدر آخذه وأنا صايم؟", "a": "أغلب الأدوية نعم، بس اسأل صيدليك عن التوقيت."},
+           {"q": "نسيت جرعة؟", "a": "خذها إذا تذكرت قريب، ولا تضاعف الجرعة."}]},
+}
+SAMPLES_EN = {
+    "cover": {"title": "Clarithromycin", "highlight": "+ Statins", "subtitle": "Which statin can stay?", "icon": "pills"},
+    "drug_card": {"generic": "Warfarin", "class": "Vitamin K antagonist", "icon": "blood", "fields": [
+        {"label": "Target", "value": "INR 2–3 for most indications"}, {"label": "Watch", "value": "Antibiotics, azoles, amiodarone"},
+        {"label": "Counsel", "value": "Consistent vitamin K intake"}]},
+    "table": {"heading": "Renal dosing snapshot", "columns": ["Drug", "CrCl 30–50", "CrCl < 30"],
+              "rows": [["Gabapentin", "Reduce", "Reduce further"], ["Metformin", "Max 1 g/day", "Avoid"]]},
+    "flow": {"heading": "Mechanism", "points": [{"icon": "pill", "title": "Inhibitor"}, {"icon": "liver", "title": "CYP3A4 blocked"}, {"icon": "warning", "title": "Toxicity"}]},
+    "summary": {"points": ["Check the statin", "Prefer azithromycin", "Counsel on muscle pain"]},
+    "cta": {"refs": ["Patel AM, et al. Ann Intern Med. 2013;158:869-76. PMID: 23778904"]},
+}
+
+
+def gallery(out_dir: Path):
+    from playwright.sync_api import sync_playwright
+    out_dir.mkdir(parents=True, exist_ok=True)
+    report = []
+    with sync_playwright() as p:
+        browser = launch(p)
+        for lang, samples in (("ar", SAMPLES_AR), ("en", SAMPLES_EN)):
+            for fmt_name in ("post", "story"):
+                kinds = list(samples)
+                for i, k in enumerate(kinds, 1):
+                    design = {"series": "clinical" if lang == "en" else "iraqi", "lang": lang}
+                    path = out_dir / f"{lang}-{fmt_name}-{i:02d}-{k}.png"
+                    fit = _shoot(browser, slide_html(design, dict(samples[k], kind=k), i, len(kinds), fmt_name),
+                                 fmt_name, path)
+                    report.append(f"{path.name}: scale {fit['scale']}{'  OVERFLOW' if fit['overflow'] else ''}")
+        browser.close()
+    (out_dir / "report.txt").write_text("\n".join(report) + "\n")
+    return report
 
 
 def main():
     args = sys.argv[1:]
     root = Path(os.environ.get("AGENT_ROOT", HERE.parent))
-    if args == ["--all"]:
-        folders = [d for d in sorted((root / "posts").iterdir()) if (d / "post.yaml").exists()]
-    else:
-        folders = [Path(a) for a in args]
+    if args[:1] == ["--gallery"]:
+        for line in gallery(Path(args[1] if len(args) > 1 else "gallery")):
+            print(line)
+        return
+    folders = ([d for d in sorted((root / "posts").iterdir()) if (d / "post.yaml").exists()]
+               if args == ["--all"] else [Path(a) for a in args])
     bad = 0
     for f in folders:
         probs = render_post(f)

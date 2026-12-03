@@ -29,6 +29,7 @@ MODEL = os.environ.get("CLAUDE_MODEL", "").strip() or "claude-opus-5-5"
 PUBLISH_TIME = os.environ.get("PUBLISH_TIME", "").strip() or "20:00"
 
 sys.path.insert(0, str(HERE))
+import refs  # noqa: E402
 import render  # noqa: E402
 
 # Python weekday: Mon=0 … Sun=6
@@ -66,7 +67,9 @@ ACCURACY (most important)
 - State only well-established facts consistent with current product labels (FDA/EMA/MHRA), major
   guidelines (WHO, NICE, ADA, ACC/AHA, KDIGO, IDSA…) and standard references (BNF, Lexicomp).
 - Never invent a study, statistic, PMID, DOI or guideline recommendation. Cite a specific paper only
-  if you are certain it exists; otherwise cite the guideline/label/reference by name and year.
+  if you are certain it exists, and then give its PMID (format "PMID: 12345678"): every PMID is checked
+  automatically against PubMed and a wrong one is reported to the owner. Otherwise cite the
+  guideline/label/reference by name and year. Put the references in the cta slide `refs` (2–5 items).
 - Put every claim a pharmacist should double-check before approval in `verify` (doses, numbers,
   contraindications, study results). The owner reviews this list before approving.
 - No individual dosing instructions for the public; send them to their pharmacist/doctor when relevant.
@@ -80,8 +83,14 @@ DESIGN (the slides are rendered from your JSON by a fixed template — you only 
   For series myth, slide 2 should be kind=verdict.
 - Max ~30 words per slide. Short lines. Use **bold** for the 1–3 key words of a slide.
 - NO emoji anywhere in slide text (the caption may use emoji).
-- Mix slide kinds for rhythm: points (3–4 items with icons), levels (risk cards red/orange/yellow/green),
-  compare (wrong vs right), stat (one big number), case (patient + question), summary, cta.
+- Mix slide kinds for rhythm (choose what fits the content, 3+ different kinds per post):
+  points (3–4 items with icons) · levels (risk cards: items name/level/label/text) · compare (bad vs good)
+  · stat (one big number) · case (patient + details + question) · summary · cta (refs)
+  · drug_card (generic, class, icon, fields label/value ×3–5) · table (columns + rows, ≤4 rows × ≤3 cols)
+  · steps (numbered how-to points) · timeline (events when/title/text) · flow (mechanism chain, 3–4 points)
+  · checklist (points) · quote (text + label: a clinical pearl) · grid (4 points with icons)
+  · redflags (points + action: when to go to the emergency department) · qa (items q/a, 2–3)
+- Icons must come from the enum (medical icon set): choose ones that mean something for the item.
 - Put a short `source` footnote on slides that state numbers or recommendations.
 
 CAPTION
@@ -96,16 +105,18 @@ SLIDE_SCHEMA = {
         "kind": {"type": "string", "enum": list(render.KINDS)},
         "badge": {"type": "string"}, "title": {"type": "string"}, "highlight": {"type": "string"},
         "subtitle": {"type": "string"}, "text": {"type": "string"}, "heading": {"type": "string"},
-        "icon": {"type": "string", "enum": list(render.ICONS)},
+        "icon": {"type": "string", "enum": render.ICONS},
         "numbered": {"type": "boolean"},
         "points": {"type": "array", "items": {"anyOf": [
             {"type": "string"},
             {"type": "object", "properties": {
-                "icon": {"type": "string", "enum": list(render.ICONS)},
+                "icon": {"type": "string", "enum": render.ICONS},
                 "title": {"type": "string"}, "text": {"type": "string"}}, "required": ["title"]}]}},
-        "items": {"type": "array", "items": {"type": "object", "properties": {
-            "name": {"type": "string"}, "level": {"type": "string", "enum": list(render.LEVEL)},
-            "label": {"type": "string"}, "text": {"type": "string"}}, "required": ["name", "level", "label"]}},
+        "items": {"type": "array", "description": "levels: name/level/label/text · qa: q/a",
+                  "items": {"type": "object", "properties": {
+                      "name": {"type": "string"}, "level": {"type": "string", "enum": list(render.LEVEL)},
+                      "label": {"type": "string"}, "text": {"type": "string"},
+                      "q": {"type": "string"}, "a": {"type": "string"}}}},
         "bad": {"type": "object", "properties": {"title": {"type": "string"},
                                                  "items": {"type": "array", "items": {"type": "string"}}}},
         "good": {"type": "object", "properties": {"title": {"type": "string"},
@@ -117,6 +128,14 @@ SLIDE_SCHEMA = {
         "question": {"type": "string"},
         "refs": {"type": "array", "items": {"type": "string"}},
         "source": {"type": "string"},
+        "generic": {"type": "string"}, "class": {"type": "string"},
+        "fields": {"type": "array", "items": {"type": "object", "properties": {
+            "label": {"type": "string"}, "value": {"type": "string"}}, "required": ["label", "value"]}},
+        "columns": {"type": "array", "items": {"type": "string"}},
+        "rows": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}},
+        "events": {"type": "array", "items": {"type": "object", "properties": {
+            "when": {"type": "string"}, "title": {"type": "string"}, "text": {"type": "string"}}, "required": ["when", "title"]}},
+        "action": {"type": "string"},
     },
     "required": ["kind"],
 }
@@ -305,8 +324,12 @@ def slugify(text):
     return "-".join(s.split("-")[:6]) or "post"
 
 
-def write_post(folder: Path, data, publish_at, extra=None):
+def write_post(folder: Path, data, publish_at, extra=None, ref_check=None):
     folder.mkdir(parents=True, exist_ok=True)
+    verify = list(data.get("verify") or [])
+    if ref_check:
+        verify += [f"المرجع: {line}" for line in refs.summary_lines(ref_check)
+                   if not line.startswith(refs.ICON["ok"])]
     meta = {
         "title": data["title"],
         "type": "carousel",
@@ -316,8 +339,9 @@ def write_post(folder: Path, data, publish_at, extra=None):
         "pillar": data["series"],
         "scientific_review": "ai_draft",
         "generated_by": model_name(),
-        "verify": data.get("verify") or [],
-        "caption": data["caption"].strip() + "\n",
+        "verify": verify,
+        "ref_check": ref_check or [],
+        "caption": normalise_caption(data["caption"], data["series"], data["lang"]),
         "design": {"series": data["series"], "lang": data["lang"], "slides": data["slides"]},
     }
     if extra:
@@ -326,15 +350,73 @@ def write_post(folder: Path, data, publish_at, extra=None):
         yaml.safe_dump(meta, allow_unicode=True, sort_keys=False, width=1000), encoding="utf-8")
 
 
-def render_with_retry(folder: Path, browser, data, user_msg, publish_at, extra):
+def post_refs(data):
+    return [r for s in data.get("slides") or [] if s.get("kind") == "cta" for r in s.get("refs") or []]
+
+
+HASHTAG = re.compile(r"#[\w\u0600-\u06FF_]+")
+
+
+def normalise_caption(caption, series, lang):
+    """Keep the model's hashtags, add the brand ones from brand.yaml, de-duplicate, max 12, one line at the end."""
+    tags_cfg = render.BRAND.get("hashtags") or {}
+    found = HASHTAG.findall(caption)
+    body = HASHTAG.sub("", caption)
+    body = "\n".join(line.rstrip() for line in body.strip().splitlines()).strip()
+    body = re.sub(r"\n{3,}", "\n\n", body)
+    wanted = (tags_cfg.get("always") or []) + ((tags_cfg.get("series") or {}).get(series) or []) + found \
+        + (tags_cfg.get(lang) or []) + (tags_cfg.get("en" if lang == "ar" else "ar") or [])[:2]
+    seen, tags = set(), []
+    for t in wanted:
+        k = t.lower()
+        if k not in seen:
+            seen.add(k)
+            tags.append(t)
+    caption = f"{body}\n\n{' '.join(tags[:12])}\n"
+    return caption[:2150]
+
+
+def produce(folder, browser, user_msg, publish_at, extra, data=None):
+    """Ask → verify references → write → render (+ one shortening retry) → send exports. Returns (data, problems)."""
+    data = data or ask_claude(user_msg)
+    check = refs.check_all(post_refs(data))
+    if refs.has_errors(check):
+        bad = "; ".join(f"{r['ref']} ({r['note']})" for r in check if r["status"] in ("bad", "mismatch"))
+        log(f"{folder.name}: wrong references → asking for a fix")
+        data = ask_claude(user_msg + "\n\nThese references failed the PubMed/Crossref check: " + bad +
+                          ". Fix them (correct PMID) or replace them with guideline/label references.")
+        check = refs.check_all(post_refs(data))
+    write_post(folder, data, publish_at, extra, check)
     problems = render.render_post(folder, browser)
-    if not problems:
-        return data, []
-    log(f"{folder.name}: {problems} — asking Claude to shorten")
-    data = ask_claude(user_msg + "\n\nYour previous draft overflowed the slide template: "
-                      + "; ".join(problems) + ". Write it again with clearly shorter slide text.")
-    write_post(folder, data, publish_at, extra)
-    return data, render.render_post(folder, browser)
+    if problems:
+        log(f"{folder.name}: {problems} — asking for shorter text")
+        data = ask_claude(user_msg + "\n\nYour previous draft overflowed the slide template: "
+                          + "; ".join(problems) + ". Write it again with clearly shorter slide text.")
+        check = refs.check_all(post_refs(data))
+        write_post(folder, data, publish_at, extra, check)
+        problems = render.render_post(folder, browser)
+    send_exports(folder, data["title"])
+    return data, problems
+
+
+def send_exports(folder, title):
+    """Exports are not committed (too big for git): they go to Telegram as files."""
+    token, chat = os.environ.get("TELEGRAM_BOT_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
+    exp = folder / "export"
+    if not (token and chat and exp.exists()):
+        return
+    import requests
+    for f in sorted(exp.glob("*.zip")) + sorted(exp.glob("*.mp4")):
+        if f.stat().st_size > 49 * 1024 * 1024:
+            continue
+        label = {"zip": "📦 ZIP", "mp4": "🎬 ريل (أضف الموسيقى من إنستغرام)"}[f.suffix[1:]]
+        try:
+            with open(f, "rb") as fh:
+                requests.post(f"https://api.telegram.org/bot{token}/sendDocument", timeout=120,
+                              data={"chat_id": chat, "caption": f"{label} — {title}"[:1000]},
+                              files={"document": (f.name, fh)})
+        except requests.RequestException as ex:
+            log(f"telegram export failed: {ex}")
 
 
 def telegram(text):
@@ -374,8 +456,7 @@ def cmd_week(start=None, browser=None):
         try:
             data = ask_claude(msg)
             folder = POSTS / f"{day:%Y-%m-%d}-{slugify(data.get('slug') or data['title'])}"
-            write_post(folder, data, publish_at, extra)
-            data, problems = render_with_retry(folder, browser, data, msg, publish_at, extra)
+            data, problems = produce(folder, browser, msg, publish_at, extra, data)
         except Exception as ex:  # noqa: BLE001 — one bad day must not stop the week
             log(f"FAILED {day}: {ex}")
             failed.append(f"{day:%a %m-%d}: {str(ex)[:150]}")
@@ -421,10 +502,7 @@ def cmd_revise(browser=None):
             continue
         extra = {k: meta[k] for k in ("audience", "slot") if k in meta}
         try:
-            data = ask_claude(msg)
-            data["slug"] = folder.name
-            write_post(folder, data, str(meta.get("publish_at")), extra)
-            render_with_retry(folder, browser, data, msg, str(meta.get("publish_at")), extra)
+            produce(folder, browser, msg, str(meta.get("publish_at")), extra)
         except Exception as ex:  # noqa: BLE001
             log(f"revise failed {folder.name}: {ex}")
             telegram(f"❌ ما كدرت أعدّل «{meta.get('title')}»: {str(ex)[:300]}")
