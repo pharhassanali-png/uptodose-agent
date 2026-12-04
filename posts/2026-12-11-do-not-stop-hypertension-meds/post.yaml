@@ -1,0 +1,131 @@
+title: 'أدوية الضغط: لا توقفها لأن الضغط صار طبيعي'
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+publish_at: 2026-12-11 20:00
+audience: the general Iraqi public (patients, families) — no jargon
+pillar: iraqi
+scientific_review: ai_draft
+generated_by: gemini-3.6-flash
+verify:
+- Verify ACC/AHA and ESH guidelines statement on continuous long-term therapy for primary hypertension.
+- Verify risks of abrupt withdrawal of antihypertensives (rebound hypertension, acute coronary events, stroke risk).
+- Ensure plain language translation accurately reflects medical concepts without giving specific dosage advice.
+- 'المرجع: 📘 [1] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [2] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [3] دليل/نشرة/مرجع — يحتاج مراجعتك'
+ref_check:
+- ref: 2017 ACC/AHA Hypertension Clinical Practice Guideline
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: 2023 ESH Guidelines for the management of arterial hypertension
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: WHO Guideline for the pharmacological treatment of hypertension in adults (2021)
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+caption: 'شفت ضغطك 12/8 وعلقت الحباية بالرف؟ أكبر غلطة ممكن تسويها! ⚠️
+
+
+  هواية من أهالينا بعراقنا يوقعون بهذا الفخ: يقيس الضغط بالبيت أو بالصيدلية، يشوفه طبيعي، يقول خلاص طبت وما احتاجها بعد!
+
+
+  الحقيقة العلمية بسيطة: ضغطك صار طبيعي لأن الحباية دتشتغل وتنظم الشرايين. أول ما تعوفها، المفعول يخلص والضغط يرجع يرتفع فجأة، وهاي القفزة المفاجئة بالضغط هي اللي تسبب الجلات والسكتات لا سامح الله.
+
+
+  تذكر دائماً: أدوية الضغط مو مثل أدوية وجع الراس تاخذها بس من تحس بألم. هي حماية مستمرة لقلبك وكليتك.
+
+
+  قلنا بالتعليقات: منو ببيتكم يعوف حباية الضغط أول ما يشوف القراءة طبيعية؟ 👇
+
+
+  احفظ هذا البوست وشاركه ويا والداك أو أي شخص تحبه وياخذ علاج ضغط. 📲
+
+
+  تنبيه: هذا البوست للتوعية الطبية ولا يستبدل استشارة الطبيب المختص أو الصيدلي السريري.
+
+
+  📚 المصادر:
+
+  - 2017 ACC/AHA Hypertension Guidelines
+
+  - 2023 ESH Hypertension Guidelines
+
+
+  #UpToDose #صيدلة_سريرية #ضغط_الدم #العراق #بغداد #صحة_العراق #أدوية #صيدلة #ClinicalPharmacy #Hypertension #IraqiHealth #صيدلي
+
+  '
+design:
+  series: iraqi
+  lang: ar
+  slides:
+  - kind: cover
+    badge: تنبيه صحي مهم
+    title: قست ضغطك ولقيته طبيعي
+    highlight: فتكت الحباية؟
+    subtitle: غلطة شائعة بعراقنا ترفع الضغط فجأة وتودي للمستشفى
+  - kind: compare
+    badge: شنو المتعودين عليه؟
+    title: تصرف شائع ضد تصرف صحي
+    bad:
+      title: الغلط الشائع
+      items:
+      - تقيس الضغط وتشوفه **طبيعي**
+      - تقول خلص **تعدل وما يحتاج**
+      - تعوف الحباية وتنتظر شوكت يرتفع
+    good:
+      title: التصرف الصحيح
+      items:
+      - الضغط طبيعي **بفضل الحباية**
+      - تستمر عليها **بدون انقطاع**
+      - تراجع طبيبك عند أي استفسار
+  - kind: flow
+    badge: شلون يشتغل العلاج؟
+    title: ليش قراءة ضغطك طبيعية اصلاً؟
+    points:
+    - icon: pill
+      title: تاخذ الحباية
+      text: تنظم توسع **الشرايين وجهد القلب**
+    - icon: blood-pressure
+      title: ينزل الضغط
+      text: يوصل **للمستوى الطبيعي** الآمن
+    - icon: warning
+      title: تقطع الدواء
+      text: ينتهي مفعوله ويرجع **يرتفع فجأة**
+    source: توصيات الجمعية الأمريكية للقلب (ACC/AHA)
+  - kind: stat
+    badge: خطورة التوقف الفجائي
+    number: ارتفاع مرتد
+    label: Rebound Hypertension
+    text: ترك الدواء فجأة يخلي الضغط يرجع **أعلى من قبل** ويزيد خطر **السكتات والجلطات**
+    source: توصيات الجمعية الأوروبية لضغط الدم (ESH)
+  - kind: qa
+    badge: أسئلة بالصيدلية
+    title: شنو يسألون أهالينا؟
+    items:
+    - q: شوكت أقدر أترك دواء الضغط؟
+      a: فقط **بقرار الطبيب** وبعد تقليل الجرعة بشكل تدريجي مع تغيير نمط الحياة.
+    - q: زين حباية الضغط مو تسبب تعود؟
+      a: أبداً **مو إدمان**، هذا علاج حماية مستمرة لشرايينك وكليتك.
+  - kind: summary
+    badge: خلاصة الكلام
+    title: احفظ هاي القواعد وياك
+    points:
+    - الضغط طبيعي يعني **الدواء يشتغل**، مو يعني طبت تماماً.
+    - ارتفاع ضغط الدم **مرض مزمن** يحتاج متابعة يومية.
+    - تغيير الجرعة أو قطعها يكون **بأمر الطبيب المعالج** فقط.
+    - احمي **قلبك وكليتك** بالتزامك بموعد الحباية.
+  - kind: cta
+    title: شاركه ويا أهلك وكبار السن
+    text: هواية من أهالينا يعوفون حباية الضغط أول ما يشوفون القراءة طبيعية. دزّه الهم واحمي صحتهم.
+    refs:
+    - 2017 ACC/AHA Hypertension Clinical Practice Guideline
+    - 2023 ESH Guidelines for the management of arterial hypertension
+    - WHO Guideline for the pharmacological treatment of hypertension in adults (2021)
+slot: iraqi

@@ -1,0 +1,135 @@
+title: 'Case: Hypoglycaemia in Elderly on Sulfonylurea'
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+publish_at: 2026-12-10 20:00
+audience: pharmacists and pharmacy students (cases) or the public (safety awareness)
+pillar: case
+scientific_review: ai_draft
+generated_by: gemini-3.6-flash
+verify:
+- AGS Beers Criteria 2023 recommendation to avoid Glibenclamide (glyburide) in older adults
+- Active metabolite profile of Glibenclamide vs Gliclazide in renal impairment
+- eGFR cutoff recommendations for sulfonylurea dosing adjustments
+- 'المرجع: 📘 [1] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [2] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [3] دليل/نشرة/مرجع — يحتاج مراجعتك'
+ref_check:
+- ref: American Geriatrics Society 2023 Updated Beers Criteria. J Am Geriatr Soc. 2023.
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: American Diabetes Association. Standards of Care in Diabetes—2024. Diabetes Care 2024.
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: KDIGO Clinical Practice Guideline for Diabetes Management in CKD, 2023.
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+caption: 'Sulfonylurea-induced hypoglycemia in elderly patients is a serious clinical emergency.
+
+
+  Elderly patients taking long-acting sulfonylureas (especially Glibenclamide) face a high risk of prolonged, recurrent hypoglycemia due to age-related renal clearance decline and accumulation of active drug metabolites.
+
+
+  حالة سريرية هامة لكل صيدلاني وطبيب:
+
+  كبار السن الذين يتناولون عقار الداونيل (Glibenclamide) مع تراجع كفاءة الكلى (eGFR) يرتفع لديهم خطر هبوط السكر الحاد والمستمر. هذا العلاج ينتج نواتج أيضية فعالة تُطرح عن طريق الكلى، وفي حال ضعف وظائف الكلى ينحبس الدواء بالنعكس ويسبب هبوطاً متكرراً حتى بعد إعطاء الجلوكوز!
+
+
+  💡 الإجراء الصحيح:
+
+  1. إيقاف الداونيل واستبداله بأدوية أكثر أماناً (مثل Gliclazide أو مجموعات DPP-4i).
+
+  2. مراقبة السكر لمدة لا تقل عن 24-48 ساعة.
+
+  3. تقييم وظائف الكلى دورياً.
+
+
+  احفظ المنشور وشاركه مع زملائك للفائدة! 📌
+
+
+  تنويه: هذا المنشور لأغراض تعليمية وطبية مساندة ولا يغني عن الاستشارة الطبية المباشرة.
+
+
+  📚 المصادر:
+
+  - AGS Beers Criteria (2023)
+
+  - ADA Standards of Care (2024)
+
+  - KDIGO Diabetes Management in CKD (2023)
+
+
+  #UpToDose #صيدلة_سريرية #ClinicalCase #ClinicalPharmacy #DiabetesManagement #DrugSafety #Pharmacology #IraqiPharmacists #Geriatrics #PharmD #MedEd #صيدلي
+
+  '
+design:
+  series: case
+  lang: en
+  slides:
+  - kind: cover
+    title: Severe Hypoglycemia in an
+    highlight: Elderly Patient
+    subtitle: A clinical case on sulfonylurea safety and renal decline
+    badge: Clinical Case
+  - kind: case
+    badge: Patient Profile
+    patient: 74-year-old male presenting with confusion and profuse sweating
+    details:
+    - 'Current Meds: Glibenclamide 5 mg BID'
+    - 'Lab Test: eGFR 38 mL/min/1.73 m²'
+    - 'Fasting Glucose: 42 mg/dL (Severe Hypo)'
+    question: Why does hypoglycemia recur hours after initial glucose treatment?
+  - kind: flow
+    title: Pathophysiology of Toxicity
+    points:
+    - title: Renal Clearance Impairment
+      text: Age-related eGFR decline reduces drug excretion rate.
+    - title: Active Metabolites Accumulate
+      text: Glibenclamide breaks down into prolonged active metabolites.
+    - title: Refractory Hypoglycemia
+      text: Pancreatic beta cells continually release insulin for extended hours.
+    source: AGS Beers Criteria 2023
+  - kind: levels
+    title: Sulfonylurea Risk in Renal Impairment
+    items:
+    - name: Glibenclamide (Glyburide)
+      level: red
+      label: High Risk
+      text: Avoid in elderly or eGFR < 60 mL/min due to long half-life and active renal metabolites.
+    - name: Glimepiride
+      level: orange
+      label: Moderate-High Risk
+      text: Renally cleared active metabolites; initiate cautiously at lowest dose or avoid.
+    - name: Gliclazide
+      level: yellow
+      label: Lower Risk
+      text: Inactive hepatic metabolites; preferred choice if a sulfonylurea is necessary.
+    source: ADA Standards of Care 2024
+  - kind: checklist
+    title: Clinical Management Steps
+    points:
+    - '**Monitor** blood glucose for at least 24 to 48 hours in hospital settings.'
+    - '**Discontinue** long-acting sulfonylureas immediately upon severe hypoglycemic episode.'
+    - '**Switch** to safer glycemic agents like DPP-4 inhibitors or short-acting options.'
+    - '**Evaluate** baseline eGFR regularly before renewing diabetic prescriptions.'
+  - kind: summary
+    title: Key Clinical Takeaway
+    text: '**Glibenclamide** poses a severe risk of prolonged, refractory hypoglycemia in older adults with declining renal function.'
+    points:
+    - eGFR must guide diabetes regimen selection
+    - Sulfonylurea hypoglycemia can recur post-dextrose
+    - Prioritize safety over aggressive HbA1c targets
+  - kind: cta
+    title: Follow @up.to.dose_rx
+    subtitle: Evidence-based clinical pharmacy insights for daily practice
+    refs:
+    - American Geriatrics Society 2023 Updated Beers Criteria. J Am Geriatr Soc. 2023.
+    - American Diabetes Association. Standards of Care in Diabetes—2024. Diabetes Care 2024.
+    - KDIGO Clinical Practice Guideline for Diabetes Management in CKD, 2023.
+slot: safety
