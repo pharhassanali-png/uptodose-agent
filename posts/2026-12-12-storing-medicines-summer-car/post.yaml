@@ -1,0 +1,136 @@
+title: تخزين الأدوية بالحر والسيارة
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+publish_at: 2026-12-12 20:00
+audience: the general Iraqi public (patients, families) — no jargon
+pillar: iraqi
+scientific_review: ai_draft
+generated_by: gemini-3.6-flash
+verify:
+- In-car temperature can exceed 70C when ambient is 40-50C.
+- Insulin protein denaturation occurs rapidly above recommended room/fridge temperatures.
+- Suppositories melting point is near body temperature (37C), making them very susceptible to car heat.
+- 'المرجع: 📘 [1] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [2] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [3] دليل/نشرة/مرجع — يحتاج مراجعتك'
+ref_check:
+- ref: 'US FDA: Securing and Storing Medicines Safely, 2024'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: WHO Guidelines on Stability Testing of Pharmaceutical Products, 2018
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: 'CDC: Keep Medicines Safe During Extreme Heat, 2023'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+caption: 'تعوف الأدوية بالسيارة بالصيف؟ هالشي ممكن يطير مفعول الدوا تماماً! ☀️🚗
+
+
+  حرارة الجو بالعراق توصل 50 مئوية، وجوّة السيارة المغلقة تعبر الـ 70 مئوية. هالحرارة العالية تخرب المادة الفعالة بالأدوية، خصوصاً الـ Insulin وإبر الهورمونات، والتحاميل وقطرات العين.
+
+
+  💡 الحل البسيط:
+
+  - اشتري دواك وارجع فوراً للبيت.
+
+  - لا تعوف أي إبرة أو حباية بالسيارة حتى لو لساعة واحدة.
+
+  - استعمل حافظة مبردة (Cool bag) أثناء التنقل والسفر.
+
+
+  دز البوست لأهلك وأصدقائك حتى ينتبهون بالصيف! 📲
+
+
+  ⚠️ تذكرة: هذا المحتوى للتوعية والتثقيف الطبي ولا يغني عن استشارة الطبيب أو الصيدلي.
+
+
+  📚 المصادر:
+
+  - US FDA: Storing Medicines Safely (2024)
+
+  - WHO Stability Guidelines (2018)
+
+  - CDC Extreme Heat & Medicines (2023)
+
+
+  #UpToDose #صيدلة_سريرية #تخزين_الأدوية #حرارة_الصيف #صحة_العراق #ClinicalPharmacy #IraqHealth #MedicineSafety #صيدلي #معلومة_دوائية #سلامة_الدواء #العراق
+
+  '
+design:
+  series: iraqi
+  lang: ar
+  slides:
+  - kind: cover
+    badge: صحّتك بالصيف
+    title: تعوف دواك بالسيارة
+    highlight: بحر الصيف؟
+    subtitle: حرارة الصيف بالعراق تلف الدوا قبل لا تخلص مدته
+  - kind: stat
+    number: 70°C
+    label: حرارة السيارة المغلقة بالصيف
+    text: بالصيف، حرارة جوّة السيارة توصل أكثر من **70 درجة مئوية**، وهالحرارة تخرب فعاليات الأدوية بساعات قليلة.
+    source: CDC & US FDA Heat & Medication Guidelines, 2023
+  - kind: levels
+    title: شنو أكثر أدوية تتأثر بالحر؟
+    items:
+    - name: Insulin وإبر الهورمونات
+      level: red
+      label: خطر عالي جداً
+      text: تتلف بسرعة بالحرارة وتفقد مفعولها تماماً.
+    - name: التحاميل وقطرات العين
+      level: orange
+      label: خطر عالي
+      text: تذوب وتتغير تركيز المادة الفعالة بيها.
+    - name: الحبوب والأشربة (Tablets)
+      level: yellow
+      label: تلف متدرج
+      text: تقل فعاليتها وممكن تتغير تركيبتها الكيميائية.
+    source: WHO Pharmaceutical Stability Guidelines
+  - kind: compare
+    title: تخزين الأدوية بالصيف
+    bad:
+      title: تصرف غلط
+      items:
+      - تعوف حباية أو إبرة بالدشبول
+      - تعوف الدوا بالسيارة وتروح تتسوق
+      - تخزن الأدوية بشباك تلوحه الشمس
+    good:
+      title: تصرف صحيح
+      items:
+      - شيل الأدوية وياك بجنطة مبردة
+      - من تشتري الدوا ارجع فوراً للبيت
+      - احفظ الأدوية بكان بارد ومظلم
+  - kind: steps
+    title: شنو تسوي إذا عفت الدوا بالسيارة؟
+    points:
+    - icon: alert
+      title: لا تستعمله مباشرة
+      text: إذا شفت لون الدوا اتغير أو الحباية تفتت، لا تاخذه.
+    - icon: pharmacy
+      title: استشير الصيدلي
+      text: اسأل الصيدلي قبل لا تاخذ دوا اتعرض لحرارة عالية.
+    - icon: shield
+      title: استعمل حافظة مبردة
+      text: لأدوية السكر والضغط أثناء السفر والتنقل.
+  - kind: summary
+    title: خلاصة الموضوع
+    points:
+    - السيارة بالصيف مو مكان لتخزين أي دوا
+    - الأدوية التالفة بالحرارة تفقد فعاليتها وممكن تضر
+    - الإنسولين والقطرات والتحاميل أسرع أدوية تتلف بالحر
+    - احفظ أدوية عائلتك بكان بارد تحت 25 درجة مئوية
+  - kind: cta
+    title: شارك المعلومة ويا أهلك
+    subtitle: احفظ البوست حتى ترجعله وقت السفر والتنقل بالصيف
+    refs:
+    - 'US FDA: Securing and Storing Medicines Safely, 2024'
+    - WHO Guidelines on Stability Testing of Pharmaceutical Products, 2018
+    - 'CDC: Keep Medicines Safe During Extreme Heat, 2023'
+slot: iraqi

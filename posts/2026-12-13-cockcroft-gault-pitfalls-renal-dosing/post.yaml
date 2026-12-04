@@ -1,0 +1,151 @@
+title: Renal Dose Adjustment Cockcroft-Gault Pitfalls
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+publish_at: 2026-12-13 20:00
+audience: pharmacists, pharmacy and medical students
+pillar: clinical
+scientific_review: ai_draft
+generated_by: gemini-3.6-flash
+verify:
+- FDA drug guidance explicitly references Cockcroft-Gault CrCl for historic labeling while modern guidelines allow eGFR in many contexts.
+- 'Weight selection rules: ABW if ABW < IBW; AjBW if BMI >= 25 or ABW > 1.2 IBW.'
+- Rounding low SCr (e.g. to 0.8 or 1.0) in frail elderly remains controversial in DOAC/vancomycin dosing and should be evaluated individually rather than universally mandated.
+- PMID 1244564 matches Cockcroft DW, Gault MH. Nephron 1976;16(1):31-41.
+- 'المرجع: 📘 [2] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [3] دليل/نشرة/مرجع — يحتاج مراجعتك'
+ref_check:
+- ref: 'Cockcroft DW, Gault MH. Prediction of creatinine clearance from serum creatinine. Nephron. 1976;16(1):31-41. PMID: 1244564'
+  status: ok
+  note: 'PubMed: «Prediction of creatinine clearance from serum creatinine.»'
+- ref: 'FDA Guidance for Industry: Pharmacokinetics in Patients with Impaired Renal Function. 2020.'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: KDIGO 2024 Clinical Practice Guideline for Clinical Evaluation of CKD.
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+caption: 'Are you calculating renal doses correctly in daily clinical practice?
+
+
+  Cockcroft-Gault (CG) creatinine clearance remains the standard for many drug label adjustments, yet key pitfalls like weight selection, eGFR unit confusion, low serum creatinine in muscle wasting, and acute kidney injury frequently lead to dosing errors.
+
+
+  تعديل جرع الأدوية حسب وظائف الكلى: حذر من أخطاء معادلة كو كروفت-غولت!
+
+  كثير من الأطباء والصيادلة يقعون بأخطاء عند حساب جرع الأدوية لمرضى العجز الكلوي:
+
+  1. الفرق بين eGFR الموجود بالتحليل المعملي و CrCl المطلوب بالنشرات الدوائية.
+
+  2. استخدام الوزن الفعلي للمريض السمين يرفع النتيجة ويؤدي لجرعة زائدة سامة.
+
+  3. الكرياتينين المنخفض عند كبار السن وهزيلي العضلات يعطي انطباعاً كاذباً بقوة الكلى.
+
+  4. عدم استخدام المعادلة في حالات الفشل الكلوي الحاد (AKI) لأن المستوى غير مستقر.
+
+
+  شارك البوست مع زملائك بالدورة التدريبية والمستشفى واحفظه للمراجعة! 📌
+
+
+  تنويه: هذا المحتوى لأغراض تعليمية وطبية مخصصة للمختصين.
+
+
+  📚 المصادر:
+
+  - Cockcroft DW & Gault MH. Nephron. 1976. PMID: 1244564
+
+  - FDA Guidance: Pharmacokinetics in Impaired Renal Function (2020)
+
+  - KDIGO Clinical Practice Guidelines (2024)
+
+
+  #UpToDose #صيدلة_سريرية #ClinicalPharmacy #RenalDosing #Pharmacology #CockcroftGault #PharmacyStudent #MedicalEducation #IraqPharmacy #PharmD #MedEd #صيدلي
+
+  '
+design:
+  series: clinical
+  lang: en
+  slides:
+  - kind: cover
+    badge: Clinical Pharmacy
+    title: Renal Dose Adjustment
+    highlight: Cockcroft-Gault Pitfalls
+    subtitle: 4 critical calculation errors every pharmacist must avoid
+  - kind: points
+    title: 1. eGFR vs CrCl Confusion
+    points:
+    - icon: lab
+      title: Lab Reports
+      text: Display **eGFR** in mL/min/1.73m² (BSA-normalized).
+    - icon: pill
+      title: Drug Labels
+      text: FDA drug labels historically require **Cockcroft-Gault CrCl** (mL/min).
+    - icon: warning
+      title: Clinical Impact
+      text: Direct substitution in non-standard body surface area leads to **dosing errors**.
+    source: FDA Guidance on Renal Impairment, 2020
+  - kind: compare
+    title: 2. Weight Selection Errors
+    bad:
+      title: Common Mistakes
+      items:
+      - Using **Actual Weight** in obesity (overestimates CrCl)
+      - Using **Ideal Weight** in underweight (overestimates CrCl)
+    good:
+      title: Evidence-Based Rules
+      items:
+      - 'If ABW < IBW: Use **Actual Body Weight**'
+      - 'If BMI ≥ 25 or ABW > 1.2×IBW: Use **Adjusted Weight**'
+    source: KDIGO Guidelines & Clinical Practice Standards
+  - kind: levels
+    title: 3. Low Serum Creatinine in Frail Elderly
+    heading: Patients with SCr < 0.6 mg/dL due to muscle wasting
+    items:
+    - name: Unadjusted Low SCr
+      level: red
+      label: Overdosing Risk
+      text: Artificially inflates CrCl, risking **drug toxicity**.
+    - name: Arbitrary Rounding
+      level: yellow
+      label: Underdosing Risk
+      text: Rounding SCr to 0.8–1.0 mg/dL may cause **subtherapeutic dosing**.
+    - name: Clinical Evaluation
+      level: blue
+      label: Best Practice
+      text: Assess muscle mass and clinical context rather than **blind rounding**.
+    source: Clinical Pharmacokinetics Literature
+  - kind: grid
+    title: 4. When Equations Fail Completely
+    points:
+    - icon: alert
+      title: Acute Kidney Injury
+      text: SCr is not in steady state; formula **overestimates** true function.
+    - icon: man
+      title: Muscle Loss
+      text: Amputees and paraplegics produce significantly **less creatinine**.
+    - icon: elderly
+      title: Pediatrics
+      text: Cockcroft-Gault is **not validated** in children.
+    - icon: chart
+      title: Unstable Patients
+      text: Rely on **urine output trends** over static formulas.
+  - kind: summary
+    title: Renal Dosing Checklist
+    points:
+    - '**Check units**: Convert eGFR to mL/min when patient BSA departs significantly from 1.73 m².'
+    - '**Select body weight correctly**: Use ABW if underweight, AjBW if obese, IBW for normal weight.'
+    - '**Be cautious with low SCr**: Watch for overestimation of renal clearance in frail elderly patients.'
+    - '**Avoid formulas in AKI**: Never rely on Cockcroft-Gault during rapid acute kidney injury changes.'
+  - kind: cta
+    title: Master Clinical Practice
+    text: Save this guide for clinical rotations and daily renal dose adjustments.
+    refs:
+    - 'Cockcroft DW, Gault MH. Prediction of creatinine clearance from serum creatinine. Nephron. 1976;16(1):31-41. PMID: 1244564'
+    - 'FDA Guidance for Industry: Pharmacokinetics in Patients with Impaired Renal Function. 2020.'
+    - KDIGO 2024 Clinical Practice Guideline for Clinical Evaluation of CKD.
+slot: clinical
