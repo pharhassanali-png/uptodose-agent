@@ -6,7 +6,8 @@ from pathlib import Path
 
 POSTS = Path(__file__).resolve().parent.parent / "posts"
 TZ = dt.timezone(dt.timedelta(hours=3))
-HORIZON = 9
+HORIZON = 1          # only tomorrow's post (daily rhythm)
+DAILY_FROM_HOUR = 10  # Baghdad time
 
 for f in POSTS.glob("*/status.json"):
     try:
@@ -15,8 +16,9 @@ for f in POSTS.glob("*/status.json"):
             raise SystemExit
     except ValueError:
         pass
-today = dt.datetime.now(TZ).date()
-for i in range(2, HORIZON + 1):
+now = dt.datetime.now(TZ)
+today = now.date()
+for i in (range(1, HORIZON + 1) if now.hour >= DAILY_FROM_HOUR else []):
     d = today + dt.timedelta(days=i)
     if not any(POSTS.glob(f"{d:%Y-%m-%d}-*/post.yaml")):
         print("fill")

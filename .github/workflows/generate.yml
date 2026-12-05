@@ -1,16 +1,15 @@
-name: Generate weekly posts
+name: Generate daily post
 
 on:
   schedule:
-    - cron: "0 7 * * 4"     # every Thursday 10:00 Baghdad → next Saturday…Friday (7 posts)
-    - cron: "17 * * * *"    # hourly: Telegram edit requests + fill missing days (≤2 per run, free-tier friendly)
+    - cron: "17 * * * *"    # hourly: Telegram edit requests + tomorrow's post (from 10:00 Baghdad, one post a day)
   workflow_dispatch:
     inputs:
       mode:
-        description: "week = write next week's posts · revise = apply Telegram edit requests"
-        default: week
+        description: "fill = write tomorrow's post · revise = apply Telegram edit requests · week = manual batch"
+        default: fill
         type: choice
-        options: [week, revise, fill]
+        options: [fill, revise, week]
       start:
         description: "optional week start (YYYY-MM-DD, a Saturday)"
         required: false
@@ -34,8 +33,6 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event.schedule }}" = "0 7 * * 4" ]; then
-            echo "mode=week" >> "$GITHUB_OUTPUT"
           else
             echo "mode=$(python3 generator/needs_work.py)" >> "$GITHUB_OUTPUT"   # revise | fill | none
           fi
