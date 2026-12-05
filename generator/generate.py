@@ -5,6 +5,7 @@ Weekly content generator: writes posts with an AI model and renders their slides
 
     python generator/generate.py week            # next Saturday → Friday (7 posts), skips days that already have a post
     python generator/generate.py week 2026-12-12 # a specific week start
+    python generator/generate.py fill            # tomorrow's post only (the daily rhythm)
     python generator/generate.py revise          # rewrite posts the owner asked to edit from Telegram
 
 Nothing here publishes anything: generated posts are marked `scientific_review: ai_draft`
@@ -512,16 +513,17 @@ def cmd_week(start=None, browser=None):
     return True
 
 
-FILL_HORIZON = 9  # days ahead the hourly run keeps filled
+FILL_HORIZON = 1  # daily rhythm: only tomorrow's post is written, one day ahead
+# (the hourly schedule starts it from 10:00 Baghdad — see needs_work.py; /generate runs it any time)
 
 
 def missing_days(horizon=FILL_HORIZON):
     today = dt.datetime.now(TZ).date()
-    return [d for d in (today + dt.timedelta(days=i) for i in range(2, horizon + 1)) if not has_post(d)]
+    return [d for d in (today + dt.timedelta(days=i) for i in range(1, horizon + 1)) if not has_post(d)]
 
 
-def cmd_fill(browser=None, max_posts=2):
-    """Hourly catch-up: write up to `max_posts` missing days so free-tier limits are spread out."""
+def cmd_fill(browser=None, max_posts=1):
+    """Daily: write tomorrow's post (one post a day, sent alone for approval). Retries hourly if Gemini is busy."""
     days = missing_days()[:max_posts]
     if not days:
         return True
@@ -535,7 +537,7 @@ def cmd_fill(browser=None, max_posts=2):
         elif "مشغولة" in (err or "") or "429" in (err or "") or "503" in (err or ""):
             break  # the free models are busy now: try again next hour
     if made:
-        telegram("🛠 كمّلت منشورات ناقصة:\n" + "\n".join(made) + "\n\nالمعاينات توصلك للموافقة خلال دقائق.")
+        telegram("📝 منشور باجر جاهز:\n" + "\n".join(made) + "\n\nالمعاينة توصلك للموافقة خلال دقائق.")
     return True
 
 

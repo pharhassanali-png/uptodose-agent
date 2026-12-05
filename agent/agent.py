@@ -10,7 +10,7 @@ Commands:
   publish    publish approved posts whose time has come
   run        poll + review + publish (what the scheduled workflow runs)
 
-Telegram commands: /status, /generate (write next week's posts now), /cancel (drop a pending edit request).
+Telegram commands: /status, /generate (write tomorrow's post now), /cancel (drop a pending edit request).
 Posts with a `design:` block (made by generator/) get a third button "✏️ اطلب تعديل".
   refresh    refresh the long-lived Instagram token (writes it to new_token.txt)
 
@@ -415,9 +415,9 @@ def cmd_poll(tg=None):
                 pass
             continue
         if msg and msg.get("text", "").startswith("/generate"):
-            ok = dispatch_generator("week")
-            tg.send("🛠 بدأت أجهّز منشورات الأسبوع الجاي، تاخذ ~10 دقائق." if ok
-                    else "⚠️ ما كدرت أشغّل المولّد الآن. شغّله من GitHub ← Actions ← Generate weekly posts.")
+            ok = dispatch_generator("fill")
+            tg.send("🛠 بدأت أجهّز منشور باجر، ياخذ ~5 دقائق (إذا موجود ما أكرره)." if ok
+                    else "⚠️ ما كدرت أشغّل المولّد الآن. شغّله من GitHub ← Actions ← Generate daily post.")
             continue
         waiting = [p for p in posts if p.status.get("state") == "awaiting_note"]
         if msg and msg.get("text", "").startswith("/cancel") and waiting:

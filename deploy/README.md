@@ -5,7 +5,7 @@
 
 | الأداة | الرخصة (تم التحقق) | تحتاج | الدور المقترح |
 |---|---|---|---|
-| **n8n** | Sustainable Use License (fair-code): مجاني للاستخدام الشخصي والداخلي، ممنوع بيعه كخدمة | Docker | أتمتة إضافية: مثلاً زر/جدول يشغّل `Generate weekly posts` عبر GitHub API، أو تنبيهات |
+| **n8n** | Sustainable Use License (fair-code): مجاني للاستخدام الشخصي والداخلي، ممنوع بيعه كخدمة | Docker | أتمتة إضافية: مثلاً زر/جدول يشغّل `Generate daily post` عبر GitHub API، أو تنبيهات |
 | **Postiz** | AGPL-3.0 | Docker + Postgres + Redis + Temporal (يُنصح 4 vCPU / 8GB) | تقويم وجدولة لمنصات ثانية (Facebook, LinkedIn, X…) |
 
 ## n8n
