@@ -425,13 +425,21 @@ def cmd_poll(tg=None):
                 p.save(state="new")  # review() sends the preview again with its buttons
             tg.send("تمام، لغيت طلب التعديل. راح توصلك المعاينة من جديد.")
             continue
-        if msg and msg.get("text") and not msg["text"].startswith("/") and waiting:
+        if msg and msg.get("text") and not msg["text"].startswith("/"):
             reply_id = (msg.get("reply_to_message") or {}).get("message_id")
             target = next((p for p in waiting if p.status.get("note_prompt_id") == reply_id), None)
+            if target is None and reply_id:
+                # a Reply straight onto a preview message is an edit request too
+                target = next((p for p in posts if p.status.get("telegram_message_id") == reply_id
+                               and p.status.get("state") in ("awaiting_approval", "approved")
+                               and p.meta.get("design")), None)
             if target is None and len(waiting) == 1:
                 target = waiting[0]
             if target is None:
-                tg.send("عندي أكثر من منشور ينتظر تعديل — سوّ Reply على رسالة المنشور المقصود.")
+                tg.send("ما عرفت هذي الملاحظة لأي منشور 🤔\n"
+                        "للتعديل: سوّ Reply على رسالة معاينة المنشور واكتب التعديل، "
+                        "أو اضغط «✏️ اطلب تعديل» تحتها ثم اكتب.",
+                        reply_to=msg["message_id"])
                 continue
             target.save(state="revision_requested", revision_note=msg["text"][:1500])
             dispatch_generator("revise")
