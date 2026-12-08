@@ -176,4 +176,25 @@ agent.cmd_poll(st)
 n_after = sum(1 for m, p in st.sent if m == "sendMessage" and "تمت الموافقة" in p.get("text", ""))
 assert n_after == n_before, (n_before, n_after)
 print("11 ✓ repeated taps confirmed only once")
+
+# 12. a Reply on the preview (without tapping ✏️) becomes an edit request; stray text gets an answer
+agent.dispatch_generator = lambda mode: True
+s3 = json.loads((post_dir / "status.json").read_text())
+s3.update(state="awaiting_approval", telegram_message_id=555)
+(post_dir / "status.json").write_text(json.dumps(s3))
+yaml_path.write_text(yaml_path.read_text(encoding="utf-8") + "\ndesign: {template: x}\n", encoding="utf-8")
+def text(t, reply_to=None, uid=len(st.sent) + 1000):
+    m = {"message_id": 900, "chat": {"id": 42}, "text": t}
+    if reply_to:
+        m["reply_to_message"] = {"message_id": reply_to}
+    st.updates.append({"update_id": uid, "message": m})
+text("بسّط الشريحة 3")
+agent.cmd_poll(st)
+assert state() == "awaiting_approval"
+assert "ما عرفت" in [p for m, p in st.sent if m == "sendMessage"][-1]["text"]
+text("بسّط الشريحة 3", reply_to=555, uid=5000)
+agent.cmd_poll(st)
+s4 = json.loads((post_dir / "status.json").read_text())
+assert s4["state"] == "revision_requested" and s4["revision_note"] == "بسّط الشريحة 3", s4
+print("12 ✓ Reply on preview starts a revision; unmatched text is answered, not ignored")
 print("\nALL TESTS PASSED")
