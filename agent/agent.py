@@ -466,7 +466,12 @@ def cmd_poll(tg=None):
                 reply = f"تمت الموافقة ✅ سيُنشر {post.publish_at:%Y-%m-%d %H:%M}"
             elif action == "no" and state == "awaiting_approval":
                 post.save(state="rejected")
-                reply = "تم الرفض ❌ عدّل المنشور وسيُرسل لك من جديد"
+                if post.publish_at.date() >= now().date():
+                    dispatch_generator("replace")
+                    reply = (f"تم الرفض ❌ راح أسوّي منشور بديل ليوم {post.publish_at:%Y-%m-%d} "
+                             f"وأدزّه إلك للموافقة خلال ~10 دقائق.")
+                else:
+                    reply = "تم الرفض ❌ (يومه فات، فما راح أسوّي بديل)"
             elif action == "edit" and state == "awaiting_approval":
                 prompt = tg.send(f"✏️ شنو التعديل المطلوب على «{post.title}»؟\n"
                                  f"اكتبه كـ Reply على هذه الرسالة (مثلاً: بسّط الشريحة 3، أو غيّر الغلاف لسؤال).",

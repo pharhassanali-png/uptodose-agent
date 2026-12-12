@@ -97,6 +97,39 @@ with sync_playwright() as p:
     assert "نسخة معدّلة" in [p for m, p in tg.sent if m == "sendMessage"][-1]["text"]
     print("4 ✓ revised post re-rendered and sent again for approval")
 
+    # ❌ reject → a replacement for the same day is written and sent for approval
+    import datetime as _dt
+    future = made[1]
+    fpost = agent.Post(tmp / "posts" / future)
+    day = str(fpost.meta["publish_at"])[:10]
+    agent.now = lambda: _dt.datetime(2026, 12, 12, 9, 0, tzinfo=agent.TZ)
+    gen_today = _dt.date(2026, 12, 12)
+    agent.load_posts = lambda: [agent.Post(tmp / "posts" / future)]
+    agent.cmd_review(tg)
+    h = json.loads((fpost.dir / "status.json").read_text())["hash"][:16]
+    tg.tap(f"no:{h}")
+    agent.cmd_poll(tg)
+    assert json.loads((fpost.dir / "status.json").read_text())["state"] == "rejected"
+    assert calls[-1] == "dispatch:replace"
+    assert "بديل" in [p for m, p in tg.sent if m == "sendMessage"][-1]["text"]
+    todo = gen.rejected_to_replace(gen_today)
+    assert [f.name for f, _, _ in todo] == [future], todo
+    orig_rtr = gen.rejected_to_replace
+    gen.rejected_to_replace = lambda today=None: orig_rtr(gen_today)
+    assert gen.cmd_replace(browser) == 1
+    assert "REJECTED" in calls[-1] and fpost.title in calls[-1]
+    assert (tmp / "posts" / "_rejected" / future / "post.yaml").exists() and not (tmp / "posts" / future).exists()
+    new = [d for d in (tmp / "posts").glob(f"{day}-*") if (d / "post.yaml").exists()]
+    assert len(new) == 1 and new[0].name != future, new
+    assert gen.rejected_to_replace(gen_today) == []
+    agent.load_posts = lambda: [agent.Post(new[0])]
+    n_before = len(tg.sent)
+    agent.cmd_review(tg)
+    assert len(tg.sent) > n_before  # the replacement goes to Telegram for approval
+    # a rejected post whose day has passed is not replaced
+    assert gen.rejected_to_replace(_dt.date(2027, 1, 1)) == []
+    print("4b ✓ ❌ reject → replacement written for the same day and sent for approval; past days left alone")
+
 # hashtags: brand tags added, duplicates removed, max 12
 cap = gen.normalise_caption("سطر\n#صيدلة_سريرية #UpToDose #a #b", "myth", "ar")
 tags = cap.strip().splitlines()[-1].split()
