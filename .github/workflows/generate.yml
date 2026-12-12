@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "fill = write tomorrow's post · revise = apply Telegram edit requests · week = manual batch"
+        description: "fill = write tomorrow's post · revise = apply Telegram edit requests · replace = new post for a rejected day · week = manual batch"
         default: fill
         type: choice
-        options: [fill, revise, week]
+        options: [fill, revise, replace, week]
       start:
         description: "optional week start (YYYY-MM-DD, a Saturday)"
         required: false
@@ -34,7 +34,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
           else
-            echo "mode=$(python3 generator/needs_work.py)" >> "$GITHUB_OUTPUT"   # revise | fill | none
+            echo "mode=$(python3 generator/needs_work.py)" >> "$GITHUB_OUTPUT"   # revise | replace | fill | none
           fi
 
       - uses: actions/setup-python@v5

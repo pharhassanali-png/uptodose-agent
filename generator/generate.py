@@ -7,6 +7,7 @@ Weekly content generator: writes posts with an AI model and renders their slides
     python generator/generate.py week 2026-12-12 # a specific week start
     python generator/generate.py fill            # tomorrow's post only (the daily rhythm)
     python generator/generate.py revise          # rewrite posts the owner asked to edit from Telegram
+    python generator/generate.py replace         # write a new post for each day whose post the owner rejected
 
 Nothing here publishes anything: generated posts are marked `scientific_review: ai_draft`
 and still go through the Telegram approval of agent.py.
@@ -15,6 +16,7 @@ import datetime as dt
 import json
 import os
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -460,13 +462,15 @@ def next_saturday(today):
     return today + dt.timedelta(days=(5 - today.weekday()) % 7 or 7)
 
 
-def generate_day(day, st, recent, browser):
+def generate_day(day, st, recent, browser, note=""):
     """Write + design the post for one date. Returns (line for Telegram, error)."""
     cfg = SCHEDULE[day.weekday()]
     topic = pick_topic(cfg["slot"], st) or {}
     if cfg["slot"] == "safety" and not topic.get("lang"):
         topic["lang"] = "ar" if day.isocalendar()[1] % 2 else "en"
     msg = brief(day, cfg, topic, recent)
+    if note:
+        msg += "\n" + note
     publish_at = f"{day:%Y-%m-%d} {PUBLISH_TIME}"
     extra = {"audience": AUDIENCE[cfg["slot"]], "slot": cfg["slot"]}
     try:
@@ -541,6 +545,55 @@ def cmd_fill(browser=None, max_posts=1):
     return True
 
 
+REJECTED = POSTS / "_rejected"  # rejected posts are kept here (outside the publishing queue) once replaced
+
+
+def rejected_to_replace(today=None):
+    """Posts the owner rejected (❌ on Telegram) whose publish day is today or later: each needs a replacement."""
+    today = today or dt.datetime.now(TZ).date()
+    out = []
+    for status_file in sorted(POSTS.glob("*/status.json")):
+        try:
+            status = json.loads(status_file.read_text(encoding="utf-8"))
+            meta = yaml.safe_load((status_file.parent / "post.yaml").read_text(encoding="utf-8")) or {}
+            day = dt.date.fromisoformat(str(meta.get("publish_at", ""))[:10])
+        except (ValueError, OSError, yaml.YAMLError):
+            continue
+        # an "error" means the generator itself gave up on it (e.g. a hand-designed post): leave those alone
+        if status.get("state") == "rejected" and not status.get("error") and day >= today:
+            out.append((status_file.parent, meta, day))
+    return out
+
+
+def cmd_replace(browser=None):
+    """Write a new post, on a different topic, for each day whose post the owner rejected. Sent for approval as usual."""
+    todo = rejected_to_replace()
+    if not todo:
+        return 0
+    st = load_state()
+    recent = existing_titles() + st.get("titles", [])
+    done = 0
+    for folder, meta, day in todo:
+        old = str(meta.get("title", folder.name))
+        note = (f"The owner REJECTED the earlier post for this day («{old}»). Write a replacement on a clearly "
+                f"DIFFERENT topic that still fits this slot, and do not reuse that title or angle.")
+        line, err = generate_day(day, st, recent, browser, note=note)
+        if not line:
+            log(f"replace failed {folder.name}: {err}")
+            if "مشغولة" in (err or "") or "429" in (err or "") or "503" in (err or ""):
+                break  # the free models are busy now: the hourly run tries again
+            continue
+        REJECTED.mkdir(exist_ok=True)
+        target = REJECTED / folder.name
+        if target.exists():
+            shutil.rmtree(target)
+        shutil.move(str(folder), str(target))
+        telegram(f"🔁 منشور بديل عن «{old}»:\n{line}\n\nالمعاينة توصلك للموافقة خلال دقائق.")
+        done += 1
+        log(f"replaced {folder.name}")
+    return done
+
+
 def cmd_revise(browser=None):
     done = 0
     for status_file in sorted(POSTS.glob("*/status.json")):
@@ -588,8 +641,12 @@ def main():
                 sys.exit(0 if ok else 1)
             elif args[0] == "revise":
                 cmd_revise(browser)
+            elif args[0] == "replace":
+                cmd_revise(browser)
+                cmd_replace(browser)
             elif args[0] == "fill":
                 cmd_revise(browser)
+                cmd_replace(browser)
                 cmd_fill(browser)
             else:
                 sys.exit(f"unknown command {args[0]}")
