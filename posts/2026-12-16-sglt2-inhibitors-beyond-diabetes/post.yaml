@@ -1,0 +1,157 @@
+title: SGLT2 Inhibitors in Heart Failure and CKD
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+publish_at: 2026-12-16 20:00
+audience: pharmacists, physicians, pharmacy and medical students
+pillar: evidence
+scientific_review: ai_draft
+generated_by: gemini-3.8-flash
+verify:
+- 'DAPA-CKD primary composite renal outcome risk reduction figure (39% RRR, PMID: 32970396)'
+- 'EMPEROR-Reduced PMID: 32865377 validity'
+- KDIGO 2023 recommendation allowing initiation down to eGFR 20 mL/min/1.73m2
+- Acceptable acute initial eGFR dip threshold of up to 30% from baseline
+- 'المرجع: 📘 [3] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [4] دليل/نشرة/مرجع — يحتاج مراجعتك'
+ref_check:
+- ref: 'Heerspink HJ et al. NEJM 2020; PMID: 32970396'
+  status: ok
+  note: 'PubMed: «Dapagliflozin in Patients with Chronic Kidney Disease.»'
+- ref: 'Packer M et al. NEJM 2020; PMID: 32865377'
+  status: ok
+  note: 'PubMed: «Cardiovascular and Renal Outcomes with Empagliflozin in Heart Failure.»'
+- ref: KDIGO 2023 Clinical Practice Guideline for CKD
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: AHA/ACC/HFSA 2022 Heart Failure Guidelines
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+caption: 'SGLT2 inhibitors are no longer just diabetes medications—they are proven cardiorenal disease-modifying agents.
+
+
+  Key takeaway:
+
+  Major guidelines (AHA, ESC, KDIGO) now recommend SGLT2i as foundational therapy for heart failure across all ejection fractions (HFrEF and HFpEF) and for chronic kidney disease (down to eGFR 20 mL/min/1.73m²), completely independent of glycemic status.
+
+
+  بالعربي وبشكل عملي:
+
+  مثبطات SGLT2 (مثل الداباگليفلوزين والإمپاگليفلوزين) تحولت من مجرد مخفضات سكر إلى أدوية أساسية لحماية القلب والكلى. التحديثات العالمية حالياً تعتبرها خط علاج أول لمرضى عجز القلب (بكل أنواعه) ومرضى اعتلال الكلى المزمن، حتى لو كان المريض غير مصاب بالسكري إطلاقاً.
+
+
+  ملاحظة سريرية للصيادلة والأطباء:
+
+  عند بدء العلاج، النزول الأولي بوظائف الكلى (eGFR dip) بنسبة تصل إلى 30% بأول أسبوعين إلى 4 أسابيع هو تغير ديناميكي طبيعي ويدل على تخفيف الضغط داخل الكبيبات، فلا تتسرع بإيقاف العلاج!
+
+
+  هل تصرفون SGLT2i لمرضى عجز القلب بدون سكري بصيدلياتكم ومستشفياتكم؟ شاركونا تجاربكم بالتعليقات 👇
+
+
+  احفظ المنشور للمراجعة السريرية وشاركه مع زملائك.
+
+
+  ⚠️ تنبيه: المحتوى للأغراض التعليمية السريرية ولا يغني عن الاستشارة الطبية المباشرة.
+
+
+  📚 المصادر:
+
+  - KDIGO 2023 CKD Clinical Practice Guideline
+
+  - AHA/ACC/HFSA 2022 Heart Failure Guidelines
+
+  - Heerspink HJ et al. NEJM 2020 (PMID: 32970396)
+
+  - Packer M et al. NEJM 2020 (PMID: 32865377)
+
+
+  #UpToDose #صيدلة_سريرية #EvidenceBasedMedicine #ClinicalPharmacy #SGLT2i #HeartFailure #Nephrology #عجز_القلب #أدوية #MedicalEvidence #Pharmacology #PharmD
+
+  '
+design:
+  series: evidence
+  lang: en
+  slides:
+  - kind: cover
+    badge: CLINICAL EVIDENCE
+    title: 'SGLT2 Inhibitors:'
+    highlight: Beyond Diabetes
+    subtitle: Cardiorenal protection independent of glycemic control.
+  - kind: flow
+    badge: MECHANISM
+    title: Hemodynamic Renoprotection
+    points:
+    - '**SGLT2 inhibition** increases sodium delivery to the macula densa.'
+    - Restores **tubuloglomerular feedback**, inducing afferent arteriole constriction.
+    - Reduces **intraglomerular hypertension** and long-term renal structural damage.
+    source: KDIGO 2023 Clinical Practice Guideline
+  - kind: table
+    badge: GUIDELINE UPDATE
+    title: Indications Across Guidelines
+    columns:
+    - Condition
+    - Key Evidence
+    - Recommendation
+    rows:
+    - - HFrEF & HFpEF
+      - DAPA-HF, DELIVER
+      - 'Class 1: All EF regardless of T2D'
+    - - HF with Reduced EF
+      - EMPEROR-Reduced
+      - Reduces CV death & HF admission
+    - - CKD (eGFR ≥20)
+      - DAPA-CKD, EMPA-KIDNEY
+      - First-line disease modifying agent
+    source: AHA/ACC 2022; ESC 2023; KDIGO 2023
+  - kind: stat
+    badge: LANDMARK DATA
+    title: Slowing Renal Decline
+    number: 39%
+    label: Relative risk reduction in primary composite renal outcome
+    text: Demonstrated in DAPA-CKD, showing **equivalent efficacy** in non-diabetic patients.
+    source: 'NEJM 2020; PMID: 32970396'
+  - kind: compare
+    badge: PRACTICE PEARL
+    title: The Initial eGFR Dip
+    bad:
+      title: Misinterpretation
+      items:
+      - Assuming acute toxic nephropathy
+      - Prematurely discontinuing the drug
+      - Ignoring reversible hemodynamic causes
+    good:
+      title: Evidence-Based Action
+      items:
+      - Expect a transient dip up to 30%
+      - 'Reassure: reflects intraglomerular relief'
+      - Recheck renal function in 2-4 weeks
+    source: KDIGO 2023 Guidelines
+  - kind: summary
+    badge: SUMMARY
+    title: Key Clinical Rules
+    points:
+    - icon: heart
+      title: Heart Failure
+      text: '**First-line foundation therapy** across all ejection fractions, even without diabetes.'
+    - icon: kidney
+      title: Renal Threshold
+      text: Initiate down to **eGFR 20 mL/min/1.73m²** for organ protection.
+    - icon: alert
+      title: Sick Day Guidance
+      text: Temporarily withhold during acute dehydration or surgery to prevent **euglycemic DKA**.
+  - kind: cta
+    badge: EVIDENCE BASE
+    title: Transforming Practice
+    text: Save this guide and share it with your clinical team.
+    refs:
+    - 'Heerspink HJ et al. NEJM 2020; PMID: 32970396'
+    - 'Packer M et al. NEJM 2020; PMID: 32865377'
+    - KDIGO 2023 Clinical Practice Guideline for CKD
+    - AHA/ACC/HFSA 2022 Heart Failure Guidelines
+slot: evidence
