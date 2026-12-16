@@ -1,0 +1,142 @@
+title: 'أدوية متشابهة بالاسم والشكل: أخطاء LASA بالصيدليات'
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+publish_at: 2026-12-17 20:00
+audience: pharmacists and pharmacy students (cases) or the public (safety awareness)
+pillar: safety
+scientific_review: ai_draft
+generated_by: gemini-3.6-flash
+verify:
+- Verify ISMP Tall Man Lettering list representation for fluOXetine and fluVOXamine
+- Verify common LASA pairs in Iraqi market practice (Carbamazepine/Carbimazole, Metformin/Metronidazole)
+- Verify WHO Medication Without Harm recommendations on LASA risk reduction
+- 'المرجع: 📘 [1] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [2] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [3] دليل/نشرة/مرجع — يحتاج مراجعتك'
+ref_check:
+- ref: ISMP List of Look-Alike Drug Names With Recommended Tall Man Letters (2023)
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: WHO Guidelines for Medication Safety in High-Risk Situations (2017)
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: Lexicomp Drug Safety & LASA Alerts (2024)
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+caption: 'أخطاء الصرف الدوائي الناتجة عن التشابه بالاسم أو الشكل (LASA) من أكثر المخاطر الخفية بالصيدليات ⚠️
+
+
+  كثير من الأدوية تختلف تماماً بالتأثير والجرعة لكنها تتشابه بالحروف الأولى أو التصميم الخارجي للعلبة.
+
+
+  تطبيق استراتيجيات بسيطة مثل Tall Man Lettering وفصل الأدوية على الأرفف يحمي المريض من كارثة دوائية.
+
+
+  للمرضى: لا تتردد بالاستفسار من الصيدلي عن اسم علاجك ودواعي استخدامه.
+
+
+  شاركه مع زملائك بالصيدلية لنشر ثقافة السلامة الدوائية! 💊
+
+
+  تنبيه: هذا المحتوى للتوعية العلمية والمهنية ولا يعوض عن التدقيق المباشر.
+
+
+  📚 المصادر:
+
+  - ISMP List of Look-Alike Drug Names (2023)
+
+  - WHO Medication Without Harm Campaign (2017)
+
+
+  #UpToDose #صيدلة_سريرية #MedicationSafety #سلامة_الدواء #Pharmacist #MedSafety #LASA #ClinicalPharmacy #IraqiPharmacists #صيدلي #معلومة_دوائية #العراق
+
+  '
+design:
+  series: safety
+  lang: ar
+  slides:
+  - kind: cover
+    title: أدوية متشابهة بالاسم والشكل
+    highlight: خطر بالصيدلية
+    subtitle: كيف تحمي مريضك ونفسك من أخطاء LASA الشائعة؟
+  - kind: grid
+    title: أشهر الأزواج المتشابهة
+    highlight: LASA Pairs
+    points:
+    - icon: alert
+      title: Carbamazepine / Carbimazole
+      text: شتان بين الصرع ونشاط الغدة الدرقية
+    - icon: pill
+      title: Metformin / Metronidazole
+      text: مخفوض السكر مقابل مطهر معوي
+    - icon: heart
+      title: Amlodipine / Atenolol
+      text: اختلاف كلي في الجرعة وآلية العمل
+    - icon: brain
+      title: Tramadol / Trazodone
+      text: مسكن مخدر مقابل مضاد اكتئاب
+  - kind: compare
+    title: طريقة الصرف بالصيدلية
+    good:
+      title: ممارسة آمنة
+      items:
+      - قراءة الاسم بالكامل
+      - فصل الأدوية المتشابهة بالحفظ
+      - استخدام **Tall Man Lettering**
+    bad:
+      title: عادات خطرة
+      items:
+      - الاعتماد على لون العلبة
+      - قراءة أول 3 حروف فقط
+      - وضعهما على نفس الرف
+  - kind: steps
+    title: استراتيجية الوقاية
+    numbered: true
+    points:
+    - icon: search
+      title: تطبيق التمييز البصري
+      text: استخدام حروف كبيرة للمقاطع المختلفة مثل **fluOXetine** و **fluVOXamine**
+    - icon: pharmacy
+      title: الفصل المكاني
+      text: عدم وضع الأدوية متشابهة الشكل أو الاسم على نفس **رف التخزين**
+    - icon: stethoscope
+      title: مطابقة التشخيص
+      text: التأكد من أن **الجرعة والاستطباب** يطابقان حالة المريض قبل التسليم
+  - kind: levels
+    title: مستويات الخطورة
+    items:
+    - name: أدوية ذات مؤشر علاجي ضيق
+      level: red
+      label: خطر جداً
+      text: أخطاء Digoxin أو Warfarin تؤدي لسمية قاتلة
+    - name: أدوية الأمراض المزمنة
+      level: orange
+      label: عالي الخطورة
+      text: تبديل أدوية الضغط أو السكر يسبب انتكاسة حادة
+    - name: المكملات والأدوية العامة
+      level: yellow
+      label: متوسط الخطورة
+      text: تشابه قطرات العين والأذن أو الفيتامينات
+  - kind: summary
+    title: خلاصة السلامة الدوائية
+    highlight: احفظها ودققها
+    points:
+    - قراءة الاسم الكامل للشريط والعلبة **3 مرات** قبل الصرف
+    - تطبيق نظام **Tall Man Lettering** في برامج الصيدلية والأرفف
+    - شرح اسم الدواء وفائدته للمريض يمنع الخطأ بنسبة **كبيرة**
+    - تجنب الاعتماد على لون غلاف التجار أو تصميم العلبة
+  - kind: cta
+    title: شارك الفائدة مع زملائك
+    text: انشر البوست بين زملائك في الصيدلية لتعزيز ثقافة السلامة الدوائية
+    refs:
+    - ISMP List of Look-Alike Drug Names With Recommended Tall Man Letters (2023)
+    - WHO Guidelines for Medication Safety in High-Risk Situations (2017)
+    - Lexicomp Drug Safety & LASA Alerts (2024)
+slot: safety
