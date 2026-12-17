@@ -1,0 +1,125 @@
+title: خرافة الأوميبرازول لسنين بدون مراجعة
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+publish_at: 2026-12-18 20:00
+audience: the general Iraqi public (patients, families) — no jargon
+pillar: myth
+scientific_review: ai_draft
+generated_by: gemini-3.6-flash
+verify:
+- 'Long-term PPI (omeprazole) use risks: hypomagnesemia, vitamin B12 deficiency, bone fractures/osteoporosis risk, C. difficile infection risk.'
+- Rebound acid hypersecretion upon abrupt discontinuation of long-term PPIs.
+- 'Red flag symptoms for dyspepsia/GERD requiring urgent evaluation: dysphagia, unintentional weight loss, GI bleeding (melena/hematemesis).'
+- 'المرجع: 📘 [1] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [2] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [3] دليل/نشرة/مرجع — يحتاج مراجعتك'
+ref_check:
+- ref: 'FDA Drug Safety Communication: Possible increased risk of fractures with PPIs (2010/2011)'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: 'NICE Guideline CG184: Gastro-oesophageal reflux disease and dyspepsia in adults (Updated 2019)'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: 'BNF 86: Proton pump inhibitors safety considerations'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+caption: 'هواية ناس بالعراق ياخذون Omeprazole سنين عبالهم حباية جالي عادية وما بيها أي خطورة! 💊
+
+
+  الأوميبرازول (Omeprazole) من أكثر أدوية المعدة انتشاراً، بس الاستمرار عليه لسنين بدون مراجعة طبيب أو صيدلاني مو صحيح.
+
+
+  تقليل حمض المعدة لفترة طويلة يقلل امتصاص فيتامين B12 والمغنيسيوم، ويزيد خطر ضعف العظام والكسور.
+
+
+  غير هذا، قطع الدواء فجأة بعد فترة طويلة يرجع الجالي بشكل أشد من قبل (Rebound acid hypersecretion).
+
+
+  شنو الحل؟ لا تاخذه سنين بدون تقييم، ولا تقطعه فجأة.. استشر الصيدلي أو الطبيب حتى يحدد السبب والكورس المناسب لحالتك.
+
+
+  احفظ المنشور ودزه لأقاربك اللي متعودين عليه! 📲
+
+
+  تنبيه: هذا المنشور للتوعية الطبية ولا يغني عن استشارة الطبيب أو الصيدلي.
+
+
+  📚 المصادر:
+
+  - FDA Drug Safety Communication (PPI risks)
+
+  - NICE Guideline CG184 (2019)
+
+
+  #UpToDose #صيدلة_سريرية #خرافات_طبية #عراق #أدوية #Omeprazole #الجالي #صحة_المعدة #ClinicalPharmacy #UpToDoseRx #صيدلي #معلومة_دوائية
+
+  '
+design:
+  series: myth
+  lang: ar
+  slides:
+  - kind: cover
+    badge: خرافة وحقيقة
+    title: تاخذ أوميبرازول سنين
+    highlight: بدون مراجعة طبيب؟
+    subtitle: عبالك حباية جالي عادية وما بيها أي ضرر؟
+  - kind: verdict
+    verdict: myth
+    statement: الـ Omeprazole دواء ممتاز للجالي، بس استخدامه لسنين بدون إشراف مو آمن ويسبب مشاكل صحية.
+  - kind: points
+    title: شنو الأضرار اللي ممكن تصير؟
+    numbered: false
+    source: FDA Drug Safety Communication (PPIs risk)
+    points:
+    - icon: bone
+      title: ضعف العظام
+      text: يزيد خطر **هشاشة العظام** والكسور بعد الاستمرار الطويل.
+    - icon: blood
+      title: نقص فيتامين B12
+      text: يقلل امتصاص **فيتامين B12** والمغنيسيوم بالجسم.
+    - icon: bacteria
+      title: التهابات بالمعدة
+      text: قلة الحمض تسهل نمو **البكتيريا الضارة** بالمعدة.
+  - kind: compare
+    title: شلون تتنظم الجرعة صح؟
+    bad:
+      title: استخدام خاطئ
+      items:
+      - تاخذه سنين **بدون فحص**
+      - تقطعه **مباشرة وفجأة**
+      - تعتبره حباية **يومية للأبد**
+    good:
+      title: استخدام صحيح
+      items:
+      - كورسات **محددة** بالطبيب
+      - تدرج بالقطع **تحت إشراف**
+      - معرفة **سبب الجالي** الرئيسي
+  - kind: redflags
+    title: علامات خطرة ويا الجالي
+    action: إذا عندك هاي الأعراض لازم تشوف **طبيب فوراً** وما تكتفي بحباية جالي.
+    points:
+    - صعوبة أو **ألم بالبلع**
+    - نزول **وزن سريع** بدون سبب واضح
+    - خروج **أسود** أو تقيؤ دم
+  - kind: summary
+    title: الخلاصة اللي تحفظها
+    points:
+    - '**Omeprazole** علاج فاصل مو حباية للآبد.'
+    - الاستمرار عليه **سنين** يقلل B12 ويضعف العظام.
+    - لا تقطعه **فجأة** حتى لا يرجع الجالي أشد.
+    - استشر **الصيدلي أو الطبيب** لتقييم كورس العلاج.
+  - kind: cta
+    title: صحتك أولويتنا
+    text: شارِك المنشور ويا أي شخص متعود ياخذ Omeprazole يومية، وتابِعنا للمزيد من المعرفة الطبية السريرية.
+    refs:
+    - 'FDA Drug Safety Communication: Possible increased risk of fractures with PPIs (2010/2011)'
+    - 'NICE Guideline CG184: Gastro-oesophageal reflux disease and dyspepsia in adults (Updated 2019)'
+    - 'BNF 86: Proton pump inhibitors safety considerations'
+slot: iraqi
