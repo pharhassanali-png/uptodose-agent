@@ -1,0 +1,163 @@
+title: Ibuprofen, Voltaren and Kidney Safety in Iraq
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+- slides/08.jpg
+publish_at: 2026-12-19 20:00
+audience: the general Iraqi public (patients, families) — no jargon
+pillar: iraqi
+scientific_review: ai_draft
+generated_by: gemini-3.8-flash
+verify:
+- Verify KDIGO 2012 guideline recommendation regarding NSAIDs avoidance in high-risk AKI and CKD patients.
+- Verify BMJ 2013;346:e8525 reference on the triple whammy interaction (NSAID + ACEi/ARB + Diuretic).
+- Confirm hemodynamic mechanism of NSAIDs inhibiting renal prostaglandins and causing afferent arteriolar vasoconstriction.
+- Ensure safe alternatives and red flag symptoms align with standard clinical practice.
+- 'المرجع: 📘 [1] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: ⚠️ [2] دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها'
+- 'المرجع: 📘 [3] دليل/نشرة/مرجع — يحتاج مراجعتك'
+ref_check:
+- ref: KDIGO Clinical Practice Guideline for Acute Kidney Injury (2012)
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: BMJ 2013; 346:e8525 (Triple Whammy Interaction)
+  status: unverified
+  note: دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها
+- ref: 'BNF 86: NSAIDs, renal impairment and cardiorenal risk'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+caption: 'كم مرة شايف شخص يوجعه ظهره أو ركبته، كبل يروح يضرب إبرة فولتارين أو يبلع بروفين على معدة فارغة وبدون ما يشرب مي؟
+
+
+  أدوية الـ NSAIDs (مثل البروفين والفولتارين) ممتازة لتسكين الألم والالتهاب، بس تأثيرها على الكلى مو هين. هاي الأدوية تضيق الشريان اللي يغذي الكلية بالدم. إذا جان الشخص شاب وصحته زينة وماخذها يوم أو يومين، جسمه يتحمل.. بس المشكلة وين؟
+
+
+  المشكلة بأهلنا كبار السن، وبمرضى السكر والضغط وضعف عضلة القلب، والناس اللي عدهم عجز كلى بسيط وما يدرون بيه. المصيبة تكبر إذا الشخص ياخذ وياهن دوة ضغط ومدرر بول (خلطة تدمر وظيفة الكلى بفترة قصيرة).
+
+
+  نصيحة الصيدلي السريري:
+
+  - ابدأ دائماً بالـ Paracetamol للألم العادي.
+
+  - إذا اضطريت للمسكن، اخذه بأقل جرعة ولأقصر وقت.
+
+  - بالحر الشديد والجفاف، دير بالك تاخذ مسكن قوي بدون سوائل كافية.
+
+  - اسأل صيدلانيك دائماً قبل ما تاخذ مسكن إذا جنت تاخذ أدوية ضغط أو مدررات.
+
+
+  شاركونا بالتعليقات: شكد تاخذون مسكنات بالأسبوع؟ واكو أحد بالبيت معتمد ع إبر المسكنات باستمرار؟
+
+
+  احفظ البوست عندك حتى ترجعله، ودزّه للغوالي حتى يديرون بالهم على كليتهم.
+
+
+  تنويه: هذا المنشور للتوعية الدوائية المبنية على الدليل ولا يغني عن استشارة طبيبك أو صيدلانيك الخاص.
+
+
+  📚 المصادر:
+
+  - KDIGO Clinical Practice Guideline for AKI (2012)
+
+  - BMJ 2013; 346:e8525
+
+  - British National Formulary (BNF 86)
+
+
+  #UpToDose #صيدلة_سريرية #العراق #أدوية #صحة_الكلى #مسكنات #بروفين #فولتارين #صيدلة #ClinicalPharmacy #NSAIDs #صيدلي
+
+  '
+design:
+  series: iraqi
+  lang: ar
+  slides:
+  - kind: cover
+    badge: صحة الكلى
+    title: 'البروفين والفولتارين والكلى:'
+    highlight: منو بخطر حقيقي؟
+    subtitle: قبل ما تضرب إبرة Voltaren أو تبلع حباية Ibuprofen
+  - kind: flow
+    title: شلون تأثر المسكنات ع الكلى؟
+    events:
+    - when: طبيعياً
+      title: شرايين الكلى مفتوحة
+      text: مواد بالجسم تحافظ على **تدفق الدم** للكلية حتى تصفي السموم براحتها
+    - when: المسكن (NSAID)
+      title: تضييق مجرى الدم
+      text: الـ Ibuprofen والـ Voltaren يوقفون هاي المواد فيقل الدم الواصل للكلية
+    - when: النتيجة
+      title: قصور كلوي حاد
+      text: الكلية تختنك فجأة وما تكدر تصفي، خصوصاً بالحر مع **قلة شرب المي**
+    source: KDIGO Acute Kidney Injury Guideline
+  - kind: levels
+    title: منو لازم يدير باله كلش؟
+    items:
+    - name: مرضى الكلى المزمن
+      level: red
+      label: ممنوع تقريباً
+      text: أي جرعة زايدة ممكن تسرّع **تلف الكلى** وتدخله بمرحلة الغسيل
+    - name: كبار السن (فوق 65)
+      level: orange
+      label: خطر عالي
+      text: كليتهم حساسة لهبوط الدم وتتأثر بسرعة بـ **إبر المسكنات**
+    - name: الضغط وضعف عضلة القلب
+      level: yellow
+      label: حذر شديد
+      text: المسكن يحبس الصوديوم والمي، فيصعد **الضغط** ويتعب القلب
+    source: BNF 86 / KDIGO
+  - kind: points
+    title: الخلطة الثلاثية المدمرة
+    subtitle: ثلاث أدوية إذا اجتمعن سوا يهددن الكلية بوقف مفاجئ
+    points:
+    - icon: pills
+      title: مسكن ألم (NSAID)
+      text: حباية أو إبرة Ibuprofen أو Diclofenac (فولتارين)
+    - icon: blood-pressure
+      title: دواء ضغط مشهور
+      text: الأدوية اللي تنتهي بـ pril أو sartan مثل Captopril و Valsartan
+    - icon: water
+      title: حباية مدرر بول
+      text: مثل Lasix (Furosemide) أو مدررات Thiazide
+    source: BMJ 2013; 346:e8525
+  - kind: compare
+    title: بين العادة الغلط والبديل الصح
+    bad:
+      title: عادات شائعة بالعراق
+      items:
+      - ضرب إبرة Voltaren بكل نوبة وجع ظهر أو مفاصل
+      - خلط نوعين مسكن سوا حتى يروح الوجع بسرعة
+      - أخذ المسكنات أيام كاملة بدون شرب ماء كافي بالحر
+    good:
+      title: التصرف الصحيح
+      items:
+      - البدء بالـ Paracetamol لأن تأثيره ع الكلى آمن
+      - المسكن القوي يؤخذ بأقل جرعة ولأقصر مدة ممكنة
+      - شرب كمية زينة من المي وسؤال الصيدلاني أولاً
+  - kind: redflags
+    title: شوكت تروح للطوارئ فوراً؟
+    points:
+    - قلة كمية الإدرار بشكل مفاجئ وملحوظ أو انقطاعه
+    - ورم بالرجلين أو انتفاخ ملحوظ حول العينين والوجه
+    - ضيق نفس قوي ودوخة حادة بعد كورس مسكنات
+    action: إذا جنت تاخذ مسكنات وظهرت هاي العلامات، راجع طوارئ المستشفى مباشرة
+  - kind: summary
+    title: زبدة الحجي عن الكلى والمسكن
+    points:
+    - الـ Voltaren والـ Ibuprofen مو حلويات، أدوية تحتاج حذر
+    - كبار السن وأهل الضغط والسكر والكلى هم الأكثر عرضة للخطر
+    - الـ Paracetamol يبقى الخيار الأكثر أماناً بالجرعات المعتدلة
+    - بالصيف والحر العراقي، الجفاف وية المسكنات كارثة ع الكلية
+  - kind: cta
+    title: صحة كليتك ما تتعوض
+    subtitle: دز البوست لأهلك ولكل شخص متعود يضرب إبر مسكن ع الطالعة والنازلة
+    refs:
+    - KDIGO Clinical Practice Guideline for Acute Kidney Injury (2012)
+    - BMJ 2013; 346:e8525 (Triple Whammy Interaction)
+    - 'BNF 86: NSAIDs, renal impairment and cardiorenal risk'
+slot: iraqi
