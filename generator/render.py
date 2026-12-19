@@ -12,7 +12,8 @@ Outputs for a post folder:
     export/story/NN.png            1080×1920 Stories/Reels version of every slide
     export/<slug>-carousel.zip     ZIP of the high-res PNGs (+ caption.txt)
     export/<slug>-story.zip        ZIP of the story PNGs
-    export/<slug>-reel.mp4         silent 1080×1920 slideshow for a Reel (needs ffmpeg)
+    export/<slug>-reel.mp4         15–30 s 1080×1920 Reel built from the story slides (needs ffmpeg;
+                                   generate.py turns it into its own <folder>-reel post for approval)
 
 Brand (colours, fonts, logo, badges) comes from generator/brand.yaml. Text that does not fit
 is shrunk step by step; if it still overflows, the slide is reported as a problem.
@@ -537,23 +538,61 @@ def _shoot(browser, html_doc, fmt_name, path, scale=1, jpeg=False):
         page.close()
 
 
-def make_reel(story_pngs, out_mp4, seconds):
-    """Silent 1080×1920 slideshow (add music in the Instagram app). Needs ffmpeg; skipped otherwise."""
+def find_ffmpeg():
+    """System ffmpeg if installed, else the free static build that the imageio-ffmpeg wheel ships."""
     ff = shutil.which("ffmpeg")
+    if ff:
+        return ff
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:  # noqa: BLE001 — no ffmpeg: the reel is skipped, the carousel is unaffected
+        return None
+
+
+def reel_timing(n, cfg=None):
+    """Seconds per slide so the whole Reel lands in brand.yaml reel.min_seconds–max_seconds (15–30 s)."""
+    cfg = cfg or BRAND.get("reel") or {}
+    lo, hi = float(cfg.get("min_seconds", 15)), float(cfg.get("max_seconds", 30))
+    per = float(cfg.get("seconds_per_slide", BRAND["export"].get("reel_seconds_per_slide", 3.5)))
+    fade = float(cfg.get("fade_seconds", 0.4))
+    total = n * per - (n - 1) * fade
+    if total > hi:
+        per = (hi + (n - 1) * fade) / n
+    elif total < lo:
+        per = (lo + (n - 1) * fade) / n
+    return round(per, 3), fade
+
+
+def make_reel(story_pngs, out_mp4, seconds=None):
+    """1080×1920 Reel from the story slides: soft cross-fades, 15–30 s, H.264 + a silent AAC track
+    (Instagram's Reel spec; the owner can still add trending audio in the app). Skipped without ffmpeg."""
+    ff = find_ffmpeg()
     if not ff or not story_pngs:
         return False
-    listfile = out_mp4.with_suffix(".txt")
-    lines = []
+    n = len(story_pngs)
+    per, fade = reel_timing(n)
+    if seconds:  # explicit override (gallery / manual runs)
+        per = float(seconds)
+    fade = min(fade, per / 3)
+    cmd = [ff, "-y", "-loglevel", "error"]
     for p in story_pngs:
-        lines += [f"file '{p.resolve()}'", f"duration {seconds}"]
-    lines.append(f"file '{story_pngs[-1].resolve()}'")
-    listfile.write_text("\n".join(lines) + "\n")
-    cmd = [ff, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listfile),
-           "-vf", "scale=1080:1920:flags=lanczos,fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast",
-           "-crf", "20", "-movflags", "+faststart", str(out_mp4)]
-    ok = subprocess.run(cmd).returncode == 0
-    listfile.unlink(missing_ok=True)
-    return ok
+        cmd += ["-loop", "1", "-framerate", "30", "-t", f"{per:.3f}", "-i", str(p)]
+    total = n * per - (n - 1) * fade
+    cmd += ["-f", "lavfi", "-t", f"{total:.3f}", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000"]
+    chains = [f"[{i}:v]scale=1080:1920:flags=lanczos,setsar=1,fps=30,format=yuv420p[v{i}]" for i in range(n)]
+    last = "v0"
+    for i in range(1, n):
+        out = f"x{i}" if i < n - 1 else "vout"
+        chains.append(f"[{last}][v{i}]xfade=transition=fade:duration={fade:.3f}:offset={i * (per - fade):.3f}[{out}]")
+        last = out
+    if n == 1:
+        chains.append("[v0]null[vout]")
+    cmd += ["-filter_complex", ";".join(chains), "-map", "[vout]", "-map", f"{n}:a",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-profile:v", "high", "-pix_fmt", "yuv420p",
+            "-r", "30", "-g", "60", "-c:a", "aac", "-b:a", "128k", "-ar", "48000",
+            "-shortest", "-movflags", "+faststart", str(out_mp4)]
+    return subprocess.run(cmd).returncode == 0 and out_mp4.exists()
 
 
 def render_post(folder: Path, browser=None, exports=None):
@@ -610,8 +649,7 @@ def render_post(folder: Path, browser=None, exports=None):
                 for p in sorted((exp / sub).glob("*.png")):
                     z.write(p, f"{slug}/{p.name}")
                 z.writestr(f"{slug}/caption.txt", caption)
-        make_reel(sorted((exp / "story").glob("*.png")), exp / f"{slug}-reel.mp4",
-                  BRAND["export"].get("reel_seconds_per_slide", 3.5))
+        make_reel(sorted((exp / "story").glob("*.png")), exp / f"{slug}-reel.mp4")
     meta["media"] = media
     meta["type"] = "carousel"
     meta_path.write_text(yaml.safe_dump(meta, allow_unicode=True, sort_keys=False, width=1000), encoding="utf-8")
