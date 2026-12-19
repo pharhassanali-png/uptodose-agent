@@ -1,0 +1,145 @@
+title: QT-Prolonging Combinations Checklist
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+publish_at: 2026-12-20 20:00
+audience: pharmacists, pharmacy and medical students
+pillar: clinical
+scientific_review: ai_draft
+generated_by: gemini-3.8-flash
+verify:
+- Verify QTc threshold > 500 ms and delta QTc > 60 ms as classic warning thresholds for Torsades de Pointes according to AHA/ACC guidelines.
+- Verify K+ target >= 4.0 mEq/L and Mg2+ >= 2.0 mg/dL for cardiac safety in patients at risk of QT prolongation.
+- Verify citation of Tisdale JE et al. (Circ Cardiovasc Qual Outcomes. 2013;6(4):479-487) for QT risk score.
+- 'المرجع: ⚠️ [1] دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها'
+- 'المرجع: 📘 [2] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: ⚠️ [3] دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها'
+ref_check:
+- ref: 'AHA/ACC Scientific Statement: Prevention of Torsades de Pointes. Circulation 2010;121(8):1047-1060.'
+  status: unverified
+  note: دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها
+- ref: 'CredibleMeds: QTdrugs List (crediblemeds.org, accessed 2026).'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: Tisdale JE et al. Circ Cardiovasc Qual Outcomes. 2013;6(4):479-487.
+  status: unverified
+  note: دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها
+caption: '⚠️ When two QT-prolonging drugs meet in a prescription, the risk of Torsades de Pointes (TdP) jumps significantly.
+
+
+  Key clinical rule: A QTc > 500 ms or an increase of > 60 ms from baseline demands an immediate medication review and electrolyte correction (keep K+ ≥ 4.0 mEq/L and Mg2+ ≥ 2.0 mg/dL).
+
+
+  بشكل يومي بالصيدلية والمستشفى، ممكن تمر وصفة تحتوي على دوائين يطولون الـ QT interval (مثل: مريض ياخذ Citalopram أو Haloperidol وينكتبله Levofloxacin أو Clarithromycin، أو يضافله Ondansetron وريدي).
+
+
+  النقاط اللي لازم نركز عليها قبل الصرف:
+
+  1. فحص الشوارد: البوتاسيوم والمغنيسيوم لازم يكونون بالمستوى الطبيعي العالي لأن نقصهم يضاعف خطر الـ Arrhythmia.
+
+  2. التداخلات الأيضية (CYP450) تزيد تركيز الدواء بالدم وتفاقم المشكلة.
+
+  3. اختيار بدائل آمنة (مثل البنسلينات أو الدوكسيسايكلين) إذا كان المريض عالي الخطورة.
+
+
+  شنو أكثر كومبينيشن شفتوه يتكرر بالوصفات؟ شاركونا تجاربكم بالتعليقات!
+
+
+  احفظ المنشور للمراجعة وشاركه مع زملائك الصيادلة والأطباء 📲
+
+
+  ⚠️ Disclaimer: For healthcare professional education only. Clinical judgment must be applied for individual patient assessment.
+
+
+  📚 المصادر:
+
+  - AHA/ACC Scientific Statement (Circulation 2010)
+
+  - Tisdale JE et al. Circ Cardiovasc Qual Outcomes 2013
+
+  - CredibleMeds.org
+
+
+  #UpToDose #صيدلة_سريرية #ClinicalPharmacy #ECG #Pharmacology #DrugInteractions #Cardiology #HospitalPharmacy #IraqPharmacists #MedEd #PharmD #صيدلي
+
+  '
+design:
+  series: clinical
+  lang: en
+  slides:
+  - kind: cover
+    badge: Clinical Practice
+    title: 'QT-Prolonging Combinations:'
+    highlight: Practical Checklist
+    subtitle: Essential screening steps before co-prescribing high-risk medications.
+    icon: ecg
+  - kind: stat
+    number: '>500 ms'
+    label: TdP Red Zone
+    text: A corrected QT interval (**QTc > 500 ms**) or an increase of **> 60 ms** from baseline sharply escalates the risk of Torsades de Pointes.
+    source: AHA/ACC Scientific Statement, Circulation 2010
+  - kind: grid
+    title: Common Culprits Combined
+    subtitle: 'Watch for concurrent use across these drug classes:'
+    points:
+    - icon: bacteria
+      title: Antimicrobials
+      text: Macrolides (**clarithromycin**), fluoroquinolones (**levofloxacin**, moxifloxacin), azole antifungals.
+    - icon: brain
+      title: Psychotropics
+      text: Antipsychotics (**haloperidol**, quetiapine) and SSRIs (**citalopram**, escitalopram).
+    - icon: vomiting
+      title: Antiemetics
+      text: '**Ondansetron** (especially IV) and metoclopramide.'
+    - icon: heartbeat
+      title: Antiarrhythmics
+      text: Class IA (**procainamide**) and Class III agents (**amiodarone**, sotalol).
+  - kind: checklist
+    title: Pre-Dispensing Checklist
+    subtitle: 'Screen these 4 patient factors before dispensing dual QT agents:'
+    points:
+    - '**Serum Electrolytes:** Correct hypokalemia (target K+ ≥ 4.0 mEq/L) and hypomagnesemia (Mg2+ ≥ 2.0 mg/dL).'
+    - '**Baseline ECG:** Confirm baseline QTc is < 460 ms (women) or < 450 ms (men).'
+    - '**Heart Rate:** Rule out severe bradycardia (< 50 bpm) or heart block.'
+    - '**CYP Interactions:** Check for hepatic metabolic inhibition that surges QT drug serum levels.'
+    source: CredibleMeds & Tisdale Risk Score
+  - kind: compare
+    title: Safer Antibiotic Selection
+    subtitle: 'When a patient is already on QT-prolonging psychotropics:'
+    bad:
+      title: High TdP Burden
+      items:
+      - '**Citalopram + Clarithromycin** (dual QTc prolongation plus strong CYP3A4 inhibition).'
+      - '**Haloperidol + Levofloxacin** (additive ventricular repolarization delay).'
+    good:
+      title: Lower QT Impact
+      items:
+      - '**Amoxicillin / Clavulanate** (negligible effect on cardiac repolarization).'
+      - '**Doxycycline** or **Cefuroxime** as low-risk antimicrobial options.'
+  - kind: summary
+    title: Key Takeaways
+    subtitle: 'Clinical rules to avoid drug-induced arrhythmias:'
+    points:
+    - icon: lab
+      title: Electrolytes First
+      text: Hypokalemia and hypomagnesemia multiply arrhythmia risk tenfold. Correct them promptly.
+    - icon: pills
+      title: Avoid Dual Known Risk
+      text: Avoid combining two drugs from CredibleMeds 'Known Risk' list whenever suitable alternatives exist.
+    - icon: ecg
+      title: Monitor at Peak
+      text: Re-check ECG within **48 to 72 hours** after initiating high-risk combinations.
+  - kind: cta
+    title: Screen Before You Combine
+    subtitle: Always calculate QTc using Bazett or Fridericia formulas in tachycardia.
+    refs:
+    - 'AHA/ACC Scientific Statement: Prevention of Torsades de Pointes. Circulation 2010;121(8):1047-1060.'
+    - 'CredibleMeds: QTdrugs List (crediblemeds.org, accessed 2026).'
+    - Tisdale JE et al. Circ Cardiovasc Qual Outcomes. 2013;6(4):479-487.
+slot: clinical
