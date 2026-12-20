@@ -1,0 +1,142 @@
+title: 'مقاومة المضادات الحيوية: لماذا تهمك أنت'
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+publish_at: 2026-12-21 20:00
+audience: the general Arab public — clear educational Modern Standard Arabic
+pillar: msa
+scientific_review: ai_draft
+generated_by: gemini-3.7-flash
+verify:
+- 'Verify the Lancet GRAM 2022 statistic: 1.27 million deaths directly attributable to bacterial AMR in 2019'
+- Confirm standard education points regarding viral vs bacterial respiratory infections
+- Review local over-the-counter dispensing awareness context in Iraq
+- 'المرجع: ⚠️ [1] دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها'
+- 'المرجع: 📘 [2] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [3] دليل/نشرة/مرجع — يحتاج مراجعتك'
+ref_check:
+- ref: 'Lancet 2022; 399(10325): 629-655 (GRAM Study)'
+  status: unverified
+  note: دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها
+- ref: 'WHO: Global Antimicrobial Resistance Report (2023)'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: 'CDC: Antibiotic Resistance Threats in the United States'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+caption: 'عندما تفقد المضادات الحيوية قوتها.. تصبح أبسط الجروح خطراً حقيقياً!
+
+
+  يظن البعض أن مقاومة المضادات الحيوية مجرد عنوان لأبحاث بعيدة، لكنها واقع يواجهه الصيدلاني والطبيب يومياً في المستشفيات: التهابات مسالك بولية أو صدرية بسيطة أصبحت لا تستجيب للأدوية الفموية التقليدية!
+
+
+  البكتيريا هي التي تطور المقاومة وتصبح عصية على العلاج، وليست أجسامنا. وأكبر سبب لذلك هو صرف المضادات واستخدامها دون داعٍ، كاستعمالها لنزلات البرد والفيروسات.
+
+
+  خطوة واحدة منك تصنع الفرق: لا تطلب مضاداً من الصيدلية دون تشخيص صريح، وإذا وصف لك مضاد حيوي فأكمله في مواعيده تماماً حتى آخر حبة.
+
+
+  كم مرة استعملت مضاداً حيوياً لأعراض الرشح؟ شاركنا في التعليقات.
+
+
+  احفظ هذا المنشور وشاركه مع من تحب لرفع الوعي الدوائي.
+
+
+  تنويه: هذا المحتوى للتثقيف الصحي المبني على الأدلة ولا يغني عن استشارة الطبيب أو الصيدلاني السريري.
+
+
+  📚 المصادر:
+
+  - Lancet 2022; 399: 629-655
+
+  - WHO AMR Factsheets
+
+  - CDC Guidelines
+
+
+  #UpToDose #صيدلة_سريرية #مضادات_حيوية #مقاومة_المضادات #توعية_دوائية #صحة_عامة #ClinicalPharmacy #AntibioticResistance #AntimicrobialStewardship #صيدلي #معلومة_دوائية #سلامة_الدواء
+
+  '
+design:
+  series: msa
+  lang: ar
+  slides:
+  - kind: cover
+    badge: توعية دوائية
+    title: 'مقاومة المضادات الحيوية:'
+    highlight: لماذا تمسّ صحتك أنت؟
+    subtitle: حقيقة علمية قد تغيّر تعاملك مع الدواء للأبد
+  - kind: stat
+    badge: حقائق عالمية
+    number: 1.27 مليون
+    label: وفاة مباشرة سنوياً بسبب بكتيريا مقاومة للعلاج
+    text: الخطر ليس فرضية للمستقبل، بل واقع نشهده يومياً عند **فشل العلاج** المعتاد.
+    source: Lancet 2022 (GRAM Report) / WHO
+  - kind: flow
+    badge: كيف تحدث المشكلة؟
+    title: كيف تصبح البكتيريا أشرس؟
+    events:
+    - when: الاستخدام الخاطئ
+      title: تناول غير مبرر
+      text: أخذ مضاد حيوي لعدوى فيروسية كالرشح يقتل البكتيريا النافعة فقط
+    - when: البقاء للأقوى
+      title: طفرات المقاومة
+      text: تنجو السلالات المتحورة وتكتسب **مناعة جينية** ضد الدواء
+    - when: العدوى الصامتة
+      title: انتشار السلالة
+      text: تنتقل البكتيريا المقاومة للآخرين في المنزل أو المستشفى
+  - kind: points
+    badge: الأثر المباشر
+    title: كيف يمسّك هذا الخطر شخصياً؟
+    points:
+    - icon: syringe
+      title: عمليات جراحية محفوفة بالخطر
+      text: حتى العمليات البسيطة والولادات القيصرية تحتاج **مضادات وقائية** فعالة.
+    - icon: cross
+      title: تهديد لعلاج الأورام
+      text: مرضى السرطان يعتمدون على المضادات لحمايتهم أثناء فترات **نقص المناعة**.
+    - icon: hospital
+      title: أدوية أشد سمية وتكلفة
+      text: نضطر لاستخدام مضادات احتياطية قد ترهق **وظائف الكلى** وتطيل التنويم.
+  - kind: compare
+    badge: تصحيح المفاهيم
+    title: سلوكيات يومية تصنع الفارق
+    bad:
+      title: ممارسات تُغذي المقاومة
+      items:
+      - شراء مضاد حيوي دون تقييم صيدلاني أو طبي
+      - إيقاف الجرعات بمجرد زوال الحمى والشعور بالتحسن
+      - مشاركة الأدوية الفائضة مع أفراد العائلة
+    good:
+      title: الاستخدام الرشيد الصحيح
+      items:
+      - استشارة الطبيب أو الصيدلي قبل تناول أي مضاد
+      - إكمال الكورس كاملاً في أوقاته المحددة بدقة
+      - التخلص الآمن من المتبقي وعدم تكراره تلقائياً
+  - kind: summary
+    badge: خلاصة عملية
+    title: 3 قواعد ذهبية تحميك وتحمي عائلتك
+    points:
+    - icon: shield
+      title: الفيروسات لا تموت بالمضاد
+      text: الزكام والإنفلونزا وأغلب التهابات الحلق سببها **فيروسي** لا يتأثر بالمضادات.
+    - icon: clock
+      title: الانضباط التام بالجرعات
+      text: الالتزام بالمواعيد يمنع إعطاء فرصة للبكتيريا لتطوير **آليات دفاعية**.
+    - icon: pill
+      title: اسأل دائماً قبل البدء
+      text: 'اسأل الصيدلي: هل حالتي تستدعي مضاداً حقاً أم تكفي علاجات الأعراض؟'
+  - kind: cta
+    title: المضادات الحيوية ثروة لا تعوّض
+    text: حمايتك لفاعلية هذه الأدوية اليوم، تضمن نجاة طفلك أو مريضك غداً.
+    refs:
+    - 'Lancet 2022; 399(10325): 629-655 (GRAM Study)'
+    - 'WHO: Global Antimicrobial Resistance Report (2023)'
+    - 'CDC: Antibiotic Resistance Threats in the United States'
+slot: msa
