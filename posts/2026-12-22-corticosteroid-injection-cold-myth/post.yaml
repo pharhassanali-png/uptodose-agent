@@ -1,0 +1,146 @@
+title: خرافة إبرة الكورتيزون لعلاج النشلة والآلام
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+publish_at: 2026-12-22 20:00
+audience: the general Iraqi public (patients, families) — no jargon
+pillar: myth
+scientific_review: ai_draft
+generated_by: gemini-3.6-flash
+verify:
+- Systemic corticosteroids (Dexamethasone/Betamethasone) are not recommended for acute uncomplicated viral upper respiratory tract infections (common cold).
+- Corticosteroids cause acute elevation in blood glucose levels and fluid retention/blood pressure spikes.
+- Single-dose parenteral corticosteroid masks inflammatory cold symptoms via immunosuppression without antiviral effect.
+- 'المرجع: 📘 [1] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [2] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [3] دليل/نشرة/مرجع — يحتاج مراجعتك'
+ref_check:
+- ref: 'CDC: Common Cold Treatment Guidelines, 2023'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: 'NICE Guideline NG191: Managing COVID-19 and Viral Infections, 2023'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: 'Lexicomp: Dexamethasone & Betamethasone Systemic Warnings, 2024'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+caption: 'من تشنشل أو تجيك صخونة، أول نصيحة تسمعها بالشارع: "روح اضرب إبرة سحرية وتصير حصان!" 💉❌
+
+
+  هاي الإبرة غالباً تكون Dexamethasone أو Betamethasone (كورتيزون). صح تحس براحة سريعة، بس ليش؟ لأن الكورتيزون يطفي جهازك المناعي فجأة فتختفي الأعراض، بس الفيروس بعده موجود بالجسم والجسم انحرم من دفاعه!
+
+
+  شنو أضرارها العشوائية؟
+
+  1️⃣ ترفع سكر الدم بدرجة مفاجئة وعالية.
+
+  2️⃣ تحبس المي والصوديوم وترفع ضغط الدم.
+
+  3️⃣ تضعف المناعة وتطوّل فترة الشفاء الحقيقية.
+
+  4️⃣ تزيد خطر تقرحات المعدة.
+
+
+  شنو البديل الصح؟
+
+  راحة تامة، شرب سوائل دافية هواية، وحباية Paracetamol عند الحاجة للحرارة والوجع.
+
+
+  احفظ المنشور ودزّه لأهلك وأصدقائك حتى نحمي صحتنا! 📲
+
+
+  إخلاء مسؤولية: هذا المحتوى للتوعية والتثقيف الطبي ولا يغني عن استشارة الطبيب أو الصيدلي المختص.
+
+
+  📚 المصادر:
+
+  - CDC Guidelines on Viral Upper Respiratory Tract Infections
+
+  - Lexicomp Drug Information: Dexamethasone Safety
+
+
+  #UpToDose #صيدلة_سريرية #خرافات_طبية #العراق #أدوية #صحة #الكورتيزون #دواء #صيدلة #ClinicalPharmacy #Iraq #صيدلي
+
+  '
+design:
+  series: myth
+  lang: ar
+  slides:
+  - kind: cover
+    badge: خرافة شائعة
+    title: إبرة الكورتيزون
+    highlight: للنشلة والآلام؟
+    subtitle: حقيقة الإبرة السحرية اللي تضربها من تشنشل
+  - kind: verdict
+    verdict: myth
+    statement: إبرة الكورتيزون تشافي النشلة والإنفلونزا بسرعة وبدون أي أضرار جانبية
+  - kind: flow
+    title: شنو يسوي **الكورتيزون** بالجسم؟
+    subtitle: ليش تحس براحة سريعة وهمية؟
+    events:
+    - when: خطوة 1
+      title: يطفي الالتهاب
+      text: يثبط الجهاز المناعي فجأة فتختفي الأعراض
+    - when: خطوة 2
+      title: يروح الوجع مؤقتاً
+      text: مسكن قوي بس ما يقتل الفيروس بالمرة
+    - when: خطوة 3
+      title: الفيروس يبقى ينشط
+      text: المناعة انخبزت والمرض يطوّل وياك
+  - kind: levels
+    title: مخاطر **إبرة الكورتيزون** العشوائية
+    subtitle: أضرار Dexamethasone بدون استشارة طبيب
+    items:
+    - name: سكر الدم
+      level: red
+      label: ارتفاع مفاجئ
+      text: يرفع سكر الدم بدرجات عالية ومخيفة
+    - name: ضغط الدم
+      level: orange
+      label: احتباس سوائل
+      text: يحبس الصوديوم والمي ويرفع الضغط
+    - name: جهاز المناعة
+      level: orange
+      label: تثبيط المناعة
+      text: يضعف قدرة الجسم على محاربة العدوى
+    - name: جدار المعدة
+      level: yellow
+      label: قرحة ونزيف
+      text: يزيد خطر تهيج وتقرحات المعدة
+  - kind: compare
+    title: شنو **التصرف الصح** ويا النشلة؟
+    bad:
+      title: التصرف الخاطئ
+      items:
+      - ضرب إبرة Dexamethasone ويا كل نشلة
+      - أخذ إبرة خلطة بالصيدلية بدون دراية
+      - استعمال المضادات الحيوية للنشلة
+    good:
+      title: التصرف الصحيح
+      items:
+      - راحة وشرب سوائل دافية هواية
+      - حباية Paracetamol للحرارة والوجع
+      - مراجعة الطبيب إذا طوّلت الأعراض
+  - kind: summary
+    title: خلاصة **إبرة الكورتيزون**
+    subtitle: احفظ هاي النقاط قبل ما تضرب إبرة
+    points:
+    - الكورتيزون مو علاج للنشلة وما يقتل الفيروس
+    - الراحة السريعة هي مجرد إخفاء للأعراض وتثبيط للمناعة
+    - استعمالها العشوائي يرفع السكر والضغط وياذي المعدة
+    - التزم بالراحة، السوائل، وحباية Paracetamol
+  - kind: cta
+    title: دزّه **للتقبل النصح**
+    subtitle: لا تخلي أحد يضرب إبرة كورتيزون عشوائياً
+    text: احفظ المنشور وشاركه ويا أهلك وأصدقائك حتى نحمي صحة مجتمعنا.
+    refs:
+    - 'CDC: Common Cold Treatment Guidelines, 2023'
+    - 'NICE Guideline NG191: Managing COVID-19 and Viral Infections, 2023'
+    - 'Lexicomp: Dexamethasone & Betamethasone Systemic Warnings, 2024'
+slot: iraqi
