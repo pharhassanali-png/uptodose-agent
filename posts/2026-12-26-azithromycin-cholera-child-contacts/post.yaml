@@ -1,6 +1,14 @@
 title: Single-dose azithromycin for child cholera contacts
 type: carousel
-media: []
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+- slides/08.jpg
 publish_at: 2026-12-26 20:00
 audience: general Iraqi public and pharmacists (antibiotic stewardship)
 pillar: evidence
