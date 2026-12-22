@@ -1,14 +1,6 @@
 title: Early medication review for older inpatients
 type: carousel
-media:
-- slides/01.jpg
-- slides/02.jpg
-- slides/03.jpg
-- slides/04.jpg
-- slides/05.jpg
-- slides/06.jpg
-- slides/07.jpg
-- slides/08.jpg
+media: []
 publish_at: 2026-12-24 20:00
 audience: pharmacists, pharmacy and medical students, families of older patients
 pillar: evidence
@@ -102,8 +94,6 @@ design:
     label: لؤلؤة الصيدلاني
   - kind: cta
     title: للعائلة
-    text: 'جيبوا **كل أدوية المريض** أو قائمة مكتوبة بها عند الدخول.
-
-      المحتوى لأغراض التثقيف الصحي ولا يُعد بديلاً عن استشارة الطبيب أو الصيدلي.'
+    text: جيبوا **كل أدوية المريض** أو قائمة مكتوبة بها عند الدخول.
     refs:
     - Jensen MEJ et al. Drugs Aging. 2026. doi:10.1007/s[REDACTED-PAN]

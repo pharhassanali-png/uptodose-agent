@@ -1,14 +1,6 @@
 title: Single-dose azithromycin for child cholera contacts
 type: carousel
-media:
-- slides/01.jpg
-- slides/02.jpg
-- slides/03.jpg
-- slides/04.jpg
-- slides/05.jpg
-- slides/06.jpg
-- slides/07.jpg
-- slides/08.jpg
+media: []
 publish_at: 2026-12-26 20:00
 audience: general Iraqi public and pharmacists (antibiotic stewardship)
 pillar: evidence
@@ -109,6 +101,5 @@ design:
     - '**لا مضاد حيوي بدون طبيب**'
   - kind: cta
     title: احفظ وشارك
-    text: المحتوى لأغراض التثقيف الصحي ولا يُعد بديلاً عن استشارة الطبيب أو الصيدلي.
     refs:
     - Akter A et al. N Engl J Med. 2026. doi:10.1056/NEJMoa2600885
