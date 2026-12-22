@@ -1,7 +1,9 @@
 {
-  "state": "awaiting_approval",
+  "state": "approved",
   "hash": "0d03a328d8b7fb1064992d9e4c23188ad295711610a92897e57db03921282c5c",
   "errors": [],
   "telegram_message_id": 277,
-  "updated_at": "2026-12-21T22:00+03:00"
+  "updated_at": "2026-12-22T08:15+03:00",
+  "approved_at": "2026-12-22T08:15+03:00",
+  "confirm_sent": true
 }
