@@ -1,0 +1,104 @@
+title: 'Infant vitamin D: higher dose is not better'
+type: carousel
+media: []
+publish_at: 2026-12-25 20:00
+audience: parents and the general Iraqi public; pharmacists
+pillar: evidence
+scientific_review: verified
+generated_by: claude (drafts checked against PubMed on 2026-12-12)
+ref_check:
+- ref: Hauta-Alus HH et al. JAMA Netw Open. 2026;9(12):e2647723. doi:10.1001/jamanetworkopen.2026.47723 (PMID 43153224)
+  status: ok
+  note: checked on PubMed 2026-12-12
+caption: 'تزيد جرعة فيتامين D لطفلك حتى يصير عظمه أقوى؟ 🍼
+
+
+  تجربة عشوائية في فنلندا (975 رضيعاً) قارنت 400 وحدة يومياً بـ 1200 وحدة يومياً من عمر أسبوعين حتى سنتين، وتابعت الأطفال لعمر 6 إلى 8 سنوات:
+
+  • العظام: بدون أي فرق.
+
+  • الطول: إشارة إلى نمو أبطأ مع الجرعة الأعلى، لكن الطول عند 6 إلى 8 سنوات ما اختلف بشكل ذي دلالة.
+
+
+  حدود الدراسة: أغلب الأطفال كان مستواهم كافياً أصلاً، فقد تختلف النتيجة عند طفل عنده نقص.
+
+
+  الرسالة: التزم بالجرعة اللي يحددها طبيب الأطفال، ولا تجمع أكثر من مستحضر فيه فيتامين D بدون استشارة.
+
+
+  أكثر لا يعني أفضل، حتى مع الفيتامينات. شاركها مع كل أم وأب 📲
+
+
+  المحتوى لأغراض التثقيف الصحي ولا يُعد بديلاً عن استشارة الطبيب أو الصيدلي.
+
+
+  📚 المصدر:
+
+  - Hauta-Alus HH et al. JAMA Netw Open 2026;9(12):e2647723
+
+
+  #UpToDose #صيدلة_سريرية #فيتامين_د #صحة_الطفل #VitaminD #Pediatrics #سلامة_الدواء #EvidenceBasedMedicine'
+design:
+  series: evidence
+  lang: ar
+  slides:
+  - kind: cover
+    badge: فيتامين D للرضيع
+    title: الجرعة الأكبر
+    highlight: ليست الأفضل
+    subtitle: تزيد الجرعة حتى يصير عظم طفلك أقوى؟
+    icon: baby
+  - kind: quote
+    text: هل تفيد جرعة **أعلى من المعتاد** من فيتامين D عظام الطفل ونموه؟
+    label: سؤال الدراسة
+  - kind: table
+    heading: تصميم الدراسة
+    columns:
+    - المجموعة
+    - الجرعة اليومية
+    - المدة
+    rows:
+    - - الأولى
+      - 400 وحدة
+      - من أسبوعين حتى سنتين
+    - - الثانية
+      - 1200 وحدة
+      - من أسبوعين حتى سنتين
+    text: 975 رضيعاً في فنلندا، ومتابعة حتى عمر 6 إلى 8 سنوات
+    source: Hauta-Alus et al. JAMA Netw Open 2026
+  - kind: points
+    heading: شنو طلعت النتائج؟
+    points:
+    - icon: bone
+      title: العظام
+      text: لم يظهر أي فرق بين الجرعتين
+    - icon: child
+      title: الطول
+      text: إشارة لنمو أبطأ مع 1200، لكن الطول عند 6 إلى 8 سنوات ما اختلف بشكل ذي دلالة
+    source: Hauta-Alus et al. JAMA Netw Open 2026
+  - kind: stat
+    number: ≈ 1.3 سم
+    label: أقصر
+    text: الأطفال اللي تجاوز مستوى فيتامين D عندهم **125 nmol/L** بعمر سنتين كانوا أقصر بنحو 1.3 سم
+    source: Hauta-Alus et al. JAMA Netw Open 2026
+  - kind: points
+    heading: حدود الدراسة
+    points:
+    - icon: info
+      title: أغلبهم مستواهم كافٍ
+      text: أكثر من 94% من الأطفال كان مستواهم كافياً أصلاً
+    - icon: search
+      title: المتابعة ناقصة
+      text: ما شملت كل الأطفال، فقد تختلف النتيجة عند طفل عنده نقص
+  - kind: summary
+    badge: الزبدة
+    heading: شنو الصح؟
+    points:
+    - التزم **بالجرعة اللي يحددها طبيب الأطفال**
+    - لا تجمع **أكثر من مستحضر** فيه فيتامين D بدون استشارة
+    - أكثر **لا يعني أفضل**، حتى مع الفيتامينات
+  - kind: cta
+    title: شاركها مع كل أم وأب
+    text: المحتوى لأغراض التثقيف الصحي ولا يُعد بديلاً عن استشارة الطبيب أو الصيدلي.
+    refs:
+    - Hauta-Alus HH et al. JAMA Netw Open. 2026;9(12):e2647723

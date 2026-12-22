@@ -1,0 +1,72 @@
+name: Render hand-written posts
+
+# Renders slides for any post that has a design: block but is missing its slide images
+# (for example a post written by hand or by Claude in chat). It never publishes anything:
+# the Instagram agent then sends the post to Telegram for approval as usual.
+
+on:
+  push:
+    paths: ["posts/**/post.yaml"]
+  workflow_dispatch:
+
+concurrency:
+  group: content-generator      # same group as the generator, so their commits never collide
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Find posts that need slides
+        id: find
+        run: |
+          python3 - <<'PY' > need.txt
+          from pathlib import Path
+          import yaml
+          for f in sorted(Path("posts").glob("*/post.yaml")):
+              meta = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
+              if not meta.get("design"):
+                  continue
+              media = meta.get("media") or []
+              n = len(meta["design"].get("slides") or [])
+              if len(media) != n or any(not (f.parent / m).exists() for m in media):
+                  print(f.parent)
+          PY
+          cat need.txt
+          echo "count=$(grep -c . need.txt || true)" >> "$GITHUB_OUTPUT"
+
+      - name: Install
+        if: steps.find.outputs.count != '0'
+        run: |
+          pip install -r generator/requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Render
+        if: steps.find.outputs.count != '0'
+        env:
+          RENDER_EXPORTS: "0"
+        run: xargs -a need.txt python generator/render.py
+
+      - name: Save slides
+        if: always() && steps.find.outputs.count != '0'
+        run: |
+          git config user.name "content-generator"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A -- posts
+          if ! git diff --cached --quiet; then
+            git commit -m "render: slides for hand-written posts"
+            for i in 1 2 3 4 5; do
+              git pull --rebase --autostash && git push && break
+              sleep 10
+            done
+          fi

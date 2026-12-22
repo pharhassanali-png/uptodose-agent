@@ -1,0 +1,106 @@
+title: Single-dose azithromycin for child cholera contacts
+type: carousel
+media: []
+publish_at: 2026-12-26 20:00
+audience: general Iraqi public and pharmacists (antibiotic stewardship)
+pillar: evidence
+scientific_review: verified
+generated_by: claude (drafts checked against PubMed on 2026-12-12)
+ref_check:
+- ref: Akter A et al. N Engl J Med. 2026. doi:10.1056/NEJMoa2600885 (PMID 43159668)
+  status: ok
+  note: checked on PubMed 2026-12-12
+caption: 'فرد من العائلة عنده كوليرا والأطفال بنفس البيت. هل تفيد جرعة مضاد حيوي واحدة؟ 🏠
+
+
+  تجربة عشوائية مزدوجة التعمية في بنغلاديش، منشورة في NEJM، شملت 627 طفلاً بعمر 1 إلى 15 سنة يخالطون مريضاً مؤكداً:
+
+  • الإصابة خلال 7 أيام: 8.6% مع جرعة واحدة من الأزيثرومايسين مقابل 21.4% مع الدواء الوهمي.
+
+  • ما ظهرت عدوى كوليرا مقاومة للأزيثرومايسين، وزيادة جينات المقاومة كانت مؤقتة.
+
+
+  مهم جداً: هذي الدراسة مو إذن لإعطاء مضاد حيوي لكل إسهال. هي حالة محددة وتحت إشراف طبي، والقرار للطبيب.
+
+
+  الأساس يبقى محلول الإرواء الفموي (ORS) والماء الآمن وغسل اليدين، ومع الإسهال المائي الشديد راجع المستشفى فوراً.
+
+
+  لا مضاد حيوي بدون طبيب. احفظ وشارك 📲
+
+
+  المحتوى لأغراض التثقيف الصحي ولا يُعد بديلاً عن استشارة الطبيب أو الصيدلي.
+
+
+  📚 المصدر:
+
+  - Akter A et al. N Engl J Med 2026. doi:10.1056/NEJMoa2600885
+
+
+  #UpToDose #صيدلة_سريرية #الكوليرا #الاستخدام_الرشيد_للمضادات #AntibioticStewardship #Cholera #EvidenceBasedMedicine #العراق'
+design:
+  series: evidence
+  lang: ar
+  slides:
+  - kind: cover
+    badge: دليل علمي جديد
+    title: جرعة واحدة تحمي
+    highlight: أطفال البيت من الكوليرا؟
+    subtitle: فرد من العائلة مصاب والأطفال بنفس البيت
+    icon: diarrhea
+  - kind: points
+    heading: ليش البيت مكان خطر؟
+    points:
+    - icon: water
+      title: الماء الملوث
+      text: الكوليرا تنتقل عن طريق الماء والطعام الملوث
+    - icon: family
+      title: المخالطة القريبة
+      text: العدوى تنتشر بسرعة بين أفراد البيت
+  - kind: stat
+    number: '627'
+    label: طفلاً بعمر 1 إلى 15 سنة
+    text: 'تجربة **عشوائية مزدوجة التعمية** في بنغلاديش، منشورة في **NEJM**
+
+      يخالطون مريضاً مؤكداً بالفحص السريع'
+    source: Akter et al. N Engl J Med 2026
+  - kind: table
+    heading: نسبة الإصابة خلال 7 أيام
+    columns:
+    - المجموعة
+    - الإصابة
+    rows:
+    - - جرعة أزيثرومايسين واحدة
+      - '**8.6%**'
+    - - دواء وهمي
+      - 21.4%
+    text: انخفاض واضح بالإصابة (HR 0.41)
+    source: Akter et al. N Engl J Med 2026
+  - kind: points
+    heading: وشنو عن المقاومة؟
+    points:
+    - icon: bacteria
+      title: بدون كوليرا مقاومة
+      text: ما ظهرت أي عدوى كوليرا مقاومة للأزيثرومايسين
+    - icon: clock
+      title: تغيّر مؤقت
+      text: زادت جينات مقاومة الماكروليدات باليوم الرابع، وما بقى فرق بعد 6 أشهر
+    source: Akter et al. N Engl J Med 2026
+  - kind: redflags
+    heading: انتبه
+    points:
+    - هذي الدراسة **مو إذن** لإعطاء مضاد حيوي لكل إسهال
+    - هي حالة محددة وتحت إشراف طبي، **والقرار للطبيب**
+    action: مع الإسهال المائي الشديد راجع المستشفى فوراً
+  - kind: summary
+    badge: الزبدة
+    heading: الأساس ما يتغيّر
+    points:
+    - '**محلول الإرواء الفموي (ORS)** أول خطوة'
+    - '**الماء الآمن** و**غسل اليدين**'
+    - '**لا مضاد حيوي بدون طبيب**'
+  - kind: cta
+    title: احفظ وشارك
+    text: المحتوى لأغراض التثقيف الصحي ولا يُعد بديلاً عن استشارة الطبيب أو الصيدلي.
+    refs:
+    - Akter A et al. N Engl J Med. 2026. doi:10.1056/NEJMoa2600885

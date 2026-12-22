@@ -1,0 +1,101 @@
+title: Early medication review for older inpatients
+type: carousel
+media: []
+publish_at: 2026-12-24 20:00
+audience: pharmacists, pharmacy and medical students, families of older patients
+pillar: evidence
+scientific_review: verified
+generated_by: claude (drafts checked against PubMed on 2026-12-12)
+ref_check:
+- ref: Jensen MEJ et al. Drugs Aging. 2026. doi:10.1007/s[REDACTED-PAN] (PMID 43142387)
+  status: ok
+  note: checked on PubMed 2026-12-12
+caption: 'من يراجع كيس أدوية المريض الكبير بالسن أول ما يدخل المستشفى؟ 💊
+
+
+  تحليل تجميعي جديد لـ 33 تجربة عشوائية (25,709 مريضاً بعمر 65 فأكثر): مراجعة الأدوية ومطابقتها خلال أول 72 ساعة من الدخول، وغالباً بقيادة صيدلاني، قلّلت الأحداث الدوائية الضارة أثناء التنويم بنحو 24%.
+
+
+  لكن الدراسة صريحة: ما تغيّرت الوفيات ولا مدة البقاء ولا السقوط، وأغلب التجارب فيها خطر تحيز عالٍ.
+
+
+  للعائلة: جيبوا كل أدوية المريض أو قائمة مكتوبة بها عند الدخول.
+
+
+  مراجعة الأدوية مبكراً تحمي كبارنا داخل المستشفى. احفظ المنشور وشاركه مع زميلك 📲
+
+
+  المحتوى لأغراض التثقيف الصحي ولا يُعد بديلاً عن استشارة الطبيب أو الصيدلي.
+
+
+  📚 المصدر:
+
+  - Jensen MEJ et al. Drugs Aging 2026. doi:10.1007/s[REDACTED-PAN]
+
+
+  #UpToDose #صيدلة_سريرية #ClinicalPharmacy #MedicationReconciliation #سلامة_الدواء #EvidenceBasedMedicine #كبار_السن #صيدلي'
+design:
+  series: evidence
+  lang: ar
+  slides:
+  - kind: cover
+    badge: دليل علمي جديد
+    title: من يراجع كيس أدوية
+    highlight: المريض الكبير بالسن؟
+    subtitle: أول 72 ساعة من دخول المستشفى تفرق
+    icon: elderly
+  - kind: points
+    heading: ليش الموضوع مهم؟
+    points:
+    - icon: elderly
+      title: كبار السن ياخذون أدوية كثيرة
+      text: وكل دواء إضافي يزيد احتمال الخطأ والتداخل
+    - icon: hospital
+      title: الأضرار الدوائية شائعة بالتنويم
+      text: من أهم أسباب المضاعفات عند كبار السن المنوّمين
+  - kind: stat
+    number: '33'
+    label: تجربة عشوائية
+    text: '**25,709** مريضاً بعمر 65 سنة فأكثر
+
+      التدخل بدأ **خلال 72 ساعة** من الدخول'
+    source: Jensen et al. Drugs Aging 2026
+  - kind: points
+    heading: شنو كانت التدخلات؟
+    points:
+    - icon: search
+      title: مطابقة الأدوية
+      text: مقارنة أدوية البيت مع أوامر الدخول
+    - icon: pharmacy
+      title: مراجعة الأدوية
+      text: غالباً بقيادة صيدلاني أو فريق متعدد التخصصات
+  - kind: stat
+    number: ↓ 24%
+    label: الأحداث الدوائية الضارة أثناء التنويم (RR 0.76)
+    text: وانخفاض بسيط بإعادة الدخول خلال 30 يوماً، **على حدود الدلالة** (RR 0.91)
+    source: Jensen et al. Drugs Aging 2026
+  - kind: levels
+    heading: 'بأمانة: شنو ما تغيّر؟'
+    items:
+    - name: الوفيات
+      level: yellow
+      label: بدون فرق
+      text: لا داخل المستشفى ولا بعد الخروج
+    - name: مدة البقاء والسقوط
+      level: yellow
+      label: بدون فرق
+      text: ولا جودة الحياة
+    - name: جودة الأدلة
+      level: orange
+      label: تحيز عالٍ
+      text: أغلب التجارب فيها خطر تحيز عالٍ
+  - kind: quote
+    text: 'اسأل عن **كل شيء**: أدوية بدون وصفة، أعشاب، قطرات، بخاخات. قارنها بأوامر الدخول ووثّق كل فرق.'
+    label: لؤلؤة الصيدلاني
+  - kind: cta
+    title: للعائلة
+    text: 'جيبوا **كل أدوية المريض** أو قائمة مكتوبة بها عند الدخول.
+
+      المحتوى لأغراض التثقيف الصحي ولا يُعد بديلاً عن استشارة الطبيب أو الصيدلي.'
+    refs:
+    - Jensen MEJ et al. Drugs Aging. 2026. doi:10.1007/s[REDACTED-PAN]
