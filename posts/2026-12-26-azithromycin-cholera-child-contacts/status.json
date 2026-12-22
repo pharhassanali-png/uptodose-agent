@@ -1,7 +1,7 @@
 {
-  "state": "draft",
-  "errors": [
-    "الكاروسيل يحتاج من 2 إلى 10 ملفات"
-  ],
-  "updated_at": "2026-12-22T08:06+03:00"
+  "state": "awaiting_approval",
+  "errors": [],
+  "updated_at": "2026-12-22T08:11+03:00",
+  "hash": "5a2e861f465caed44938dbf66056bb292be1253535b178b1d41f67a8a44f10cc",
+  "telegram_message_id": 304
 }
