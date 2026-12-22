@@ -1,0 +1,177 @@
+title: 'Aspirin for Primary Prevention: Modern Guidelines'
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+- slides/08.jpg
+publish_at: 2026-12-23 20:00
+audience: pharmacists, physicians, pharmacy and medical students
+pillar: evidence
+scientific_review: ai_draft
+generated_by: gemini-3.8-flash
+verify:
+- USPSTF 2022 recommendation against initiating aspirin for primary prevention in adults aged 60 and older
+- ACC/AHA 2019 recommendation avoiding aspirin for primary prevention in adults >70 years or those with increased bleeding risk
+- ASPREE, ARRIVE, and ASCEND trial findings regarding major bleeding vs ASCVD event reduction in 2018
+- Distinction between primary and secondary ASCVD prevention recommendations
+- 'المرجع: ⚠️ [1] دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها'
+- 'المرجع: ⚠️ [2] دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها'
+- 'المرجع: ⚠️ [3] دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها'
+ref_check:
+- ref: USPSTF. JAMA. 2022;327(16):1577-1584.
+  status: unverified
+  note: دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها
+- ref: Arnett DK, et al. ACC/AHA Prevention Guideline. Circulation. 2019;140:e596-e646.
+  status: unverified
+  note: دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها
+- ref: Visseren FLJ, et al. ESC Guidelines on CVD Prevention. Eur Heart J. 2021;42(34):3227-3337.
+  status: unverified
+  note: دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها
+caption: 'Is the era of routine baby aspirin over? 🩺
+
+
+  For decades, taking 81–100 mg of aspirin daily was common practice for middle-aged and older adults to "protect the heart." Modern randomized clinical trials (ARRIVE, ASCEND, ASPREE) changed everything:
+
+  • In primary prevention, aspirin does not significantly reduce mortality.
+
+  • It significantly increases major gastrointestinal and intracranial bleeding.
+
+  • Guidelines (USPSTF, ACC/AHA, ESC) now recommend AGAINST routine initiation, especially in adults ≥ 60 years.
+
+
+  ⚠️ Important: This applies ONLY to primary prevention (people who never had a heart attack, stroke, or stent). In secondary prevention, aspirin remains life-saving.
+
+
+  ---
+
+  بالعراقي وبكل وضوح:
+
+  قبل جان أي شخص يوصل عمر ٥٠ أو ٦٠ سنة، يوصفوله أو ياخذ من الصيدلية "أسبرين أطفال" للوقاية. الدراسات الحديثة الكبرى وتوصيات الجمعيات العالمية (الأمريكية والأوروبية) غيّرت هذا المفهوم تماماً:
+
+  ١. الشخص اللي ما عنده جلطة سابقة ولا شبكة، الأسبرين ما يقدمله فائدة وقائية تسوى، وبالمقابل يضاعف خطر نزيف المعدة والدماغ.
+
+  ٢. فوق عمر الستين: التوصيات تمنع البدء بالأسبرين للوقاية الأولية.
+
+  ٣. انتبهوا: هذا الكلام مو للمريض اللي عنده جلطة أو ذبحة أو شبكة (ذوله استمرارهم على الأسبرين ضروري ومُنقذ للحياة).
+
+
+  شارك البوست مع زملائك بالوسط الطبي والصيدلاني لنشر التحديثات العلمية الدقيقة. 📲
+
+
+  📌 هذه المعلومات للتثقيف الصيدلاني والطبي المبني على الدليل ولا تعد وصفة علاجية فردية.
+
+
+  📚 المصادر:
+
+  - USPSTF Recommendation Statement (JAMA 2022)
+
+  - 2019 ACC/AHA Primary Prevention Guideline
+
+  - 2021 ESC Guidelines on Cardiovascular Disease Prevention
+
+
+  #UpToDose #صيدلة_سريرية #EvidenceBasedMedicine #ClinicalPharmacy #Aspirin #Cardiology #Farmacia #Pharmacology #IraqiPharmacists #معلومات_دوائية #PharmD #MedEd
+
+  '
+design:
+  series: evidence
+  lang: en
+  slides:
+  - kind: cover
+    badge: Clinical Evidence
+    title: 'Routine Aspirin to Prevent Heart Attacks:'
+    highlight: Is It Obsolete?
+    subtitle: Current global guidelines on primary cardiovascular prevention.
+  - kind: stat
+    number: ≥ 60
+    label: Years Old
+    text: USPSTF recommends **against initiating** low-dose aspirin for primary ASCVD prevention in adults aged 60 and older.
+    source: USPSTF Recommendation Statement (2022)
+  - kind: timeline
+    heading: The Landmark Shift (2018)
+    events:
+    - when: ARRIVE
+      title: Moderate Risk
+      text: Aspirin showed **no significant reduction** in vascular events, but doubled GI bleeding.
+    - when: ASCEND
+      title: Diabetes Mellitus
+      text: 12% vascular reduction largely **counterbalanced by major bleeds**.
+    - when: ASPREE
+      title: Elderly (≥70 yr)
+      text: '**No CVD benefit**, increased major bleeding and all-cause mortality.'
+    source: NEJM & Lancet 2018 (ARRIVE, ASCEND, ASPREE trials)
+  - kind: table
+    heading: Guideline Consensus Summary
+    columns:
+    - Guideline
+    - Age Group
+    - Recommendation
+    rows:
+    - - ACC / AHA
+      - 40–70 yrs
+      - Select high-risk only; avoid if bleed risk
+    - - ACC / AHA
+      - '> 70 yrs'
+      - Harm outweighs benefit; do not initiate
+    - - USPSTF
+      - 40–59 yrs
+      - Individual decision (small net benefit)
+    - - ESC 2021
+      - Any age
+      - Not recommended without overt CVD
+    source: ACC/AHA 2019 · USPSTF 2022 · ESC 2021
+  - kind: levels
+    heading: Major Bleeding Risk Factors
+    items:
+    - name: Age ≥ 60–70
+      level: red
+      label: High Risk
+      text: Bleeding hazards sharply rise with advancing age.
+    - name: Concurrent Meds
+      level: orange
+      label: Compounding Risk
+      text: Concurrent NSAIDs, systemic steroids, or anticoagulants.
+    - name: Clinical History
+      level: yellow
+      label: Prior Vulnerability
+      text: History of GI ulcer, CKD, or uncontrolled hypertension.
+    source: ACC/AHA Prevention Guidelines
+  - kind: compare
+    heading: Primary vs Secondary Prevention
+    bad:
+      title: Primary Prevention
+      items:
+      - No history of MI, stroke, or stenting
+      - Routine aspirin **not recommended**
+      - Bleeding risk usually exceeds benefit
+    good:
+      title: Secondary Prevention
+      items:
+      - Prior MI, stroke, TIA, or revascularization
+      - Aspirin remains **mandatory standard of care**
+      - Ischemic mortality reduction is proven
+  - kind: summary
+    heading: Key Takeaways for Practice
+    points:
+    - icon: alert
+      title: Stop Routine Starts
+      text: Never initiate baby aspirin simply because a patient reached 50 or 60.
+    - icon: heartbeat
+      title: Prioritize Proven Therapies
+      text: Focus on **statin therapy**, blood pressure control, and smoking cessation first.
+    - icon: shield
+      title: Differentiate Clearly
+      text: Never discontinue aspirin in patients with **documented prior CVD**.
+  - kind: cta
+    heading: Evidence-Based Cardiology
+    text: Do you still see patients taking aspirin without a clear cardiovascular diagnosis?
+    refs:
+    - USPSTF. JAMA. 2022;327(16):1577-1584.
+    - Arnett DK, et al. ACC/AHA Prevention Guideline. Circulation. 2019;140:e596-e646.
+    - Visseren FLJ, et al. ESC Guidelines on CVD Prevention. Eur Heart J. 2021;42(34):3227-3337.
+slot: evidence
