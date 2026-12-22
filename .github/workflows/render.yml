@@ -6,7 +6,7 @@ name: Render hand-written posts
 
 on:
   push:
-    paths: ["posts/**/post.yaml"]
+    paths: ["posts/**/post.yaml", ".github/workflows/render.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -30,6 +30,7 @@ jobs:
       - name: Find posts that need slides
         id: find
         run: |
+          pip install -q PyYAML
           python3 - <<'PY' > need.txt
           from pathlib import Path
           import yaml
