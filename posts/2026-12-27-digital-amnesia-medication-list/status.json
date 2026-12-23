@@ -1,7 +1,7 @@
 {
-  "state": "draft",
-  "errors": [
-    "الملف غير موجود: slides/07.jpg"
-  ],
-  "updated_at": "2026-12-23T23:04+03:00"
+  "state": "awaiting_approval",
+  "errors": [],
+  "updated_at": "2026-12-23T23:05+03:00",
+  "hash": "019869dbfb8ee04bb6b81b24050d5cb9ff5d228d4d74f33e10c7f95c1fb37e00",
+  "telegram_message_id": 365
 }
