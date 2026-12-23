@@ -1,0 +1,143 @@
+title: Digital amnesia and your medication list
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+- slides/08.jpg
+publish_at: 2026-12-27 20:00
+audience: general public, patients and families, pharmacy and medical students
+pillar: medication safety
+scientific_review: verified
+generated_by: claude (claims checked against PubMed, FDA and Kaspersky's own release on 2026-12-23)
+ref_check:
+- ref: Kaspersky Lab press release, 1 July 2015 (6,000 consumers, 6 European countries)
+  status: ok
+  note: read on prnewswire.co.uk 2026-12-23; company survey, not peer reviewed
+- ref: Sparrow B, Liu J, Wegner DM. Science. 2011;333:776-8. doi:10.1126/science.1207745 (PMID 21764755)
+  status: ok
+  note: checked on PubMed 2026-12-23
+- ref: Camerer CF et al. Nat Hum Behav. 2018;2:637-44. doi:10.1038/s41562-018-0399-z
+  status: ok
+  note: Sparrow experiment did not replicate (FLoRA replication atlas, McGill OSS)
+- ref: Henkel LA. Psychol Sci. 2014;25:396-402. doi:10.1177/0956797613504438 (PMID 24311477)
+  status: ok
+  note: checked on PubMed 2026-12-23
+- ref: FDA Consumer Update. Create and keep a medication list for your health
+  status: ok
+  note: read on fda.gov 2026-12-23
+caption: 'تحفظ رقم أمك… لو الموبايل يحفظه بدالك؟ 📱
+
+
+  الـ Digital amnesia أو «فقدان الذاكرة الرقمي» يعني ننسى المعلومة لأن واثقين إن الجهاز يحفظها. مو تشخيص طبي: المصطلح طلعته شركة Kaspersky سنة 2015 من استبيان. بالاستبيان، 71% ما تذكروا رقم أطفالهم و49% ما تذكروا رقم الشريك.
+
+
+  دراسة بمجلة Science سنة 2011 لگت إن الناس، لما يعرفون إن المعلومة محفوظة، يتذكرون وين محفوظة أكثر من المعلومة نفسها. بس تجربة منها ما تكررت نتيجتها بمشروع إعادة كبير سنة 2018، فالأدلة لحد الآن مو قاطعة.
+
+
+  وين يصير الموضوع خطر؟ بأدويتك. لو وصلت للطوارئ وانت تعبان أو فاقد الوعي، صورة العلبة بموبايل مقفول ما تفيد أحد.
+
+
+  الـ FDA تنصح بقائمة أدوية مكتوبة: الاسم، التركيز، الجرعة، ليش تاخذه، والحساسية. خلّي صورة بالموبايل ونسخة ورقية بالجنطة، وانطي نسخة لواحد من أهلك.
+
+
+  احفظ المنشور وسوّي قائمتك اليوم، ودزّه لواحد يحتاجه 📲
+
+
+  المحتوى لأغراض التثقيف الصحي ولا يُعد بديلاً عن استشارة الطبيب أو الصيدلي.
+
+
+  📚 المصادر:
+
+  - Kaspersky Lab survey, July 2015
+
+  - Sparrow B et al. Science 2011. doi:10.1126/science.1207745
+
+  - Camerer CF et al. Nat Hum Behav 2018. doi:10.1038/s41562-018-0399-z
+
+  - Henkel LA. Psychol Sci 2014. doi:10.1177/0956797613504438
+
+  - FDA: Create and keep a medication list for your health
+
+
+  #UpToDose #صيدلة_سريرية #DigitalAmnesia #فقدان_الذاكرة_الرقمي #سلامة_الدواء #MedicationSafety #قائمة_الأدوية #صيدلي #توعية_صحية'
+design:
+  series: msa
+  lang: ar
+  slides:
+  - kind: cover
+    badge: تثقيف صحي
+    title: تحفظ رقم أمك…
+    highlight: لو الموبايل يحفظه بدالك؟
+    subtitle: شنو هو فقدان الذاكرة الرقمي (Digital amnesia)
+    icon: brain
+  - kind: points
+    heading: شنو يعني Digital amnesia؟
+    points:
+    - icon: brain
+      title: ننسى المعلومة لأن الجهاز يحفظها
+      text: مثل أرقام التلفونات والمواعيد
+    - icon: info
+      title: مو تشخيص طبي
+      text: مصطلح طلعته شركة **Kaspersky** للأمن الإلكتروني سنة 2015 من استبيان
+  - kind: stat
+    number: 71%
+    label: ما تذكروا رقم تلفون أطفالهم
+    text: 'و**49%** ما تذكروا رقم الشريك
+
+      استبيان **6,000** شخص بعمر 16 فأكثر في 6 دول أوروبية'
+    source: Kaspersky 2015 (استبيان شركة، مو بحث محكّم)
+  - kind: points
+    heading: شنو يكول العلم؟
+    points:
+    - icon: search
+      title: تأثير Google
+      text: لما نعرف إن المعلومة محفوظة، نتذكر **وين محفوظة** أكثر من المعلومة نفسها (Sparrow 2011)
+    - icon: eye
+      title: الصورة بدال الانتباه
+      text: اللي صوّروا القطعة كاملة بالمتحف تذكروا قطع وتفاصيل أقل (Henkel 2014)
+  - kind: levels
+    heading: 'بأمانة: الأدلة مو قاطعة'
+    items:
+    - name: دراسة Sparrow 2011
+      level: orange
+      label: نتائج مختلطة
+      text: تجربة منها ما تكررت نتيجتها بمشروع إعادة كبير سنة 2018
+    - name: استبيان Kaspersky
+      level: orange
+      label: استبيان شركة
+      text: يسأل الناس عن نفسهم، وما يقيس الذاكرة بالمختبر
+    - name: الاعتماد على الجهاز
+      level: green
+      label: سلوك طبيعي
+      text: اسمه cognitive offloading، يخفف الحمل على الذاكرة
+  - kind: points
+    heading: وين يصير خطر؟ أدويتك
+    points:
+    - icon: ambulance
+      title: بالطوارئ
+      text: ممكن تكون تعبان أو فاقد الوعي، والموبايل مقفول أو طافي
+    - icon: pills
+      title: صورة العلبة ما تكفي
+      text: الطبيب يحتاج الاسم والتركيز والجرعة وليش تاخذه
+  - kind: checklist
+    heading: سوّي قائمة أدويتك (حسب FDA)
+    points:
+    - كل أدويتك، حتى اللي **بدون وصفة** والفيتامينات والمكملات
+    - الاسم، التركيز، الجرعة، الوقت، وليش تاخذه
+    - الحساسية وأرقام الطوارئ
+    - صورة بالموبايل **ونسخة ورقية** وياك
+    - نسخة عند واحد من أهلك، وحدّثها بكل تغيير
+  - kind: cta
+    title: لؤلؤة الصيدلاني
+    text: الموبايل ذاكرة ممتازة، بس لا تخليه **الذاكرة الوحيدة** لأدويتك. جيب قائمتك بكل زيارة واطلب من الصيدلي يراجعها وياك.
+    refs:
+    - Kaspersky Lab survey, July 2015
+    - Sparrow B et al. Science 2011. doi:10.1126/science.1207745
+    - Camerer CF et al. Nat Hum Behav 2018. doi:10.1038/s41562-018-0399-z
+    - Henkel LA. Psychol Sci 2014. doi:10.1177/0956797613504438
+    - 'FDA: Create and keep a medication list for your health'
