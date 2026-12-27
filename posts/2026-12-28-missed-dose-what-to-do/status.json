@@ -1,8 +1,9 @@
 {
-  "state": "awaiting_note",
+  "state": "revision_requested",
   "hash": "1e60a8418cc042ef975bccd5fa50dc7a4f244045781a52b548e78dae2589df79",
   "errors": [],
   "telegram_message_id": 388,
-  "updated_at": "2026-12-27T17:55+03:00",
-  "note_prompt_id": 389
+  "updated_at": "2026-12-27T17:58+03:00",
+  "note_prompt_id": 389,
+  "revision_note": "الشريحة الرابعة بيها اشكال يحتاج تغيير"
 }
