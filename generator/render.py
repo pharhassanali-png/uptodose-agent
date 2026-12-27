@@ -92,9 +92,36 @@ def _isolate(t):
     return _LTR_RUN.sub(lambda m: f'<bdi dir="ltr">{m.group(0)}</bdi>', t)
 
 
+_LABEL_KEYS = ("title", "name", "label", "when", "q")
+_TEXT_KEYS = ("text", "value", "a")
+
+
+def split_item(v):
+    """A list item → (title, text). The model may send "text" or {"title": …, "text": …} for any list."""
+    if not isinstance(v, dict):
+        return v, None
+    title = next((v[k] for k in _LABEL_KEYS if v.get(k)), None)
+    text = next((v[k] for k in _TEXT_KEYS if v.get(k)), None)
+    if title is None and text is None:  # unknown keys: keep the words, never the raw dict
+        text = " — ".join(plain(x) for k, x in v.items() if k not in ("icon", "level") and x)
+    return (title, text) if title is not None else (text, None)
+
+
+def plain(v):
+    """Any value from the model → readable text (a dict or list must never reach a slide as Python source)."""
+    if isinstance(v, dict):
+        title, text = split_item(v)
+        if not text:
+            return plain(title)
+        return f"**{plain(title).replace('**', '').rstrip(' :')}:** {plain(text)}"
+    if isinstance(v, (list, tuple)):
+        return "\n".join(plain(x) for x in v)
+    return str(v if v is not None else "").strip()
+
+
 def fmt(text):
     """escape + bidi isolation + **bold** + line breaks"""
-    t = html.escape(str(text if text is not None else "").strip(), quote=False)
+    t = html.escape(plain(text), quote=False)
     t = "\n".join(_isolate(line) for line in t.split("\n"))
     t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
     return t.replace("\n", "<br>")
@@ -260,8 +287,11 @@ def _t(ctx, ar, en):
 
 
 def heading(s, default=None):
-    h = s.get("heading") or default
-    return [f"<h2>{fmt(h)}</h2>"] if h else []
+    h = s.get("heading") or s.get("title") or default  # the model often sends "title" instead of "heading"
+    out = [f"<h2>{fmt(h)}</h2>"] if h else []
+    if s.get("subtitle"):
+        out.append(f'<div class="p">{fmt(s["subtitle"])}</div>')
+    return out
 
 
 def _pt(p):
@@ -272,6 +302,12 @@ def _td(p):
     p = _pt(p)
     return (f'<div class="t">{fmt(p.get("title"))}</div>'
             + (f'<div class="d">{fmt(p["text"])}</div>' if p.get("text") else ""))
+
+
+def _li(p):
+    """List item for checklist / summary / redflags: plain text, or title + text when the item has both."""
+    title, text = split_item(p)
+    return _td({"title": title, "text": text}) if text else fmt(title)
 
 
 # ---------------------------------------------------------------- the 19 templates
@@ -358,7 +394,7 @@ def t_case(s, ctx):
 
 def t_summary(s, ctx):
     out = heading(s, _t(ctx, "الخلاصة", "Key takeaways"))
-    lis = "".join(f'<div class="li">{icon("check", ctx["accent"], 46)}<div>{fmt(x)}</div></div>'
+    lis = "".join(f'<div class="li">{icon("check", ctx["accent"], 46)}<div>{_li(x)}</div></div>'
                   for x in s.get("points") or [])
     out.append(f'<div class="sum">{lis}</div>')
     out.append(f'<div class="save">{icon("save", C["teal"], 40)}{_t(ctx, "احفظها كمرجع سريع", "Save this for quick reference")}</div>')
@@ -434,7 +470,7 @@ def t_flow(s, ctx):
 
 def t_checklist(s, ctx):
     out = heading(s)
-    lis = "".join(f'<div class="li">{icon("check", C["teal"], 48)}<div>{fmt(x)}</div></div>' for x in s.get("points") or [])
+    lis = "".join(f'<div class="li">{icon("check", C["teal"], 48)}<div>{_li(x)}</div></div>' for x in s.get("points") or [])
     out.append(f'<div class="box chk" style="gap:26px">{lis}</div>')
     return out
 
@@ -456,7 +492,7 @@ def t_grid(s, ctx):
 
 def t_redflags(s, ctx):
     out = heading(s, _t(ctx, "علامات خطر", "Red flags"))
-    out += [f'<div class="flag">{icon("warning", C["red"], 50)}<div>{fmt(x)}</div></div>' for x in s.get("points") or []]
+    out += [f'<div class="flag">{icon("warning", C["red"], 50)}<div>{_li(x)}</div></div>' for x in s.get("points") or []]
     out.append(f'<div class="er">{icon("ambulance", "#fff", 56)}'
                f'{fmt(s.get("action") or _t(ctx, "راجع الطوارئ فوراً", "Seek emergency care now"))}</div>')
     return out
