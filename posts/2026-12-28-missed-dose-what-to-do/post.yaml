@@ -1,0 +1,128 @@
+title: 'الجرعة المنسية من الدواء: ماذا تفعل؟'
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+publish_at: 2026-12-28 20:00
+audience: the general Arab public — clear educational Modern Standard Arabic
+pillar: msa
+scientific_review: ai_draft
+generated_by: gemini-3.6-flash
+verify:
+- 'General 50% interval rule for missed doses: take if remembered before half the interval, skip if past half the interval.'
+- Do not double doses to make up for a missed dose (risk of toxicity).
+- Warfarin and oral antidiabetics have drug-specific missed dose protocols requiring explicit patient instructions.
+- Oral contraceptive missed dose guidelines depend on single vs combined progestin/estrogen formulations.
+- 'المرجع: 📘 [1] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [2] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [3] دليل/نشرة/مرجع — يحتاج مراجعتك'
+ref_check:
+- ref: 'FDA: What to Do When You Miss a Dose of Medicine (2023)'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: 'NHS: What should I do if I miss a dose of my medicine? (2024)'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: 'CDC: Medication Adherence and Safety Guidelines (2023)'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+caption: 'نسيت أخذ دواءك في موعده اليوم؟ التصرف السريع قد يخطر ببال الكثيرين وهو "أخذ حبتين في الجرعة القادمة"، لكن هذا الخطأ قد يسبب سمية أو مضاعفات خطيرة!
+
+
+  القاعدة الذهبية التي نوصي بها دائماً هي: "قاعدة منتصف الوقت". إذا تذكرت الجرعة قبل حلول منتصف الوقت بين الجرعتين، خذها. أما إذا اقترب موعد الجرعة التالية، فتجاهل الجرعة المنسية وخذ الجرعة التالية في موعدها المعتاد دون مضاعفة.
+
+
+  تذكر أن بعض الأدوية مثل مميعات الدم، أدوية السكري، وحبوب منع الحمل لها قواعد خاصة جداً عند النسيان تتطلب استشارة الصيدلي.
+
+
+  هل حدث ونسيت دواءك من قبل؟ كيف تصرفت؟ شاركنا تجاربك في التعليقات!
+
+
+  احفظ المنشور وشاركه مع من تحب لتعم الفائدة.
+
+
+  تنويه: هذا المنشور لغرض التثقيف الصحي ولا يغني عن استشارة الطبيب أو الصيدلي الخاص بك.
+
+
+  📚 المصادر:
+
+  - FDA Guidelines on Missed Medication Doses (2023)
+
+  - NHS Advice: Missed doses of medicines (2024)
+
+
+  #UpToDose #صيدلة_سريرية #توعية_دوائية #الجرعة_المنسية #أدوية #صحة #العراق #ClinicalPharmacy #MedicationSafety #PharmacyPractice #صيدلي #معلومة_دوائية
+
+  '
+design:
+  series: msa
+  lang: ar
+  slides:
+  - kind: cover
+    badge: دليلك الصيدلاني
+    title: نسيت جرعة دواءك اليوم؟
+    highlight: ما التصرف الصحيح؟
+    subtitle: خطوات بسيطة لتتصرف بأمان ودون إيذاء صحتك
+  - kind: compare
+    title: أكبر خطأ عند النسيان
+    bad:
+      title: تصرف خاطئ
+      items:
+      - مضاعفة الجرعة القادمة لتعويض المنسية
+      - أخذ الجرعة المنسية قبل موعد الجرعة التالية مباشرة
+    good:
+      title: تصرف صحيح
+      items:
+      - أخذ الجرعة فور تذكرها إن كان الوقت مبكراً
+      - تخطي الجرعة إن اقترب موعد الجرعة التالية
+    source: FDA Patient Safety Guidelines
+  - kind: steps
+    title: قاعدة منتصف الوقت الذهبية
+    subtitle: كيف تعرف هل الوقت مناسب لأخذ الجرعة؟
+    numbered: true
+    points:
+    - title: احسب المسافة
+      text: حدد **منتصف الوقت** الفاصل بين الجرعتين المعتادتين.
+    - title: قبل المنتصف
+      text: إذا تذكرت **قبل المنتصف**، خذ الجرعة المنسية فوراً.
+    - title: بعد المنتصف
+      text: إذا تجاوزت **المنتصف**، اترك المنسية وانتظر التالية.
+  - kind: checklist
+    title: أدوية تطلب حرصاً خاصاً
+    subtitle: لا تطبق القاعدة العامة دائماً مع هذه الفئات
+    points:
+    - title: أدوية السكري
+      text: مثل **Insulin** والحبوب، لتجنب خطر **هبوط السكر**.
+    - title: حبوب منع الحمل
+      text: لها **جدول خاص** يعتمد على نوع الهرمون وعدد الأيام.
+    - title: مضادات التجلط
+      text: مثل **Warfarin**، مضاعفتها تزيد **خطر النزيف**.
+    - title: المضادات الحيوية
+      text: تخطي الجرعات يقلل الفعالية ويزيد **مقاومة البكتيريا**.
+  - kind: redflags
+    title: متى تستشير الصيدلي فوراً؟
+    points:
+    - عند نسيان **أكثر من جرعة** متتالية من الدواء.
+    - ظهور **أعراض غريبة** مثل دوار شديد أو تسارع بالنبض.
+    - إذا كنت غير متأكد من **تعليمات نشرة الدواء**.
+    action: تواصل مع الصيدلي أو الطبيب فوراً ولا تخمن التصرف.
+  - kind: summary
+    title: خلاصة التعامل مع الجرعة المنسية
+    points:
+    - '**لا تضاعف الجرعة** أبداً لتعويض ما فاتك.'
+    - تذكر **قاعدة منتصف الوقت** كإرشاد عام.
+    - استشر **الصيدلي** لأدوية الهرمونات والمزمنة.
+    - فعل **منبه الهاتف** لتفادي النسيان مستقبلاً.
+  - kind: cta
+    title: شارك المعلومة لتعم الفائدة
+    subtitle: احفظ المنشور لترجع له عند الحاجة
+    refs:
+    - 'FDA: What to Do When You Miss a Dose of Medicine (2023)'
+    - 'NHS: What should I do if I miss a dose of my medicine? (2024)'
+    - 'CDC: Medication Adherence and Safety Guidelines (2023)'
+slot: msa
