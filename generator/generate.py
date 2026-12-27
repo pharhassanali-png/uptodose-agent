@@ -9,6 +9,9 @@ Weekly content generator: writes posts with an AI model and renders their slides
     python generator/generate.py revise          # rewrite posts the owner asked to edit from Telegram
     python generator/generate.py replace         # write a new post for each day whose post the owner rejected
 
+Every carousel also gets a companion Reel (posts/<folder>-reel/: reel.mp4 + cover.jpg, type reel,
+`reel_of: <folder>`), built from its story slides and sent for its own approval on Telegram.
+
 Nothing here publishes anything: generated posts are marked `scientific_review: ai_draft`
 and still go through the Telegram approval of agent.py.
 """
@@ -17,6 +20,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -30,6 +34,7 @@ TOPICS = Path(os.environ.get("TOPICS_FILE", HERE / "topics.yaml"))
 TZ = dt.timezone(dt.timedelta(hours=3))
 MODEL = os.environ.get("CLAUDE_MODEL", "").strip() or "claude-opus-5-5"
 PUBLISH_TIME = os.environ.get("PUBLISH_TIME", "").strip() or "20:00"
+REEL_TIME = os.environ.get("REEL_TIME", "").strip() or "17:00"   # the day's Reel goes out before the carousel
 
 sys.path.insert(0, str(HERE))
 import refs  # noqa: E402
@@ -181,7 +186,9 @@ def existing_titles():
     out = []
     for d in sorted(POSTS.glob("*/post.yaml")):
         try:
-            out.append(str((yaml.safe_load(d.read_text(encoding="utf-8")) or {}).get("title", "")))
+            meta = yaml.safe_load(d.read_text(encoding="utf-8")) or {}
+            if not meta.get("reel_of"):  # a Reel repeats its carousel's title
+                out.append(str(meta.get("title", "")))
         except yaml.YAMLError:
             pass
     return out
@@ -422,8 +429,59 @@ def produce(folder, browser, user_msg, publish_at, extra, data=None):
         check = refs.check_all(post_refs(data))
         write_post(folder, data, publish_at, extra, check)
         problems = render.render_post(folder, browser)
+    make_reel_post(folder)
     send_exports(folder, data["title"])
     return data, problems
+
+
+def reel_folder(folder: Path) -> Path:
+    return folder.with_name(folder.name + "-reel")
+
+
+def make_reel_post(folder: Path):
+    """Companion Reel for a carousel: posts/<folder>-reel/ with the MP4 the renderer made from the story
+    slides. It is a normal `reel` post for agent.py, so it gets its own Telegram approval before publishing.
+    Returns the Reel folder, or None (reels disabled, no ffmpeg, or the Reel is already out)."""
+    cfg = render.BRAND.get("reel") or {}
+    mp4 = folder / "export" / f"{folder.name}-reel.mp4"
+    target = reel_folder(folder)
+    if not cfg.get("enabled", True) or not mp4.exists():
+        return None
+    status_file = target / "status.json"
+    if status_file.exists():
+        state = json.loads(status_file.read_text(encoding="utf-8")).get("state")
+        if state in ("published", "publishing"):
+            return None  # never touch a Reel that is already on Instagram
+    meta = yaml.safe_load((folder / "post.yaml").read_text(encoding="utf-8")) or {}
+    target.mkdir(exist_ok=True)
+    shutil.copyfile(mp4, target / "reel.mp4")
+    story_cover = folder / "export" / "story" / "01.png"
+    (target / "cover.jpg").unlink(missing_ok=True)
+    if story_cover.exists():  # 9:16 cover for the Reels grid = the story version of the cover slide
+        subprocess.run([render.find_ffmpeg(), "-y", "-loglevel", "error", "-i", str(story_cover),
+                        "-q:v", "3", str(target / "cover.jpg")])
+    day = str(meta.get("publish_at", ""))[:10]
+    reel = {
+        "title": f"🎬 Reel — {meta.get('title', folder.name)}",
+        "type": "reel",
+        "media": ["reel.mp4"],
+        "publish_at": f"{day} {REEL_TIME}",
+        "reel_of": folder.name,
+        "audience": meta.get("audience", ""),
+        "pillar": meta.get("pillar", ""),
+        "scientific_review": meta.get("scientific_review", "ai_draft"),
+        "generated_by": meta.get("generated_by", ""),
+        "verify": ["نفس محتوى الكاروسيل — راجع قائمة التحقق في معاينته"],
+        "caption": meta.get("caption", ""),
+    }
+    if (target / "cover.jpg").exists():
+        reel["cover"] = "cover.jpg"
+    (target / "post.yaml").write_text(
+        yaml.safe_dump(reel, allow_unicode=True, sort_keys=False, width=1000), encoding="utf-8")
+    if status_file.exists():  # rebuilt after an edit: a fresh approval is asked for the new video
+        status_file.unlink()
+    log(f"reel ready: {target.name}")
+    return target
 
 
 def send_exports(folder, title):
@@ -433,10 +491,10 @@ def send_exports(folder, title):
     if not (token and chat and exp.exists()):
         return
     import requests
-    for f in sorted(exp.glob("*.zip")) + sorted(exp.glob("*.mp4")):
+    for f in sorted(exp.glob("*.zip")):  # the Reel comes separately, as its own post for approval
         if f.stat().st_size > 49 * 1024 * 1024:
             continue
-        label = {"zip": "📦 ZIP", "mp4": "🎬 ريل (أضف الموسيقى من إنستغرام)"}[f.suffix[1:]]
+        label = "📦 ZIP"
         try:
             with open(f, "rb") as fh:
                 requests.post(f"https://api.telegram.org/bot{token}/sendDocument", timeout=120,
@@ -559,6 +617,8 @@ def rejected_to_replace(today=None):
             day = dt.date.fromisoformat(str(meta.get("publish_at", ""))[:10])
         except (ValueError, OSError, yaml.YAMLError):
             continue
+        if meta.get("reel_of"):
+            continue  # a skipped Reel needs no replacement: the day still has its carousel
         # an "error" means the generator itself gave up on it (e.g. a hand-designed post): leave those alone
         if status.get("state") == "rejected" and not status.get("error") and day >= today:
             out.append((status_file.parent, meta, day))
@@ -584,10 +644,13 @@ def cmd_replace(browser=None):
                 break  # the free models are busy now: the hourly run tries again
             continue
         REJECTED.mkdir(exist_ok=True)
-        target = REJECTED / folder.name
-        if target.exists():
-            shutil.rmtree(target)
-        shutil.move(str(folder), str(target))
+        for old_dir in (folder, reel_folder(folder)):  # the rejected post's Reel goes with it
+            if not old_dir.exists():
+                continue
+            target = REJECTED / old_dir.name
+            if target.exists():
+                shutil.rmtree(target)
+            shutil.move(str(old_dir), str(target))
         telegram(f"🔁 منشور بديل عن «{old}»:\n{line}\n\nالمعاينة توصلك للموافقة خلال دقائق.")
         done += 1
         log(f"replaced {folder.name}")

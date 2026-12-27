@@ -56,6 +56,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # optional: leave unset to stay free
           CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
           PUBLISH_TIME: ${{ vars.PUBLISH_TIME }}
+          REEL_TIME: ${{ vars.REEL_TIME }}      # optional: when the daily Reel goes out (default 17:00)
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python generator/generate.py ${{ steps.mode.outputs.mode }} ${{ inputs.start }}

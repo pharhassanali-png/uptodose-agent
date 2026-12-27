@@ -12,6 +12,8 @@ Commands:
 
 Telegram commands: /status, /generate (write tomorrow's post now), /cancel (drop a pending edit request).
 Posts with a `design:` block (made by generator/) get a third button "✏️ اطلب تعديل".
+The daily Reel (a `reel` post with `reel_of:`) gets ✅ auto-publish · ❌ skip · 📲 post it yourself
+with trending audio (the API cannot add music); skipping a Reel never triggers a replacement post.
   refresh    refresh the long-lived Instagram token (writes it to new_token.txt)
 
 Safety rules built in:
@@ -106,6 +108,11 @@ class Post:
     @property
     def title(self):
         return str(self.meta.get("title", self.slug))
+
+    @property
+    def is_companion_reel(self):
+        """The daily Reel that generator/ builds from a carousel (posts/<carousel>-reel/)."""
+        return self.type == "reel" and bool(self.meta.get("reel_of"))
 
     @property
     def publish_at(self):
@@ -326,8 +333,12 @@ def cmd_validate():
     return bad == 0
 
 
-def buttons_for(fp, editable=False):
+def buttons_for(fp, editable=False, reel=False):
     short = fp[:16]
+    if reel:  # the daily Reel made from the carousel: auto-publish, post it yourself with audio, or skip
+        return [[{"text": "✅ انشره تلقائياً بالموعد", "callback_data": f"ok:{short}"},
+                 {"text": "❌ تخطي الريل", "callback_data": f"no:{short}"}],
+                [{"text": "📲 أنشره بنفسي مع صوت ترند", "callback_data": f"man:{short}"}]]
     rows = [[{"text": "✅ موافق — انشر في الموعد", "callback_data": f"ok:{short}"},
              {"text": "❌ رفض", "callback_data": f"no:{short}"}]]
     if editable:
@@ -361,7 +372,7 @@ def cmd_review(tg=None):
                 p.save(state="draft", errors=errs)
             continue
         fp = p.fingerprint()
-        if state in ("awaiting_approval", "approved", "rejected", "failed") and p.status.get("hash") == fp:
+        if state in ("awaiting_approval", "approved", "rejected", "failed", "manual") and p.status.get("hash") == fp:
             continue  # nothing changed since last time
         note = ""
         if state == "approved":
@@ -377,12 +388,21 @@ def cmd_review(tg=None):
                      f"🔎 تحقق قبل الموافقة:\n{checks}\n\n")
         if p.status.get("revisions"):
             note += f"✏️ نسخة معدّلة حسب طلبك: «{p.status['revisions'][-1].get('note', '')[:200]}»\n\n"
-        text = (f"{note}📝 منشور جديد بانتظار موافقتك\n"
-                f"العنوان: {p.title}\nالنوع: {p.type}\n"
-                f"موعد النشر: {p.publish_at:%Y-%m-%d %H:%M} (بغداد)\n"
-                f"⏱ بعد الضغط، التأكيد يوصلك خلال ~5 دقائق\n"
-                f"─────────\n{p.caption}")
-        msg = tg.send(text, buttons=buttons_for(fp, editable=bool(p.meta.get("design"))))
+        if p.is_companion_reel:
+            text = (f"{note}🎬 ريل اليوم بانتظار موافقتك (من شرائح «{p.meta['reel_of']}»)\n"
+                    f"موعد النشر: {p.publish_at:%Y-%m-%d %H:%M} (بغداد)\n"
+                    f"🔇 الفيديو بدون صوت. الـ API ما يسمح بإضافة صوت ترند، فعندك خيارين:\n"
+                    f"• ✅ ينشر تلقائياً بموعده (صامت)\n"
+                    f"• 📲 أدزلك الملف والكابشن، وتنشره من التطبيق وتضيف صوت ترند (أفضل للوصول)\n"
+                    f"─────────\n{p.caption}")
+        else:
+            text = (f"{note}📝 منشور جديد بانتظار موافقتك\n"
+                    f"العنوان: {p.title}\nالنوع: {p.type}\n"
+                    f"موعد النشر: {p.publish_at:%Y-%m-%d %H:%M} (بغداد)\n"
+                    f"⏱ بعد الضغط، التأكيد يوصلك خلال ~5 دقائق\n"
+                    f"─────────\n{p.caption}")
+        msg = tg.send(text, buttons=buttons_for(fp, editable=bool(p.meta.get("design")),
+                                                reel=p.is_companion_reel))
         p.save(state="awaiting_approval", hash=fp, errors=[], telegram_message_id=msg["message_id"])
         log(f"sent for approval: {p.slug}")
 
@@ -464,8 +484,19 @@ def cmd_poll(tg=None):
             elif action == "ok" and state == "awaiting_approval":
                 post.save(state="approved", approved_at=now().isoformat(timespec="minutes"), confirm_sent=True)
                 reply = f"تمت الموافقة ✅ سيُنشر {post.publish_at:%Y-%m-%d %H:%M}"
+            elif action == "no" and state == "awaiting_approval" and post.is_companion_reel:
+                post.save(state="rejected")
+                reply = "تم تخطي الريل ❌ (منشور الكاروسيل ما يتأثر)"
+            elif action == "man" and state == "awaiting_approval" and post.is_companion_reel:
+                post.save(state="manual")
+                send_reel_for_manual(tg, post)
+                reply = "📲 دزيتلك الفيديو والكابشن. انشره من التطبيق وأضف صوت ترند — أنا ما راح أنشره."
             elif action == "no" and state == "awaiting_approval":
                 post.save(state="rejected")
+                for r in posts:  # the rejected post's Reel must not go out on its own
+                    if r.meta.get("reel_of") == post.slug and r.status.get("state") not in ("published", "publishing"):
+                        r.save(state="rejected", hash=r.fingerprint() if not r.errors() else "",
+                               reason="carousel rejected")
                 if post.publish_at.date() >= now().date():
                     dispatch_generator("replace")
                     reply = (f"تم الرفض ❌ راح أسوّي منشور بديل ليوم {post.publish_at:%Y-%m-%d} "
@@ -493,6 +524,21 @@ def cmd_poll(tg=None):
             if post and post.status.get("state") == "approved":
                 post.save(confirm_sent=True)
     of.write_text(json.dumps({"offset": offset}))
+
+
+def send_reel_for_manual(tg, post: Post):
+    """Owner chose to post the Reel from the app (to add trending audio): send the file + caption to copy."""
+    try:
+        with open(post.dir / post.media[0], "rb") as f:
+            tg.call("sendDocument", files={"document": (f"{post.slug}.mp4", f)}, chat_id=tg.chat,
+                    caption=f"🎬 {post.title}\nإنستغرام ← + ← Reel ← اختر الفيديو ← 🎵 أضف صوت ترند"[:1000])
+        if post.meta.get("cover"):
+            with open(post.dir / post.meta["cover"], "rb") as f:
+                tg.call("sendDocument", files={"document": (f"{post.slug}-cover.jpg", f)}, chat_id=tg.chat,
+                        caption="🖼 الغلاف (Edit cover ← Add from camera roll)")
+        tg.send("📋 الكابشن (انسخه):\n\n" + post.caption)
+    except (OSError, RuntimeError) as ex:
+        tg.send(f"⚠️ ما كدرت أدز ملف الريل: {ex}")
 
 
 def cmd_publish(tg=None, ig=None):

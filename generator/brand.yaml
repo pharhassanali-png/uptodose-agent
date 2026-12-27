@@ -51,3 +51,9 @@ formats:
 export:
   png_scale: 2                          # high-res PNG = 2160×2700 (post) / 2160×3840 (story)
   reel_seconds_per_slide: 3.5
+reel:                                   # daily Reel made from the carousel's story slides
+  enabled: true
+  seconds_per_slide: 3.5
+  min_seconds: 15                       # the whole Reel is kept between these (fast slides if many)
+  max_seconds: 30
+  fade_seconds: 0.4
