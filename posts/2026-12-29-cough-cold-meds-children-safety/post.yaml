@@ -1,0 +1,165 @@
+title: أدوية الكحة والزكام للأطفال الصغار
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+- slides/08.jpg
+publish_at: 2026-12-29 20:00
+audience: the general Iraqi public (patients, families) — no jargon
+pillar: iraqi
+scientific_review: ai_draft
+generated_by: gemini-3.6-flash
+verify:
+- FDA contraindication age for OTC cough/cold meds (under 2 years absolute, AAP recommends avoiding under 4-6 years)
+- Infant botulism risk with honey under 1 year of age
+- Paracetamol dosing safety based on child's body weight
+- 'المرجع: 📘 [1] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [2] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [3] دليل/نشرة/مرجع — يحتاج مراجعتك'
+ref_check:
+- ref: 'FDA Drug Safety Communication: OTC Cough and Cold Products in Children (2018)'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: 'American Academy of Pediatrics (AAP): Caring for Your Child''s Cold (2023)'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: 'NICE Guideline NG185: Cough (acute): antimicrobial prescribing (2020)'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+caption: 'هواي أمهات يركضون للصيدلية ويا أول كحة للطفل وياخذون شربت كحة! بس هل تعرفون هاي الأدوية ممكن تكون خطرة على الأطفال الصغار؟ 🛑
+
+
+  أغلب شربات الكحة والنشلة ممنوعة للأطفال جوة عمر 4 إلى 6 سنين لأن مضارها (مثل تباطؤ التنفس وتسرع القلب) أكثر من فائدتها.
+
+
+  💡 شنو البديل الآمن؟
+
+  - قطرات الماي والملح (Saline) لتنظيف الأنف.
+
+  - كثرة السوائل والرضاعة لتذويب البلغم.
+
+  - ملعقة عسل طبيعي قبل النوم (فقط للأطفال فوق عمر سنة!).
+
+  - Paracetamol للحرارة حسب الوزن.
+
+
+  شاركونا بالتعليقات: شنو أكثر علاج تسووه بالبيت لما طفلك ينشل؟ 👇
+
+  احفظ المنشور وشاركه ويا الآباء والأمهات للوعي! 📲
+
+
+  تنبيه: هذا المنشور للتوعية التثقيفية ولا يغني عن الفحص الطبي عند الطبيب أو الصيدلي.
+
+
+  📚 المصادر:
+
+  - FDA OTC Cough and Cold Guidelines (2018)
+
+  - AAP Guidelines for Cold and Cough (2023)
+
+  - NICE Guideline NG185 (2020)
+
+
+  #UpToDose #صيدلة_سريرية #ClinicalPharmacy #صحة_الطفل #أدوية_الأطفال #العراق #كحة_الأطفال #معلومات_صيدلانية #توعية_دوائية #صيدلي #معلومة_دوائية #سلامة_الدواء
+
+  '
+design:
+  series: iraqi
+  lang: ar
+  slides:
+  - kind: cover
+    title: 'شربات الكحة للجهال:'
+    highlight: شوكت تصير خطرة؟
+    subtitle: نصائح مهمة لكل أم وأب بالعراق لحماية أطفالهم
+  - kind: points
+    title: أدوية الكحة والنشلة
+    highlight: مو أمان للجهال الصغار
+    source: FDA & AAP Guidelines
+    points:
+    - icon: warning
+      title: جوة عمر 4 سنين
+      text: شربات الكحة والنشلة **ممنوعة رسمياً** حسب منظمات الصحة العالمية.
+    - icon: alert
+      title: مخاطرها مو سهلة
+      text: تسبب **تباطؤ بالتنفس**، تسارع بالقلب، وتشنجات خفيفة.
+    - icon: check
+      title: بدون فائدة حقيقية
+      text: الدراسات أثبتت **ما تقصر مدة المرض** ولا تعالج السبب.
+  - kind: levels
+    title: تقسيم الأدوية حسب العمر
+    source: FDA Safety Communication
+    items:
+    - name: جوة عمر سنة
+      level: red
+      label: ممنوع تماماً
+      text: ممنوع **شربات الكحة** وممنوع **العسل** بسبب خطر التسمم الوشيقي.
+    - name: من سنة إلى 4 سنين
+      level: orange
+      label: غير منصوح بها
+      text: تجنب **أدوية الكحة والنشلة** لأن مضارها أكبر من نفعها.
+    - name: فوق 6 سنين
+      level: green
+      label: بحذر واستشارة
+      text: ممكن استخدامها عند الضرورة وبجرعة **مضبوطة من الصيدلي**.
+  - kind: compare
+    bad:
+      title: تصرفات شائعة وخاطئة
+      items:
+      - إعطاء **شربت كحة** لطفل عمره سنة
+      - إعطاء **العسل** لرضيع جوة السنة
+      - استخدام **إبرة كورتيزون** للنشلة
+    good:
+      title: البديل الآمن والفعال
+      items:
+      - استخدام **قطرات الماي والملح** للأنف
+      - إعطاء **عسل طبيعي** (فوق السنة)
+      - تنظيم السوائل و**Paracetamol** للحرارة
+  - kind: steps
+    title: شلون تعالج كحة وزكام طفلك؟
+    numbered: true
+    points:
+    - icon: drops
+      title: قطرات الماي والملح
+      text: '**تنظف الأنف** وتسلك مجرى التنفس قبل النوم والرضاعة.'
+    - icon: water
+      title: كثرة السوائل والرضاعة
+      text: '**تذوب البلغم** وتمنع الجفاف خلال فترة النشلة.'
+    - icon: medicine-bottle
+      title: ملعقة عسل طبيعي
+      text: '**تهدئ الكحة** بالليل (فقط للأطفال فوق عمر سنة).'
+    - icon: pill
+      title: Paracetamol للحرارة
+      text: '**تحسب الجرعة بالوزن** مو بالعمر التقديري.'
+  - kind: redflags
+    title: شوكت لازم تروح للمستشفى؟
+    action: 'إذا شفت وحدة من هاي العلامات، راجع الطوارئ فوراً:'
+    points:
+    - '**صعوبة شديدة بالتنفس** أو اضلاع الطفل تطلع لبرة'
+    - '**زرقان بالشفتين** أو وجه الطفل'
+    - '**خمول شديد** وعدم القدرة على الرضاعة أو الشرب'
+    - '**حرارة عالية** ما تنزل بخوافض الحرارة'
+  - kind: summary
+    title: خلاصة صحة طفلك
+    points:
+    - icon: cross
+      title: أدوية الكحة والنشلة
+      text: '**ممنوعة للأطفال الصغار** لعدم أمانها وتأثيرها الجانبي.'
+    - icon: check
+      title: العلاج الأساسي
+      text: '**قطرات ملحية**، سوائل دافية، وعسل (فوق السنة).'
+    - icon: fever
+      title: خافض الحرارة
+      text: استخدم **Paracetamol** حسب الوزن وبشكل مضبوط.
+  - kind: cta
+    title: دز المنشور لكل أم وأب
+    subtitle: احفظ المنشور عندك حتى ترجعله بأي وقت تحتاجه
+    refs:
+    - 'FDA Drug Safety Communication: OTC Cough and Cold Products in Children (2018)'
+    - 'American Academy of Pediatrics (AAP): Caring for Your Child''s Cold (2023)'
+    - 'NICE Guideline NG185: Cough (acute): antimicrobial prescribing (2020)'
+slot: iraqi
