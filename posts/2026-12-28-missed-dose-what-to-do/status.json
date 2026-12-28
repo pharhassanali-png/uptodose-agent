@@ -1,5 +1,5 @@
 {
-  "state": "approved",
+  "state": "published",
   "revisions": [
     {
       "note": "الشريحة الرابعة بيها اشكال يحتاج تغيير",
@@ -9,7 +9,10 @@
   "hash": "14da47584ae465161792923568ba13d1b7eee2bd4721e950e7aea2637bdc51a2",
   "errors": [],
   "telegram_message_id": 402,
-  "updated_at": "2026-12-27T18:10+03:00",
+  "updated_at": "2026-12-28T20:01+03:00",
   "approved_at": "2026-12-27T18:10+03:00",
-  "confirm_sent": true
+  "confirm_sent": true,
+  "media_id": "18153254911569384",
+  "permalink": "https://www.instagram.com/p/Dhf_aexjwAg/",
+  "published_at": "2026-12-28T20:01+03:00"
 }
