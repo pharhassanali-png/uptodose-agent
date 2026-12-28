@@ -1,7 +1,9 @@
 {
-  "state": "awaiting_approval",
+  "state": "revision_requested",
   "hash": "a7dfab6c5e7c81ee359d8f9d9a84d6bba2c66f656294a027b3ed95c9ec97de94",
   "errors": [],
   "telegram_message_id": 417,
-  "updated_at": "2026-12-28T21:00+03:00"
+  "updated_at": "2026-12-28T22:10+03:00",
+  "note_prompt_id": 419,
+  "revision_note": "صحح كلمة شربات الى شرابات"
 }
