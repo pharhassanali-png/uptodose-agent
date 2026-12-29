@@ -1,5 +1,5 @@
 {
-  "state": "approved",
+  "state": "published",
   "revisions": [
     {
       "note": "صحح كلمة شربات الى شرابات",
@@ -9,7 +9,10 @@
   "hash": "b994cb2958bfd9338d5c50704db062205de28fc1067f4cd5d9b4875ede64374d",
   "errors": [],
   "telegram_message_id": 431,
-  "updated_at": "2026-12-29T10:15+03:00",
+  "updated_at": "2026-12-29T20:01+03:00",
   "approved_at": "2026-12-29T10:15+03:00",
-  "confirm_sent": true
+  "confirm_sent": true,
+  "media_id": "18140870854738383",
+  "permalink": "https://www.instagram.com/p/DhikLztj3gb/",
+  "published_at": "2026-12-29T20:01+03:00"
 }
