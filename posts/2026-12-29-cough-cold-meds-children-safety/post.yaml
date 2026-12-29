@@ -13,11 +13,10 @@ publish_at: 2026-12-29 20:00
 audience: the general Iraqi public (patients, families) — no jargon
 pillar: iraqi
 scientific_review: ai_draft
-generated_by: gemini-3.6-flash
+generated_by: gemini-3.8-flash
 verify:
-- FDA contraindication age for OTC cough/cold meds (under 2 years absolute, AAP recommends avoiding under 4-6 years)
-- Infant botulism risk with honey under 1 year of age
-- Paracetamol dosing safety based on child's body weight
+- FDA and AAP age thresholds regarding OTC cough and cold medications (contraindicated/not recommended under 4-6 years)
+- Contraindication of honey in infants under 1 year due to infant botulism
 - 'المرجع: 📘 [1] دليل/نشرة/مرجع — يحتاج مراجعتك'
 - 'المرجع: 📘 [2] دليل/نشرة/مرجع — يحتاج مراجعتك'
 - 'المرجع: 📘 [3] دليل/نشرة/مرجع — يحتاج مراجعتك'
@@ -34,7 +33,7 @@ ref_check:
 caption: 'هواي أمهات يركضون للصيدلية ويا أول كحة للطفل وياخذون شربت كحة! بس هل تعرفون هاي الأدوية ممكن تكون خطرة على الأطفال الصغار؟ 🛑
 
 
-  أغلب شربات الكحة والنشلة ممنوعة للأطفال جوة عمر 4 إلى 6 سنين لأن مضارها (مثل تباطؤ التنفس وتسرع القلب) أكثر من فائدتها.
+  أغلب شرابات الكحة والنشلة ممنوعة للأطفال جوة عمر 4 إلى 6 سنين لأن مضارها (مثل تباطؤ التنفس وتسرع القلب) أكثر من فائدتها.
 
 
   💡 شنو البديل الآمن؟
@@ -73,7 +72,7 @@ design:
   lang: ar
   slides:
   - kind: cover
-    title: 'شربات الكحة للجهال:'
+    title: 'شرابات الكحة للجهال:'
     highlight: شوكت تصير خطرة؟
     subtitle: نصائح مهمة لكل أم وأب بالعراق لحماية أطفالهم
   - kind: points
@@ -83,7 +82,7 @@ design:
     points:
     - icon: warning
       title: جوة عمر 4 سنين
-      text: شربات الكحة والنشلة **ممنوعة رسمياً** حسب منظمات الصحة العالمية.
+      text: شرابات الكحة والنشلة **ممنوعة رسمياً** حسب منظمات الصحة العالمية.
     - icon: alert
       title: مخاطرها مو سهلة
       text: تسبب **تباطؤ بالتنفس**، تسارع بالقلب، وتشنجات خفيفة.
@@ -97,7 +96,7 @@ design:
     - name: جوة عمر سنة
       level: red
       label: ممنوع تماماً
-      text: ممنوع **شربات الكحة** وممنوع **العسل** بسبب خطر التسمم الوشيقي.
+      text: ممنوع **شرابات الكحة** وممنوع **العسل** بسبب خطر التسمم الوشيقي.
     - name: من سنة إلى 4 سنين
       level: orange
       label: غير منصوح بها
