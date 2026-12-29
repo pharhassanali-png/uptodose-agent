@@ -1,9 +1,13 @@
 {
-  "state": "new",
+  "state": "awaiting_approval",
   "revisions": [
     {
       "note": "صحح كلمة شربات الى شرابات",
       "at": "2026-12-29T04:56+03:00"
     }
-  ]
+  ],
+  "hash": "b994cb2958bfd9338d5c50704db062205de28fc1067f4cd5d9b4875ede64374d",
+  "errors": [],
+  "telegram_message_id": 431,
+  "updated_at": "2026-12-29T05:00+03:00"
 }
