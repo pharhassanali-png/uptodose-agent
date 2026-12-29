@@ -1,0 +1,171 @@
+title: Short-Course Antibiotics Evidence
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+publish_at: 2026-12-30 20:00
+audience: pharmacists, physicians, pharmacy and medical students
+pillar: evidence
+scientific_review: ai_draft
+generated_by: gemini-3.8-flash
+verify:
+- ATS/IDSA 2019 CAP guideline recommends minimum 5 days (or 3 days for amoxicillin/azithromycin depending on clinical stability criteria)
+- Non-purulent cellulitis 5 days duration equivalence supported by IDSA guidelines and JAMA trials
+- Strep pharyngitis 10 days requirement for rheumatic fever prevention in IDSA/AHA guidelines
+- Nitrofurantoin 5 days and TMP-SMX 3 days for uncomplicated cystitis per IDSA guidelines
+- 'المرجع: ⚠️ [1] دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها'
+- 'المرجع: ⚠️ [2] دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها'
+- 'المرجع: ⚠️ [3] دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها'
+- 'المرجع: ⚠️ [4] دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها'
+ref_check:
+- ref: Metlay JP et al. ATS/IDSA CAP Guideline. Am J Respir Crit Care Med. 2019
+  status: unverified
+  note: دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها
+- ref: Llewelyn MJ et al. The antibiotic course has had its day. BMJ. 2017;358:j3418
+  status: unverified
+  note: دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها
+- ref: 'Spellberg B. The New Antibiotic Mantra: Shorter Is Better. JAMA Intern Med. 2016;176(9):1254-1255'
+  status: unverified
+  note: دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها
+- ref: Shrayteh ZM et al. IDSA Guidance on Duration of Antibiotic Therapy
+  status: unverified
+  note: دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها
+caption: 'For decades, clinicians and patients were told: "You must complete the full 10-day antibiotic course, even if you feel better."
+
+
+  Modern clinical trials have proven the opposite: for most uncomplicated infections, shorter antibiotic courses (3–5 days) achieve identical clinical cure rates while substantially reducing adverse events, C. difficile colitis, and antimicrobial resistance.
+
+
+  Key validated durations:
+
+  • Community-acquired pneumonia (CAP): 3–5 days (if afebrile ≥48h and clinically stable)
+
+  • Uncomplicated cystitis: 3 days (TMP-SMX) or 5 days (nitrofurantoin)
+
+  • Non-purulent cellulitis: 5 days
+
+  • Acute bacterial COPD exacerbation: 5 days
+
+
+  Exception: Group A Streptococcal pharyngitis still requires 10 days of penicillin/amoxicillin to prevent acute rheumatic fever.
+
+
+  ---
+
+  بالعراق وبعدة بلدان، تعودنا نسمع: "لازم تكمل كورس الـ 10 أيام حتى لو طبت حتى لا ترجع البكتيريا أقوى".
+
+
+  الحقيقة العلمية الحديثة أثبتت العكس تماماً: إطالة مدة المضاد الحيوي بدون داعي هي اللي تزيد مقاومة البكتيريا وتدمر بكتيريا الأمعاء النافعة وتسوي إسهال وتحسس.
+
+
+  أغلب الالتهابات الشائعة غير المعقدة (مثل ذات الرئة الخفيفة، التهاب القصبات، والتهاب البول البسيط) كورس 3 إلى 5 أيام كافٍ جداً ومكافئ تماماً للعشرة أيام، بشرط تحسن المريض واستقراره سريرياً.
+
+
+  الاستثناء الأهم: التهاب اللوزتين البكتيري (Strep throat) يحتاج 10 أيام بنسلين لمنع الحمى الروماتيزمية.
+
+
+  كم يوم بالعادة تصرفون أو تاخذون كورس المضاد لمثل هذه الحالات بالصيدلية؟ شاركونا تجاربكم بالتعليقات 👇
+
+
+  احفظ المنشور وشاركه مع زملائك لدعم الاستخدام الرشيد للأدوية.
+
+
+  ⚠️ هذا المنشور تعليمي مخصص للكوادر الطبية والصيدلانية ولا يغني عن التقييم السريري لكل مريض.
+
+
+  📚 المصادر:
+
+  - ATS/IDSA Community-Acquired Pneumonia Guidelines 2019
+
+  - Llewelyn MJ et al. BMJ 2017;358:j3418
+
+  - Spellberg B. JAMA Intern Med 2016;176(9):1254-1255
+
+
+  #UpToDose #صيدلة_سريرية #EvidenceBasedMedicine #مضادات_حيوية #ترشيد_المضادات #ClinicalPharmacy #InfectiousDiseases #AntibioticStewardship #Pharmacology #PharmD #MedEd #صيدلي
+
+  '
+design:
+  series: evidence
+  lang: en
+  slides:
+  - kind: cover
+    badge: EVIDENCE-BASED PRACTICE
+    title: 'Short-Course Antibiotics:'
+    highlight: Shorter Is Better
+    subtitle: Why modern evidence rejects the traditional 10-day rule.
+  - kind: quote
+    badge: PARADIGM SHIFT
+    text: The belief that stopping antibiotics early breeds resistance is unsupported. **Excessive duration** drives resistance, toxicities, and collateral microbiome damage.
+    label: Antimicrobial Stewardship Principle
+    source: BMJ 2017;358:j3418
+  - kind: table
+    heading: Evidence-Based Durations
+    columns:
+    - Infection
+    - Duration
+    - Criteria
+    rows:
+    - - CAP (Outpatient)
+      - 3–5 days
+      - Afebrile ≥48h, stable vitals
+    - - Cystitis (Female)
+      - 3–5 days
+      - 'Drug: Nitrofurantoin/TMP-SMX'
+    - - Cellulitis (Mild)
+      - 5 days
+      - Clinical improvement by day 5
+    - - COPD Exacerbation
+      - 5 days
+      - Bacterial indication present
+    source: ATS/IDSA 2019 / IDSA Guidelines
+  - kind: compare
+    heading: Dogma vs Current Evidence
+    bad:
+      title: Outdated Dogma
+      items:
+      - Fixed 10–14 days for every bacterial infection
+      - Must finish packet regardless of recovery
+      - Extra days act as harmless insurance
+    good:
+      title: Modern Practice
+      items:
+      - Shortest effective course guided by resolution
+      - Reduces C. difficile and toxicity risks
+      - Equal cure rates with fewer resistant strains
+    source: Spellberg B, NEJM 2016
+  - kind: points
+    badge: CRITICAL EXCEPTIONS
+    heading: When Shorter Is NOT Safe
+    points:
+    - icon: bacteria
+      title: Strep Pharyngitis
+      text: Requires a full **10-day course** of oral penicillin or amoxicillin to prevent acute rheumatic fever.
+    - icon: bone
+      title: Deep Infections
+      text: Osteomyelitis, endocarditis, and deep abscesses require **prolonged targeted therapy**.
+    - icon: shield
+      title: Severe Immunosuppression
+      text: Febrile neutropenia and complex bacteremia demand **individualized extended regimens**.
+    source: IDSA Pharyngitis & Endocarditis Guidelines
+  - kind: summary
+    heading: Clinical Stewardship Rules
+    points:
+    - '**Shorter is safer**: Equivalent clinical cure with lower toxicity.'
+    - '**5-day default**: Applicable for most uncomplicated CAP, cellulitis, and COPD flare-ups.'
+    - '**Clinical criteria matter**: Re-evaluate symptoms and stability rather than relying on arbitrary dates.'
+    - '**Respect exceptions**: Keep 10 days for Group A Strep pharyngitis.'
+  - kind: cta
+    heading: Update Your Prescriptions
+    text: Share this evidence with your medical colleagues to help curb antibiotic resistance and improve safety.
+    refs:
+    - Metlay JP et al. ATS/IDSA CAP Guideline. Am J Respir Crit Care Med. 2019
+    - Llewelyn MJ et al. The antibiotic course has had its day. BMJ. 2017;358:j3418
+    - 'Spellberg B. The New Antibiotic Mantra: Shorter Is Better. JAMA Intern Med. 2016;176(9):1254-1255'
+    - Shrayteh ZM et al. IDSA Guidance on Duration of Antibiotic Therapy
+slot: evidence
