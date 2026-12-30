@@ -1,0 +1,141 @@
+title: مقاومة المضادات الحيوية (نسخة مصححة)
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+publish_at: 2027-01-04 20:00
+audience: the general Arab public — clear educational Modern Standard Arabic
+pillar: msa
+scientific_review: ai_draft
+generated_by: claude (corrected repost)
+verify:
+- 1.14 مليون وفاة منسوبة مباشرة للمقاومة سنة 2021 (Lancet 2024)، بدل رقم 2019 القديم
+- أزيلت نصيحة "أكمله حتى آخر حبة" وصارت "التزم بالمدة الموصوفة" حتى ما تتعارض مع منشور المدد القصيرة
+ref_check:
+- ref: 'GBD 2021 AMR Collaborators. Lancet. 2024;404(10459):1199-1226. PMID: 39299261'
+  status: ok
+  note: 1.14 million attributable deaths, 2021
+- ref: 'WHO: Antimicrobial resistance, fact sheet (2026)'
+  status: manual
+  note: صفحة رسمية
+- ref: 'CDC: Preventing and Managing the Common Cold (2026)'
+  status: manual
+  note: صفحة رسمية
+caption: 'ماذا لو احتجت مضاداً حيوياً يوماً ولم يعمل؟
+
+
+  قُدّرت الوفيات التي سببها المباشر بكتيريا مقاومة بنحو 1.14 مليون وفاة في العالم سنة 2021.
+
+
+  البكتيريا هي التي تصبح مقاومة، وليس جسمك. ومن أهم الأسباب استعمال المضادات بلا حاجة، كاستعمالها للزكام.
+
+
+  ما الذي يمكنك فعله؟
+
+  • لا تتناول مضاداً دون تشخيص
+
+  • التزم بالجرعة والمدة التي وصفها طبيبك
+
+  • لا توقفه ولا تمدده من تلقاء نفسك
+
+  • لا تشاركه ولا تستعمل ما تبقى منه
+
+
+  هل استعملت مضاداً حيوياً للزكام من قبل؟ شاركنا في التعليقات 👇
+
+
+  احفظ المنشور وشاركه مع عائلتك.
+
+
+  ⚠️ للتثقيف فقط ولا يغني عن استشارة الطبيب أو الصيدلي.
+
+
+  📚 المصادر:
+
+  - Lancet 2024, PMID 39299261
+
+  - WHO, Antimicrobial resistance
+
+  - CDC, Common Cold
+
+
+  #UpToDose #صيدلة_سريرية #مضادات_حيوية #مقاومة_المضادات #توعية_دوائية #سلامة_الدواء #معلومة_دوائية #العراق #AntibioticResistance #ClinicalPharmacy #صيدلي
+
+  '
+design:
+  series: msa
+  lang: ar
+  audience: public
+  slides:
+  - kind: cover
+    title: 'مقاومة المضادات الحيوية:'
+    highlight: لماذا تهمّك أنت؟
+    subtitle: حين لا يعمل الدواء الذي تعتمد عليه
+    icon: bacteria
+  - kind: stat
+    number: 1.14 مليون
+    label: وفاة سببها المباشر بكتيريا مقاومة
+    text: تقدير عالمي لسنة 2021 وحدها.
+    source: Lancet 2024;404:1199-1226
+  - kind: flow
+    heading: كيف تصبح البكتيريا مقاومة؟
+    points:
+    - icon: pills
+      title: مضاد بلا حاجة
+      text: مثل استعماله للزكام، وهو عدوى فيروسية
+    - icon: bacteria
+      title: تبقى البكتيريا المقاومة
+      text: يموت الحساس منها وتتكاثر المقاومة
+    - icon: family
+      title: تنتقل إلى غيرك
+      text: في المنزل أو المستشفى
+    source: WHO
+  - kind: points
+    heading: كيف يمسّك هذا شخصياً؟
+    points:
+    - icon: hospital
+      title: العمليات الجراحية
+      text: تزداد مخاطر المضاعفات حين تفشل المضادات
+    - icon: shield
+      title: ضعاف المناعة
+      text: يعتمدون على مضادات فعّالة عند العدوى
+    - icon: syringe
+      title: علاج أصعب
+      text: قد تحتاج أدوية بديلة أو علاجاً في المستشفى
+    source: WHO
+  - kind: compare
+    heading: سلوك يصنع الفرق
+    bad:
+      title: يزيد المشكلة
+      items:
+      - شراء مضاد دون تشخيص
+      - مشاركة المضاد مع العائلة
+      - استعمال ما تبقى من وصفة قديمة
+    good:
+      title: يحميك
+      items:
+      - خذه فقط عند وصفه لك
+      - التزم بالجرعة والمدة الموصوفة
+      - اسأل طبيبك قبل إيقافه أو تمديده
+  - kind: summary
+    heading: ثلاث قواعد
+    points:
+    - المضاد لا يعالج الزكام ولا الإنفلونزا
+    - 'المدة يحددها الطبيب: لا تقصّرها ولا تطلها بنفسك'
+    - 'اسأل دائماً: هل أحتاج مضاداً فعلاً؟'
+  - kind: cta
+    title: شاركها مع عائلتك
+    refs:
+    - 'GBD 2021 AMR Collaborators. Lancet. 2024;404(10459):1199-1226. PMID: 39299261'
+    - 'WHO: Antimicrobial resistance, fact sheet (2026)'
+    - 'CDC: Preventing and Managing the Common Cold (2026)'
+    actions:
+    - احفظ المنشور
+    - أرسله إلى من يحتاجه
+    - تابع @up.to.dose_rx
+slot: msa

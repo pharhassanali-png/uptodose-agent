@@ -1,0 +1,166 @@
+title: البروفين والفولتارين والكلى (نسخة مصححة)
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+- slides/08.jpg
+publish_at: 2027-01-01 20:00
+audience: the general Iraqi public (patients, families) — no jargon
+pillar: iraqi
+scientific_review: ai_draft
+generated_by: claude (corrected repost)
+verify:
+- NSAIDs تزيد خطر أذى الكلى الحاد، والخطر أعلى عند كبار السن (OR 2.51) — Zhang 2017
+- 'التركيبة الثلاثية: RR 1.31، والأعلى بأول 30 يوم — Lapi 2013'
+- آلية تقليل البروستاغلاندين وجريان الدم الكلوي (معلومة مرجعية)
+ref_check:
+- ref: 'Zhang X, et al. BMC Nephrol. 2017;18:256. PMID: 28764659'
+  status: ok
+  note: NSAIDs and AKI meta-analysis
+- ref: 'Lapi F, et al. BMJ. 2013;346:e8525. PMID: 23299844'
+  status: ok
+  note: triple therapy, RR 1.31
+- ref: 'KDIGO 2024 CKD Guideline. Kidney Int. 2024;105(4S):S117-S314. PMID: 38490803'
+  status: ok
+  note: guideline
+- ref: 'NHS: Who can and cannot take ibuprofen'
+  status: manual
+  note: صفحة رسمية
+caption: 'كم مرة أخذت بروفين أو إبرة فولتارين لوجع الظهر بدون ما تسأل؟
+
+
+  هاي المسكنات مفيدة، بس ممكن تقلل الدم الواصل للكلية. أغلب الأصحاء يتحملوها لمدة قصيرة، بس الخطر يزيد عند:
+
+  • مرضى الكلى
+
+  • كبار السن
+
+  • مرضى ضعف القلب والضغط
+
+  • اللي عنده جفاف أو إسهال
+
+  • اللي ياخذ دواء ضغط ومدرر سوا
+
+
+  الإبرة مو أأمن من الحباية على الكلى.
+
+
+  لا توقف دواء الضغط أو المدرر من نفسك. اسأل الصيدلي عن المسكن المناسب إلك.
+
+
+  شكد تاخذون مسكنات بالأسبوع؟ اكتبولنا بالتعليقات 👇
+
+
+  احفظ المنشور ودزّه لأهلك.
+
+
+  ⚠️ للتثقيف فقط ولا يغني عن استشارة الطبيب أو الصيدلي.
+
+
+  📚 المصادر:
+
+  - BMC Nephrol 2017, PMID 28764659
+
+  - BMJ 2013, PMID 23299844
+
+  - KDIGO 2024, PMID 38490803
+
+  - NHS, Ibuprofen
+
+
+  #UpToDose #صيدلة_سريرية #العراق #صحة_الكلى #مسكنات #بروفين #فولتارين #سلامة_الدواء #ClinicalPharmacy #صيدلي
+
+  '
+design:
+  series: iraqi
+  lang: ar
+  audience: public
+  slides:
+  - kind: cover
+    title: 'البروفين والفولتارين:'
+    highlight: منو كليته بخطر؟
+    subtitle: اعرفها قبل الإبرة أو الحباية
+    icon: kidney
+  - kind: flow
+    heading: شلون يأثر المسكن على الكلى؟
+    points:
+    - icon: kidney
+      title: بالوضع الطبيعي
+      text: مواد بالجسم تحافظ على وصول الدم للكلية
+    - icon: pills
+      title: المسكن يقلل هاي المواد
+      text: مثل Ibuprofen وDiclofenac (فولتارين)
+    - icon: alert
+      title: يقل الدم الواصل للكلية
+      text: وممكن تتأذى فجأة، خصوصاً ويا الجفاف
+    source: KDIGO 2024
+  - kind: levels
+    heading: منو لازم ينتبه أكثر؟
+    items:
+    - name: مرض كلى مزمن
+      level: red
+      label: لا تاخذه من نفسك
+      text: بس بقرار الطبيب
+    - name: كبار السن
+      level: orange
+      label: خطر أعلى
+      text: خطر أذى الكلى عدهم أعلى من غيرهم
+    - name: ضعف القلب أو ضغط عالي
+      level: orange
+      label: اسأل قبل
+      text: ممكن يحبس السوائل ويرفع الضغط
+    source: BMC Nephrol 2017; NHS
+  - kind: points
+    heading: 'ثلاثة أدوية سوا: انتبه'
+    points:
+    - icon: pills
+      title: مسكن
+      text: Ibuprofen أو Diclofenac، حباية أو إبرة
+    - icon: blood-pressure
+      title: دواء ضغط
+      text: اسمه ينتهي بـ pril أو sartan
+    - icon: water
+      title: مدرر
+      text: مثل Furosemide. **لا توقف** دواء الضغط أو المدرر، اسأل عن المسكن
+    source: BMJ 2013;346:e8525
+  - kind: compare
+    heading: العادة الغلط والتصرف الصح
+    bad:
+      title: عادة غلط
+      items:
+      - إبرة فولتارين لكل وجعة ظهر
+      - نوعين مسكن من نفس العائلة سوا
+      - مسكن وانت عندك إسهال أو جفاف
+    good:
+      title: الصح
+      items:
+      - اسأل الصيدلي عن Paracetamol أولاً
+      - أقل جرعة ولأقصر مدة
+      - احچي للصيدلي كل أدويتك وأمراضك
+  - kind: redflags
+    heading: شوكت تراجع الطوارئ؟
+    points:
+    - الإدرار قل هواية أو انقطع
+    - ورم جديد بالوجه أو الرجلين
+    - ضيق نفس أو دوخة قوية
+    action: راجع الطوارئ وگلهم شنو أخذت
+  - kind: summary
+    heading: الخلاصة
+    points:
+    - الإبرة مو أأمن من الحباية على الكلى
+    - 'مرضى الكلى والقلب وكبار السن: اسألوا قبل'
+    - لا تاخذه ويا الجفاف أو الإسهال
+    - لا توقف دواء الضغط من نفسك
+  - kind: cta
+    title: دزّها لأهلك الكبار بالعمر
+    refs:
+    - 'Zhang X, et al. BMC Nephrol. 2017;18:256. PMID: 28764659'
+    - 'Lapi F, et al. BMJ. 2013;346:e8525. PMID: 23299844'
+    - 'KDIGO 2024 CKD Guideline. Kidney Int. 2024;105(4S):S117-S314. PMID: 38490803'
+    - 'NHS: Who can and cannot take ibuprofen'
+slot: iraqi

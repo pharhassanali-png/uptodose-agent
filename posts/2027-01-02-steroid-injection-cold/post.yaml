@@ -1,0 +1,165 @@
+title: إبرة الكورتيزون للنشلة (نسخة مصححة)
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+- slides/08.jpg
+publish_at: 2027-01-02 20:00
+audience: the general Iraqi public (patients, families) — no jargon
+pillar: myth
+scientific_review: ai_draft
+generated_by: claude (corrected repost)
+verify:
+- 'مراجعة Cochrane 2015: كل تجاربها على بخاخ الأنف وما بينت فائدة ضد البلاسيبو؛ ما شملت الإبر'
+- 'Waljee 2017: كورتيزون فموي قصير المدة ارتبط بزيادة الإنتان والجلطات والكسور'
+- الأضرار (السكر، الضغط، المناعة، القرحة) من نشرة Dexamethasone
+- علامات مراجعة الطبيب من CDC
+ref_check:
+- ref: 'Hayward G, et al. Cochrane Database Syst Rev. 2015;(10):CD008116. PMID: 26461493'
+  status: ok
+  note: intranasal only; no oral/injection trials
+- ref: 'Waljee AK, et al. BMJ. 2017;357:j1415. PMID: 28404617'
+  status: ok
+  note: short-term oral steroids and harms
+- ref: Dexamethasone sodium phosphate injection label. DailyMed
+  status: manual
+  note: نشرة رسمية
+- ref: 'CDC: Preventing and Managing the Common Cold (2026)'
+  status: manual
+  note: صفحة رسمية
+caption: '"اضرب إبرة وتصير حصان!" سمعتها قبل؟ 💉
+
+
+  الإبرة غالباً بيها كورتيزون مثل Dexamethasone. ممكن تحس براحة لأنها تقلل الالتهاب، بس ما تقتل الفيروس، وممكن تخفي علامات التهاب أخطر.
+
+
+  أضرار محتملة:
+
+  • ترفع السكر، خصوصاً عند مرضى السكري
+
+  • تحبس السوائل وترفع الضغط
+
+  • تضعف المناعة
+
+  • تزيد خطر القرحة، خصوصاً ويا المسكنات
+
+
+  وما اكو دليل زين يدعم إبر الكورتيزون للنشلة.
+
+
+  الأغلب يتحسن بالراحة والسوائل. وراجع الطبيب إذا عندك ضيق نفس، أو حرارة أكثر من 4 أيام، أو أعراض أكثر من 10 أيام بدون تحسن.
+
+
+  إذا الطبيب واصفلك كورتيزون لمرض ثاني، لا توقفه من نفسك.
+
+
+  أحد نصحك بهاي الإبرة قبل؟ احچيلنا بالتعليقات 👇
+
+
+  ⚠️ للتثقيف فقط ولا يغني عن استشارة الطبيب أو الصيدلي.
+
+
+  📚 المصادر:
+
+  - Cochrane 2015, PMID 26461493 (بخاخ الأنف فقط)
+
+  - BMJ 2017, PMID 28404617
+
+  - Dexamethasone label, DailyMed
+
+  - CDC, Common Cold
+
+
+  #UpToDose #صيدلة_سريرية #خرافات_طبية #العراق #الكورتيزون #النشلة #سلامة_الدواء #معلومة_دوائية #ClinicalPharmacy #صيدلي
+
+  '
+design:
+  series: myth
+  lang: ar
+  audience: public
+  slides:
+  - kind: cover
+    title: 'إبرة الكورتيزون للنشلة:'
+    highlight: علاج لو وهم؟
+    subtitle: شنو يصير بجسمك بعد الإبرة
+    icon: syringe
+  - kind: verdict
+    verdict: myth
+    statement: إبرة الكورتيزون تشافي النشلة بسرعة وبدون ضرر
+    text: النشلة سببها فيروس، والكورتيزون ما يقتل الفيروس.
+  - kind: flow
+    heading: ليش تحس براحة بعدها؟
+    points:
+    - icon: syringe
+      title: تاخذ الإبرة
+      text: مثل Dexamethasone أو Betamethasone
+    - icon: fever
+      title: يخف الالتهاب
+      text: فممكن يقل الوجع والحرارة مؤقتاً
+    - icon: virus
+      title: الفيروس بعده موجود
+      text: والإبرة ممكن **تخفي علامات** التهاب أخطر
+    source: Dexamethasone injection label, DailyMed
+  - kind: levels
+    heading: شنو أضرارها المحتملة؟
+    items:
+    - name: السكر
+      level: red
+      label: ممكن يرتفع
+      text: الأخطر على مرضى السكري
+    - name: الضغط
+      level: orange
+      label: احتباس سوائل
+      text: وممكن يرتفع الضغط
+    - name: المناعة
+      level: orange
+      label: تضعف
+      text: ويزيد خطر الالتهابات
+    - name: المعدة
+      level: yellow
+      label: خطر قرحة
+      text: خصوصاً ويا المسكنات
+    source: Dexamethasone injection label, DailyMed
+  - kind: compare
+    heading: شنو تسوي ويا النشلة؟
+    bad:
+      title: غلط
+      items:
+      - إبرة كورتيزون ويا كل نشلة
+      - إبرة "خلطة" ما تعرف شبيها
+      - مضاد حيوي لنشلة فيروسية
+    good:
+      title: صح
+      items:
+      - راحة وسوائل
+      - Paracetamol حسب النشرة عند الحاجة
+      - تسأل الصيدلي إذا عندك مرض مزمن
+  - kind: redflags
+    heading: شوكت تراجع الطبيب؟
+    points:
+    - ضيق نفس أو تنفس سريع
+    - حرارة أكثر من 4 أيام
+    - أعراض أكثر من 10 أيام بدون تحسن
+    - تحسنت ورجعت أسوأ
+    action: 'ضيق النفس: روح للطوارئ فوراً'
+    source: CDC
+  - kind: summary
+    heading: الخلاصة
+    points:
+    - الكورتيزون مو علاج للنشلة
+    - الراحة السريعة ما تعني شفاء
+    - اسأل شنو بالإبرة قبل ما تاخذها
+    - إذا الطبيب واصفلك كورتيزون لمرض ثاني، لا توقفه من نفسك
+  - kind: cta
+    title: دزّها للي يضرب إبرة ويا كل نشلة
+    refs:
+    - 'Hayward G, et al. Cochrane Database Syst Rev. 2015;(10):CD008116. PMID: 26461493'
+    - 'Waljee AK, et al. BMJ. 2017;357:j1415. PMID: 28404617'
+    - Dexamethasone sodium phosphate injection label. DailyMed
+    - 'CDC: Preventing and Managing the Common Cold (2026)'
+slot: iraqi
