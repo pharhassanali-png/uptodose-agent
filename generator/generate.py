@@ -83,6 +83,10 @@ DESIGN (the slides are rendered from your JSON by a fixed template — you only 
 - 6 to 9 slides. Slide 1 is ALWAYS kind=cover. The last slide is ALWAYS kind=cta with `refs`.
   The slide before it is usually kind=summary (the save-worthy one).
 - Cover: `title` + `highlight` together ≤ 9 words, a hook (question, surprise, myth); `subtitle` ≤ 12 words.
+  ALWAYS give the cover an `icon` that shows the topic itself (it is drawn large). Only when the message is
+  a count of days/doses out of at most 10, use `days` {total, on} instead of the icon.
+  Do not write a badge: the series name and audience label are added automatically.
+- `audience`: "public" for patients and families, "pro" for pharmacists, physicians and students.
   For series myth, slide 2 should be kind=verdict.
 - Max ~30 words per slide. Short lines. Use **bold** for the 1–3 key words of a slide.
 - NO emoji anywhere in slide text (the caption may use emoji).
@@ -93,6 +97,7 @@ DESIGN (the slides are rendered from your JSON by a fixed template — you only 
   · steps (numbered how-to points) · timeline (events when/title/text) · flow (mechanism chain, 3–4 points)
   · checklist (points) · quote (text + label: a clinical pearl) · grid (4 points with icons)
   · redflags (points + action: when to go to the emergency department) · qa (items q/a, 2–3)
+  · bars (compare durations/amounts in the SAME unit: items name/value/value_to/label/level, 3–6; prefer it to a table of numbers)
 - Icons must come from the enum (medical icon set): choose ones that mean something for the item.
 - Put a short `source` footnote on slides that state numbers or recommendations.
 
@@ -106,7 +111,7 @@ SLIDE_SCHEMA = {
     "type": "object",
     "properties": {
         "kind": {"type": "string", "enum": list(render.KINDS)},
-        "badge": {"type": "string"}, "title": {"type": "string"}, "highlight": {"type": "string"},
+        "title": {"type": "string"}, "highlight": {"type": "string"},
         "subtitle": {"type": "string"}, "text": {"type": "string"}, "heading": {"type": "string"},
         "icon": {"type": "string", "enum": render.ICONS},
         "numbered": {"type": "boolean"},
@@ -115,11 +120,15 @@ SLIDE_SCHEMA = {
             {"type": "object", "properties": {
                 "icon": {"type": "string", "enum": render.ICONS},
                 "title": {"type": "string"}, "text": {"type": "string"}}, "required": ["title"]}]}},
-        "items": {"type": "array", "description": "levels: name/level/label/text · qa: q/a",
+        "items": {"type": "array", "description": "levels: name/level/label/text · qa: q/a · bars: name/value/value_to/label/level",
                   "items": {"type": "object", "properties": {
                       "name": {"type": "string"}, "level": {"type": "string", "enum": list(render.LEVEL)},
                       "label": {"type": "string"}, "text": {"type": "string"},
+                      "value": {"type": "number"}, "value_to": {"type": "number"},
                       "q": {"type": "string"}, "a": {"type": "string"}}}},
+        "max": {"type": "number", "description": "bars: value that fills the whole bar"},
+        "days": {"type": "object", "description": "cover only: number grid 1..total with the first `on` highlighted",
+                 "properties": {"total": {"type": "integer"}, "on": {"type": "integer"}}},
         "bad": {"type": "object", "properties": {"title": {"type": "string"},
                                                  "items": {"type": "array", "items": {"type": "string"}}}},
         "good": {"type": "object", "properties": {"title": {"type": "string"},
@@ -152,6 +161,7 @@ POST_TOOL = {
             "slug": {"type": "string", "description": "2-5 lowercase English words joined by hyphens"},
             "series": {"type": "string", "enum": list(render.SERIES)},
             "lang": {"type": "string", "enum": ["ar", "en"]},
+            "audience": {"type": "string", "enum": ["public", "pro"]},
             "slides": {"type": "array", "items": SLIDE_SCHEMA, "minItems": 6, "maxItems": 9},
             "caption": {"type": "string"},
             "verify": {"type": "array", "items": {"type": "string"},
@@ -369,7 +379,7 @@ def write_post(folder: Path, data, publish_at, extra=None, ref_check=None):
         "verify": verify,
         "ref_check": ref_check or [],
         "caption": normalise_caption(data["caption"], data["series"], data["lang"]),
-        "design": {"series": data["series"], "lang": data["lang"], "slides": data["slides"]},
+        "design": {"series": data["series"], "lang": data["lang"], "audience": render.audience_of(data), "slides": data["slides"]},
     }
     if extra:
         meta.update({k: v for k, v in extra.items() if k != "audience"})
@@ -605,6 +615,7 @@ def cmd_revise(browser=None):
         note = status.get("revision_note", "")
         previous = {"title": meta.get("title"), "series": (meta.get("design") or {}).get("series"),
                     "lang": (meta.get("design") or {}).get("lang"),
+                    "audience": render.audience_of(meta.get("design") or {}),
                     "slides": (meta.get("design") or {}).get("slides"), "caption": meta.get("caption")}
         msg = ("Revise this post according to the owner's request. Keep everything that the request does not "
                "touch. Keep the same slug.\n\nOWNER'S REQUEST:\n" + note +

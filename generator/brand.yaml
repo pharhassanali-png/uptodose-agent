@@ -8,6 +8,7 @@ logo: brand/logo.svg          # SVG/PNG relative to generator/; set to "" to sho
 colors:
   navy: "#0B1F33"             # dark background / main text
   teal: "#0D9488"             # brand accent
+  teal_bright: "#2DD4BF"      # accent on dark (professional) slides
   off_white: "#F8FAFC"        # light background
   soft_blue: "#DBEAFE"        # summary boxes
   red: "#DC2626"
@@ -22,7 +23,12 @@ fonts:                         # files live in generator/fonts (all SIL OFL 1.1)
   body_ar: IBM Plex Sans Arabic
   latin: Inter
 
-# series → accent colour (a colour name above or a hex) + badge text
+# audience label on every slide: covers are light for the public, navy for professionals
+audience:
+  public: "للجميع"
+  pro: "للصيادلة"
+
+# series → colour of the progress bar + fixed series name (shown at the bottom of the cover)
 series:
   iraqi:    {accent: amber,  badge_ar: "توعية دوائية",     badge_en: "Drug Awareness"}
   myth:     {accent: red,    badge_ar: "خرافة أو حقيقة؟",  badge_en: "Myth or Fact?"}

@@ -160,7 +160,7 @@ _FONT_CSS = None
 CSS = """
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:var(--W);height:var(--H);overflow:hidden}
-body{font-family:var(--latin),var(--body-ar),sans-serif;background:var(--bg);color:var(--fg);position:relative;
+body{z-index:0;font-family:var(--latin),var(--body-ar),sans-serif;background:var(--bg);color:var(--fg);position:relative;
      -webkit-font-smoothing:antialiased}
 body.ar{font-family:var(--body-ar),var(--latin),sans-serif}
 h1,h2,.t,.tag,.ch,.q,.badge,.sub,.stmt,.quote,.qq,.er,.k{font-family:var(--heading-ar),var(--latin),sans-serif}
@@ -168,23 +168,31 @@ body.en h1,body.en h2,body.en .t,body.en .ch,body.en .q,body.en .sub,body.en .ba
 body.en .quote,body.en .qq,body.en .er,body.en .k{font-family:var(--latin),sans-serif}
 .top{position:absolute;top:var(--top-y);left:88px;right:88px;display:flex;justify-content:space-between;
      align-items:center;direction:ltr;font:700 26px var(--latin),sans-serif}
-.top .h{color:var(--accent2)} .top .n{color:var(--muted)}
+.top .h{color:var(--accent2)}
+.aud{background:var(--pill);color:var(--pillfg);font:800 28px/1.4 var(--heading-ar),var(--latin);padding:8px 28px;border-radius:999px}
+.cover .aud{align-self:flex-start;font-size:34px;padding:8px 34px}
+.pg{position:absolute;bottom:calc(var(--bottom) - 72px);right:88px;font:800 24px var(--latin);color:var(--muted);direction:ltr}
+.swipe{position:absolute;bottom:calc(var(--bottom) - 76px);right:88px;font:800 32px var(--heading-ar),var(--latin);color:var(--fig-note);z-index:2}
+.ser{position:absolute;bottom:calc(var(--bottom) - 76px);left:88px;font:700 30px var(--heading-ar),var(--latin);color:var(--fig-ser);z-index:2}
 .logo{display:block;height:46px} .logo svg{height:46px;width:auto;display:block}
+.cover .content{bottom:calc(var(--bottom) + 480px);justify-content:flex-start;gap:calc(24px*var(--s))}
 .handle{position:absolute;bottom:calc(var(--bottom) - 72px);left:88px;font:600 22px var(--latin);color:var(--muted);direction:ltr}
 .bar{position:absolute;bottom:0;left:0;height:12px;background:var(--accent)}
-.foot{position:absolute;bottom:calc(var(--bottom) - 72px);right:88px;left:360px;font-size:22px;font-weight:500;
+.foot{position:absolute;bottom:calc(var(--bottom) - 72px);right:170px;left:340px;font-size:22px;font-weight:500;
       color:var(--muted);line-height:1.35;text-align:end}
 .content{position:absolute;top:var(--top);bottom:var(--bottom);left:88px;right:88px;display:flex;flex-direction:column;
          justify-content:var(--justify,center);gap:calc(30px*var(--s));overflow:hidden}
 .badge{align-self:flex-start;background:var(--accent);color:#fff;font-weight:800;font-size:calc(32px*var(--s));
        padding:10px 30px;border-radius:999px;line-height:1.35}
-h1{font-size:calc(100px*var(--s));line-height:1.12;font-weight:900;letter-spacing:-.5px}
+h1{font-size:calc(118px*var(--s));line-height:1.1;font-weight:900;letter-spacing:-.5px}
+body.ar h1{line-height:1.25;font-size:calc(112px*var(--s))}
 h1 .hl{color:var(--accent)}
 h2{font-size:calc(72px*var(--s));line-height:1.2;font-weight:900}
 .sub{font-size:calc(46px*var(--s));line-height:1.4;font-weight:700}
 .p{font-size:calc(40px*var(--s));line-height:1.6;font-weight:500;color:var(--fg2)}
 .note{font-size:calc(32px*var(--s));color:var(--muted);font-weight:600}
 b{font-weight:700;color:var(--strong)}
+.quote b,.stmt b,.sum b,.sub b,h1 b,h2 b{font-weight:inherit;color:var(--accent)}
 .item{display:flex;gap:calc(26px*var(--s));align-items:flex-start;background:var(--card);border-radius:28px;
       padding:calc(28px*var(--s)) calc(32px*var(--s));border:2px solid var(--line)}
 .item .ic{flex:none;margin-top:4px}
@@ -219,7 +227,18 @@ b{font-weight:700;color:var(--strong)}
 .disc{font-size:calc(24px*var(--s));color:var(--muted);line-height:1.5}
 .acts{display:flex;flex-direction:column;gap:22px}
 .acts div{display:flex;gap:20px;align-items:center;font-size:calc(42px*var(--s));font-weight:800}
-.cover-ic{position:absolute;bottom:0;inset-inline-end:0;opacity:.14}
+.fig-c{position:absolute;inset:0;z-index:-1}
+.fig-i{position:absolute;left:105px;bottom:calc(var(--bottom) - 10px)}
+.days{position:absolute;left:88px;right:88px;bottom:calc(var(--bottom) + 20px);display:grid;grid-template-columns:repeat(5,1fr);gap:20px;direction:ltr}
+.days div{height:var(--dh);border-radius:26px;display:flex;align-items:center;justify-content:center;font:900 70px var(--latin);
+          border:4px solid var(--off);color:var(--offfg)}
+.days .on{background:var(--accent);border-color:var(--accent);color:var(--onfg)}
+.bars{display:flex;flex-direction:column;gap:calc(28px*var(--s))}
+.bl{display:flex;justify-content:space-between;align-items:baseline;gap:20px;font-size:calc(37px*var(--s));font-weight:700;line-height:1.35;margin-bottom:10px;color:var(--strong)}
+.bl .v{font-weight:900;white-space:nowrap;color:var(--c)}
+.bk{height:calc(48px*var(--s));background:var(--line);border-radius:14px;position:relative;overflow:hidden}
+.bk i{position:absolute;top:0;bottom:0;inset-inline-start:0;border-radius:14px;background:var(--c)}
+.bk i.r{opacity:.4}
 .drug{display:flex;gap:28px;align-items:center}
 .drug .gen{font:900 calc(76px*var(--s))/1.1 var(--latin);direction:ltr;color:var(--strong)}
 .drug .cls{font-size:calc(36px*var(--s));color:var(--accent);font-weight:700;margin-top:6px}
@@ -276,10 +295,10 @@ def theme(dark, accent):
     if dark:
         return dict(bg=C["navy"], fg="#FFFFFF", fg2="#CBD5E1", strong="#FFFFFF", muted="#94A3B8",
                     card="#12304D", card2="#12304D", line="#1E3A5F", zebra="#0F2A44", flagbg="#3B1218",
-                    accent=accent, accent2=C["teal"], red=C["red"])
+                    accent=accent, accent2=C["teal"], red=C["red"], pill=accent, pillfg=C["navy"], off="#29455F", offfg="#5B7A96", onfg=C["navy"])
     return dict(bg=C["off_white"], fg=C["navy"], fg2="#334155", strong=C["navy"], muted="#64748B",
                 card="#FFFFFF", card2=C["soft_blue"], line="#E2E8F0", zebra="#F1F5F9", flagbg="#FEF2F2",
-                accent=accent, accent2=C["teal"], red=C["red"])
+                accent=accent, accent2=C["teal"], red=C["red"], pill=C["navy"], pillfg="#FFFFFF", off="#CBD5E1", offfg="#64748B", onfg="#FFFFFF")
 
 
 def _t(ctx, ar, en):
@@ -310,21 +329,51 @@ def _li(p):
     return _td({"title": title, "text": text}) if text else fmt(title)
 
 
-# ---------------------------------------------------------------- the 19 templates
+# ---------------------------------------------------------------- the 20 templates
+def _int(v, default=0):
+    m = re.search(r"\d+(?:\.\d+)?", str(v if v is not None else ""))
+    return float(m.group(0)) if m else default
+
+
+def cover_figure(s, ctx):
+    """Bottom half of the cover: a 1..N day/number grid (`days`) or the topic icon on a big circle."""
+    d = s.get("days") if isinstance(s.get("days"), dict) else {}
+    total, on = int(_int(d.get("total"))), int(_int(d.get("on")))
+    if 2 <= total <= 10 and 0 < on <= total:
+        cells = "".join(f'<div class="{"on" if i <= on else ""}">{i}</div>' for i in range(1, total + 1))
+        return f'<div class="days" style="--dh:{170 if total > 5 else 220}px">{cells}</div>'
+    circle = C["teal"]
+    cy = ctx["h"] - ctx["bottom"] - 50
+    svg = (f'<svg class="fig-c" width="{ctx["w"]}" height="{ctx["h"]}"><circle cx="270" cy="{cy}" r="410" fill="{circle}"/></svg>')
+    return svg + f'<div class="fig-i">{icon(s.get("icon") or ctx["icon"], "#FFFFFF", 290)}</div>'
+
+
 def t_cover(s, ctx):
-    out = [f'<div class="badge">{fmt(s.get("badge") or ctx["badge"])}</div>']
+    out = [f'<div class="aud">{fmt(ctx["aud"])}</div>']
     title = fmt(s.get("title"))
     if s.get("highlight"):
         title += f'<br><span class="hl">{fmt(s["highlight"])}</span>'
     out.append(f"<h1>{title}</h1>")
     if s.get("subtitle"):
-        out.append(f'<div class="sub">{fmt(s["subtitle"])}</div>')
+        out.append(f'<div class="sub" style="color:var(--fg2)">{fmt(s["subtitle"])}</div>')
     if s.get("text"):
         out.append(f'<div class="p">{fmt(s["text"])}</div>')
-    out.append(f'<div class="note" style="margin-top:20px">{fmt(s.get("note") or _t(ctx, "اسحب ←", "Swipe →"))}</div>')
-    if s.get("icon"):
-        out.append(f'<div class="cover-ic">{icon(s["icon"], ctx["accent"], 300)}</div>')
     return out
+
+
+def t_bars(s, ctx):
+    """Horizontal bars: items {name, value, value_to?, label, level?}; `max` sets the full width."""
+    items = [x for x in s.get("items") or [] if isinstance(x, dict)]
+    vals = [(_int(x.get("value")), _int(x.get("value_to"))) for x in items]
+    top = max([_int(s.get("max"))] + [max(v) for v in vals] + [1e-9])
+    rows = []
+    for x, (v, to) in zip(items, vals):
+        c = LEVEL.get(x.get("level"), ctx["accent"])
+        rng = f'<i class="r" style="width:{to / top * 100:.1f}%"></i>' if to > v else ""
+        rows.append(f'<div style="--c:{c}"><div class="bl"><span>{fmt(x.get("name"))}</span>'
+                    f'<span class="v">{fmt(x.get("label") or x.get("value"))}</span></div>'
+                    f'<div class="bk">{rng}<i style="width:{v / top * 100:.1f}%"></i></div></div>')
+    return heading(s) + [f'<div class="bars">{"".join(rows)}</div>']
 
 
 def t_verdict(s, ctx):
@@ -510,9 +559,20 @@ def t_qa(s, ctx):
 KINDS = {"cover": t_cover, "verdict": t_verdict, "points": t_points, "levels": t_levels, "compare": t_compare,
          "stat": t_stat, "case": t_case, "summary": t_summary, "cta": t_cta, "drug_card": t_drug_card,
          "table": t_table, "steps": t_steps, "timeline": t_timeline, "flow": t_flow, "checklist": t_checklist,
-         "quote": t_quote, "grid": t_grid, "redflags": t_redflags, "qa": t_qa}
-TOP_ALIGNED = {"table", "drug_card", "qa", "timeline"}
-DARK_KINDS = {"cover", "verdict", "quote"}
+         "quote": t_quote, "grid": t_grid, "redflags": t_redflags, "qa": t_qa, "bars": t_bars}
+TOP_ALIGNED = {"table", "bars", "drug_card", "qa", "timeline"}
+DARK_KINDS = {"cover", "verdict", "quote"}      # dark navy for professionals, light for the public
+PRO_SERIES = {"clinical", "evidence", "ddi", "case"}
+SERIES_ICON = {"iraqi": "pills", "myth": "question", "msa": "info", "clinical": "stethoscope", "evidence": "book",
+               "ddi": "capsule", "case": "doctor", "safety": "alert"}
+
+
+def audience_of(design):
+    """"public" or "pro": the post's own design.audience, otherwise a default from its series and language."""
+    a = design.get("audience")
+    if a in ("public", "pro"):
+        return a
+    return "pro" if design.get("series") in PRO_SERIES or design.get("lang") == "en" else "public"
 
 
 def slide_html(design, slide, i, n, fmt_name="post"):
@@ -525,12 +585,17 @@ def slide_html(design, slide, i, n, fmt_name="post"):
     kind = slide.get("kind", "points")
     if kind not in KINDS:
         raise ValueError(f"نوع شريحة غير معروف: {kind}")
-    dark = slide.get("dark", kind in DARK_KINDS)
-    accent = colour(design.get("accent") or series["accent"])
-    ctx = {"ar": ar, "accent": accent, "dark": dark,
-           "badge": design.get("badge") or series["badge_ar" if ar else "badge_en"]}
-    body = "\n".join(KINDS[kind](slide, ctx))
+    pro = audience_of(design) == "pro"
+    dark = slide.get("dark", pro and kind in DARK_KINDS)
+    accent = colour(design.get("accent") or ("teal_bright" if dark else "teal"))
     w, h = FORMATS[fmt_name]["width"], FORMATS[fmt_name]["height"]
+    ctx = {"ar": ar, "accent": accent, "dark": dark, "w": w, "h": h, "bottom": 340 if fmt_name == "story" else 120,
+           "aud": BRAND["audience"]["pro" if pro else "public"],
+           "icon": SERIES_ICON.get(design.get("series"), "pills"),
+           "badge": series["badge_ar" if ar else "badge_en"]}
+    body = "\n".join(KINDS[kind](slide, ctx))
+    cover = kind == "cover"
+    days = cover and 'class="days"' in cover_figure(slide, ctx)
     story = fmt_name == "story"
     t = theme(dark, accent)
     t.update({"W": f"{w}px", "H": f"{h}px", "s": "1",
@@ -540,14 +605,22 @@ def slide_html(design, slide, i, n, fmt_name="post"):
               "heading-ar": f"'{BRAND['fonts']['heading_ar']}'", "body-ar": f"'{BRAND['fonts']['body_ar']}'",
               "latin": f"'{BRAND['fonts']['latin']}'"})
     vars_ = ";".join(f"--{k}:{v}" for k, v in t.items())
+    vars_ += f";--fig-note:{t['fg']};--fig-ser:{t['muted'] if days else '#FFFFFF'}"
     foot = f'<div class="foot">{fmt(slide["source"])}</div>' if slide.get("source") else ""
     handle = f'<div class="handle">{html.escape(HANDLE)}</div>' if BRAND.get("logo") else ""
+    if cover:
+        foot = (cover_figure(slide, ctx) + f'<div class="ser">{fmt(ctx["badge"])}</div>'
+                f'<div class="swipe">{fmt(slide.get("note") or _t(ctx, "اسحب ←", "Swipe →"))}</div>')
+        handle = pill = ""
+    else:
+        handle += f'<div class="pg">{i}/{n}</div>'
+        pill = f'<span class="aud">{fmt(ctx["aud"])}</span>'
     return f"""<!DOCTYPE html><html lang="{lang}" dir="{'rtl' if ar else 'ltr'}"><head><meta charset="utf-8">
 <style>{_FONT_CSS}{CSS}</style></head>
-<body class="{'ar' if ar else 'en'}" style="{vars_}">
-<div class="top">{logo_html(dark)}<span class="n">{i}/{n}</span></div>
+<body class="{'ar' if ar else 'en'}{' cover' if cover else ''}" style="{vars_}">
+<div class="top">{logo_html(dark)}{pill}</div>
 <div class="content">{body}</div>{foot}{handle}
-<div class="bar" style="width:{round(w * i / n)}px"></div>
+<div class="bar" style="width:{round(w * i / n)}px;background:{series['accent']}"></div>
 </body></html>"""
 
 
@@ -682,11 +755,16 @@ SAMPLES_AR = {
     "grid": {"heading": "وين تخزن الدواء؟", "points": [{"icon": "sun", "title": "بعيد عن الشمس"}, {"icon": "water", "title": "بعيد عن الرطوبة"},
              {"icon": "child", "title": "بعيد عن الأطفال"}, {"icon": "fever", "title": "أقل من 25°C"}]},
     "redflags": {"points": ["ألم صدر مفاجئ", "ضيق نفس شديد", "تورم الوجه أو اللسان"]},
+    "bars": {"heading": "كم تبقى صالحة؟", "max": 28, "items": [{"name": "مثال أ", "value": 7, "label": "7 أيام", "level": "red"},
+             {"name": "مثال ب", "value": 14, "value_to": 28, "label": "14–28 يوم"}]},
     "qa": {"heading": "أسئلة تتكرر", "items": [{"q": "أكدر آخذه وأنا صايم؟", "a": "أغلب الأدوية نعم، بس اسأل صيدليك عن التوقيت."},
            {"q": "نسيت جرعة؟", "a": "خذها إذا تذكرت قريب، ولا تضاعف الجرعة."}]},
 }
 SAMPLES_EN = {
     "cover": {"title": "Clarithromycin", "highlight": "+ Statins", "subtitle": "Which statin can stay?", "icon": "pills"},
+    "bars": {"heading": "How many days are enough?", "max": 10, "source": "ATS 2025; ACP 2021", "items": [
+        {"name": "Cystitis: TMP-SMX", "value": 3, "label": "3 days"}, {"name": "CAP, nonsevere and stable", "value": 3, "value_to": 5, "label": "3–5 days"},
+        {"name": "Strep pharyngitis", "value": 10, "label": "10 days", "level": "orange"}]},
     "drug_card": {"generic": "Warfarin", "class": "Vitamin K antagonist", "icon": "blood", "fields": [
         {"label": "Target", "value": "INR 2–3 for most indications"}, {"label": "Watch", "value": "Antibiotics, azoles, amiodarone"},
         {"label": "Counsel", "value": "Consistent vitamin K intake"}]},
