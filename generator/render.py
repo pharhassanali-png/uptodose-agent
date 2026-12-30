@@ -261,7 +261,7 @@ tr:nth-child(even) td{background:var(--zebra)}
 .flow{display:flex;flex-direction:column;align-items:stretch;gap:8px}
 .node{display:flex;gap:24px;align-items:center;background:var(--card);border:3px solid var(--accent);border-radius:26px;
       padding:calc(22px*var(--s)) 32px}
-.node.end{background:var(--accent)}.node.end .t,.node.end .d{color:#fff}
+.node.end{background:var(--accent)}.node.end .t,.node.end .d,.node.end b{color:#fff}
 .down{align-self:center;color:var(--accent);font:900 calc(48px*var(--s))/1 var(--latin)}
 .quote{font-size:calc(60px*var(--s));font-weight:800;line-height:1.45}
 .qmark{font:900 220px/0.6 Georgia,serif;color:var(--accent)}
@@ -567,6 +567,29 @@ SERIES_ICON = {"iraqi": "pills", "myth": "question", "msa": "info", "clinical": 
                "ddi": "capsule", "case": "doctor", "safety": "alert"}
 
 
+# the list each slide kind draws; the model sometimes sends the list under another key
+LIST_KEY = {"points": "points", "steps": "points", "flow": "points", "checklist": "points", "grid": "points",
+            "summary": "points", "redflags": "points", "timeline": "events", "levels": "items", "qa": "items",
+            "bars": "items", "table": "rows", "drug_card": "fields"}
+
+
+def normalise_slide(slide):
+    """Move a misplaced list (e.g. flow + "events") to the key its template reads."""
+    key = LIST_KEY.get(slide.get("kind", "points"))
+    if key in ("points", "events") and not slide.get(key):
+        other = next((k for k in ("points", "events", "items") if slide.get(k)), None)
+        if other:
+            return dict(slide, **{key: slide[other]})
+    return slide
+
+
+def is_empty(slide):
+    """True when the slide would show a heading (or nothing) without its content."""
+    slide = normalise_slide(slide)
+    key = LIST_KEY.get(slide.get("kind", "points"))
+    return bool(key) and not slide.get(key) and not slide.get("text")
+
+
 def audience_of(design):
     """"public" or "pro": the post's own design.audience, otherwise a default from its series and language."""
     a = design.get("audience")
@@ -579,6 +602,7 @@ def slide_html(design, slide, i, n, fmt_name="post"):
     global _FONT_CSS
     if _FONT_CSS is None:
         _FONT_CSS = font_css()
+    slide = normalise_slide(slide)
     lang = slide.get("lang") or design.get("lang") or "ar"
     ar = lang == "ar"
     series = SERIES.get(design.get("series"), SERIES["clinical"])
@@ -697,6 +721,8 @@ def render_post(folder: Path, browser=None, exports=None):
     try:
         for i, s in enumerate(slides, 1):
             name = f"slides/{i:02d}.jpg"
+            if is_empty(s):
+                problems.append(f"الشريحة {i}: فارغة، المحتوى ناقص")
             post_html = slide_html(design, s, i, n, "post")
             fit = _shoot(browser, post_html, "post", folder / name, jpeg=True)
             if fit["overflow"]:
