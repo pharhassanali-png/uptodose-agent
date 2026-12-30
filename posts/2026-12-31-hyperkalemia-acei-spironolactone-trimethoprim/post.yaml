@@ -1,0 +1,146 @@
+title: 'Hyperkalaemia Case: ACEi + Spironolactone + Trimethoprim'
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+publish_at: 2026-12-31 20:00
+audience: pharmacists and pharmacy students (cases) or the public (safety awareness)
+pillar: case
+scientific_review: ai_draft
+generated_by: gemini-3.6-flash
+verify:
+- Trimethoprim amiloride-like ENaC blocking mechanism in distal nephron
+- Severity of hyperkalemia interaction between trimethoprim, ACEi, and spironolactone
+- Alternative antibiotics for UTI in CKD / RAAS blocker patients
+- 'المرجع: ⚠️ [1] دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها'
+- 'المرجع: ⚠️ [2] دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها'
+- 'المرجع: 📘 [3] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [4] دليل/نشرة/مرجع — يحتاج مراجعتك'
+ref_check:
+- ref: Antoniou T, et al. Trimethoprim-sulfamethoxazole and hyperkalemia in patients receiving spironolactone. CMAJ. 2011.
+  status: unverified
+  note: دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها
+- ref: Fralick M, et al. Co-trimoxazole and sudden death in patients receiving inhibitors of renin-angiotensin system. BMJ. 2014.
+  status: unverified
+  note: دراسة بدون PMID/DOI ولم أجدها بالبحث — تحقق منها
+- ref: 'AHFS Drug Information 2023: Trimethoprim / Co-trimoxazole Monograph.'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: 'Lexicomp Drug Interactions: ACE Inhibitors and Trimethoprim.'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+caption: '⚠️ Case Alert: The unexpected toxicity of Trimethoprim on Potassium Levels!
+
+
+  Trimethoprim (part of Bactrim / Septra / Co-trimoxazole) isn''t just an antibiotic—it structurally resembles amiloride and blocks renal sodium channels (ENaC). When combined with ACE inhibitors and Spironolactone, potassium excretion drops dramatically, leading to severe hyperkalaemia and cardiac risks.
+
+
+  من الممارسات الشائعة بالصيدلية صرف مضاد (Co-trimoxazole / Bactrim / Septra) لالتهاب المسالك البولية. لكن لازم ننتبه جداً:
+
+  الترايميثوبريم يعمل بنفس طريقة دواء Amiloride، فيقلل طرح البوتاسيوم بالكلى.
+
+  إذا كان المريض يأخذ أدوية ضغط أو عجز قلب مثل Ramipril أو Spironolactone، التداخل يصير خطير وممكن يرفع البوتاسيوم لمستويات قاتلة (Hyperkalaemia) بخلال أيام قليلة!
+
+
+  💡 الحل السريري:
+
+  1. استبدال الترايميثوبريم بمضاد آخر مناسب للتهاب المسالك (مثل Nitrofurantoin حسب وظائف الكلى).
+
+  2. إذا كان لا بد منه، يجب فحص البوتاسيوم ووظائف الكلى بعد 3-5 أيام من بدء العلاج.
+
+
+  احفظ منشور الفائدة وشاركه مع زملائك في الصيدلية والمستشفى!
+
+
+  تنويه: هذا المحتوى مخصص للتوعية والتعليم الطبي والسريري ولا يغني عن الاستشارة الطبية المباشرة.
+
+
+  📚 المصادر:
+
+  - CMAJ 2011 (Trimethoprim-sulfamethoxazole & Hyperkalemia with Spironolactone)
+
+  - BMJ 2014 (Co-trimoxazole & Sudden Death with RAAS Inhibitors)
+
+  - Lexicomp Drug Interactions
+
+
+  #UpToDose #صيدلة_سريرية #ClinicalCase #ClinicalPharmacy #DrugInteractions #Hyperkalemia #Pharmacology #PharmacyStudent #تداخلات_دوائية #صيدلة #PharmD #MedEd
+
+  '
+design:
+  series: case
+  lang: en
+  audience: pro
+  slides:
+  - kind: cover
+    title: Triple Drug Combination
+    highlight: Severe Hyperkalaemia Risk
+    subtitle: A lethal interaction between ACE inhibitors, spironolactone, and trimethoprim.
+    icon: alert
+  - kind: case
+    title: Patient Presentation
+    patient: 68-year-old male with Heart Failure & CKD Stage 3
+    details:
+    - 'Meds: Ramipril 5mg OD, Spironolactone 25mg OD'
+    - Prescribed Co-trimoxazole for UTI 3 days ago
+    - Presents with muscle weakness & serum K+ = 6.8 mmol/L
+    question: Why did potassium spike suddenly after starting the antibiotic?
+    source: Clinical Case Presentation
+  - kind: flow
+    title: Mechanism of Toxicity
+    subtitle: How trimethoprim blocks potassium excretion
+    points:
+    - '**Trimethoprim** structurally resembles the diuretic **amiloride**'
+    - Blocks **epithelial sodium channels (ENaC)** in the distal nephron
+    - Directly impairs **renal potassium excretion**
+    - Produces **additive hyperkalaemia** with RAAS inhibitors
+    source: Lexicomp Drug Interactions
+  - kind: levels
+    title: Hyperkalaemia Risk Hierarchy
+    items:
+    - name: Trimethoprim alone
+      level: yellow
+      label: Moderate Risk
+      text: Mild serum K+ elevation; usually asymptomatic with normal renal function.
+    - name: Trimethoprim + ACEi / ARB
+      level: orange
+      label: High Risk
+      text: Significant risk of clinically meaningful hyperkalaemia, especially in CKD.
+    - name: Trimethoprim + ACEi + Spironolactone
+      level: red
+      label: Extreme Risk
+      text: Synergistic renal K+ retention. High risk of severe arrhythmia and sudden cardiac death.
+    source: CMAJ 2011 / BMJ 2014
+  - kind: steps
+    title: Prevention & Risk Mitigation
+    subtitle: Clinical steps when treating UTI in high-risk patients
+    numbered: true
+    points:
+    - title: Choose Alternatives
+      text: Prefer **nitrofurantoin or ciprofloxacin** for uncomplicated UTI when appropriate.
+    - title: Assess Baseline K+
+      text: If trimethoprim is necessary, check **baseline K+ and eGFR** before starting.
+    - title: Early Monitoring
+      text: Recheck serum K+ within **3 to 5 days** of initiating trimethoprim.
+  - kind: summary
+    title: Clinical Takeaways
+    subtitle: Save this for your next clinical medication review
+    points:
+    - '**Trimethoprim** acts like a potassium-sparing diuretic'
+    - Combining it with **ACEi / ARB / Spironolactone** creates extreme toxicity
+    - 'High-risk groups: **Elderly, CKD, Diabetes, Heart Failure**'
+    - Always review **drug interaction alerts** for Co-trimoxazole (Bactrim/Septra)
+  - kind: cta
+    title: Share & Discuss
+    text: Have you seen co-trimoxazole prescribed to patients on spironolactone or ACE inhibitors in practice?
+    refs:
+    - Antoniou T, et al. Trimethoprim-sulfamethoxazole and hyperkalemia in patients receiving spironolactone. CMAJ. 2011.
+    - Fralick M, et al. Co-trimoxazole and sudden death in patients receiving inhibitors of renin-angiotensin system. BMJ. 2014.
+    - 'AHFS Drug Information 2023: Trimethoprim / Co-trimoxazole Monograph.'
+    - 'Lexicomp Drug Interactions: ACE Inhibitors and Trimethoprim.'
+slot: safety
