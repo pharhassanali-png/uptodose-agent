@@ -1,7 +1,12 @@
 {
-  "state": "awaiting_approval",
+  "state": "published",
   "hash": "b53ab78fcbed41ec3294db8b038f91b5045303bcf5dd42235c45e9f394488b2b",
   "errors": [],
   "telegram_message_id": 490,
-  "updated_at": "2026-12-30T18:20+03:00"
+  "updated_at": "2027-01-01T10:16+03:00",
+  "approved_at": "2027-01-01T10:15+03:00",
+  "confirm_sent": true,
+  "media_id": "18161789392525662",
+  "permalink": "https://www.instagram.com/p/DhpPm8hjZlw/",
+  "published_at": "2027-01-01T10:16+03:00"
 }
