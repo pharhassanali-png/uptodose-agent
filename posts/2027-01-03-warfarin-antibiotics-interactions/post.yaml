@@ -1,0 +1,173 @@
+title: Warfarin and Antibiotic Interactions
+type: carousel
+media:
+- slides/01.jpg
+- slides/02.jpg
+- slides/03.jpg
+- slides/04.jpg
+- slides/05.jpg
+- slides/06.jpg
+- slides/07.jpg
+publish_at: 2027-01-03 20:00
+audience: pharmacists, pharmacy and medical students
+pillar: ddi
+scientific_review: ai_draft
+generated_by: gemini-3.7-flash
+verify:
+- TMP-SMX and Metronidazole are potent CYP2C9 inhibitors affecting S-warfarin clearance
+- Typical preemptive warfarin dose reduction with TMP-SMX or metronidazole is 25% to 50%
+- INR monitoring on Day 3 (48-72 hours) post-antibiotic initiation
+- Rifampicin induces hepatic CYP enzymes (CYP2C9, 3A4) and decreases warfarin INR
+- Nitrofurantoin has minimal pharmacokinetic interaction with warfarin compared to fluoroquinolones and TMP-SMX
+- 'المرجع: 📘 [1] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [2] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [3] دليل/نشرة/مرجع — يحتاج مراجعتك'
+- 'المرجع: 📘 [4] دليل/نشرة/مرجع — يحتاج مراجعتك'
+ref_check:
+- ref: 'CHEST Guideline: Antithrombotic Therapy 9th/10th Ed'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: 'Lexicomp Drug Interactions: Warfarin & Antimicrobials'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: Horn JR, Hansten PD. Drug Interactions Analysis and Management
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+- ref: 'BNF 86: Oral Anticoagulants and Antibacterials'
+  status: manual
+  note: دليل/نشرة/مرجع — يحتاج مراجعتك
+caption: 'Not all antibiotics interact with warfarin equally. Knowing the high-risk culprits saves lives.
+
+
+  Key clinical takeaways:
+
+  • TMP-SMX and Metronidazole inhibit CYP2C9, which clears the potent S-warfarin isomer. This combination frequently causes rapid, life-threatening INR elevations.
+
+  • For uncomplicated UTIs, choosing Nitrofurantoin over Cotrimoxazole avoids profound CYP-mediated spikes.
+
+  • Rifampicin is a potent inducer that dramatically decreases INR, often requiring a substantial warfarin dose hike.
+
+  • Always order an INR check around Day 3 when starting high-risk antimicrobials.
+
+
+  تداخل الوارفارين ويا المضادات الحيوية مو كله بنفس الدرجة من الخطورة:
+
+  أخطر مضادين بحياتنا اليومية بالصيدلية والمستشفى هم: الـ Cotrimoxazole (سبترين) والـ Metronidazole (فلاجين). الاثنين يثبطون إنزيم CYP2C9 المسؤول عن تكسير الـ S-warfarin (الشكل الأقوى من الدواء)، والنتيجة صعود مفاجئ وسريع بالـ INR وخطر نزيف عالي.
+
+  إذا المريض اضطر ياخذهم، لازم تقليل استباقي للجرعة وفحص INR بعد 48–72 ساعة.
+
+
+  احفظ البوست وشاركه ويا زملائك بالصيدلية والردّهات 📌
+
+
+  ⚠️ This content is for healthcare education only and does not replace individualized clinical judgement.
+
+
+  📚 المصادر:
+
+  - CHEST Guidelines on Antithrombotic Therapy
+
+  - Lexicomp Drug Interactions Database
+
+  - BNF 86
+
+
+  #UpToDose #صيدلة_سريرية #DrugInteractions #تداخلات_دوائية #Warfarin #ClinicalPharmacy #Pharmacology #ClinicalPharmacist #MedSafety #الصيدلة_السريرية #PharmD #MedEd
+
+  '
+design:
+  series: ddi
+  lang: en
+  audience: pro
+  slides:
+  - kind: cover
+    title: 'Warfarin & Antibiotics:'
+    highlight: Which Interactions Matter?
+    subtitle: Evidence-based risk tiers and management for pharmacists
+    icon: pills
+  - kind: flow
+    heading: Mechanisms Behind the Spike
+    points:
+    - title: CYP2C9 Inhibition
+      text: Blocks clearance of **S-warfarin** (the potent isomer), causing rapid toxic accumulation.
+    - title: Microbiome Disruption
+      text: Eradicates gut bacteria that synthesize **Vitamin K2**, compounding anticoagulation.
+    - title: Infection Hypermetabolism
+      text: Fever accelerates clotting factor catabolism, raising **INR** even without drugs.
+    source: CHEST Guidelines & Lexicomp Drug Interactions
+  - kind: levels
+    heading: The High-Risk Culprits
+    items:
+    - name: Cotrimoxazole (TMP-SMX)
+      level: red
+      label: Very High Risk
+      text: Potent **CYP2C9 inhibitor**. Causes severe INR spikes and major bleeding within 2–4 days.
+    - name: Metronidazole
+      level: red
+      label: Very High Risk
+      text: Inhibits **S-warfarin** metabolism. Requires proactive dose reduction or alternative.
+    - name: Fluoroquinolones
+      level: orange
+      label: Moderate-High
+      text: Ciprofloxacin inhibits CYP1A2/3A4. **Monitor INR** closely at day 3.
+    - name: Clarithromycin
+      level: yellow
+      label: Moderate Risk
+      text: Inhibits **CYP3A4** (R-warfarin clearance). Azithromycin carries lower interaction risk.
+    source: Horn & Hansten, Drug Interactions Analysis
+  - kind: compare
+    heading: 'Empiric Choice: UTI Scenario'
+    bad:
+      title: High Bleeding Risk
+      items:
+      - '**TMP-SMX**: Potent CYP2C9 inhibition'
+      - '**Ciprofloxacin**: Unpredictable INR spikes'
+      - '**Levofloxacin**: Variable gut flora disruption'
+    good:
+      title: Safer Options (Still Check INR)
+      items:
+      - '**Nitrofurantoin**: Minimal CYP interaction'
+      - '**Amoxicillin-Clavulanate**: Lower risk'
+      - '**Cephalexin**: Safe first-line profile'
+  - kind: table
+    heading: Management Strategies
+    columns:
+    - Antibiotic
+    - Effect
+    - Action
+    rows:
+    - - TMP-SMX
+      - Severe INR spike
+      - Cut warfarin 30–50% or avoid; test day 3
+    - - Metronidazole
+      - Severe INR spike
+      - Reduce warfarin 30–50%; test day 3
+    - - Rifampicin
+      - Severe INR drop
+      - Potent inducer; warfarin dose may double
+    - - Amoxicillin
+      - Mild / Neutral
+      - Maintain dose; routine safety counseling
+    source: BNF 86 / CHEST Guidelines
+  - kind: summary
+    heading: Clinical Rules of Thumb
+    points:
+    - icon: alert
+      title: Respect S-Warfarin
+      text: '**CYP2C9 inhibitors** (TMP-SMX, metronidazole) are the most hazardous combinations.'
+    - icon: clock
+      title: Check Day 3 INR
+      text: Do not wait 7 days. Check **INR within 48 to 72 hours** of co-prescription.
+    - icon: shield
+      title: Infection Alone Elevates INR
+      text: Even with 'safe' penicillins, poor oral intake and fever can **shift INR**.
+    source: Clinical Pharmacy Consensus
+  - kind: cta
+    heading: Stay Evidence-Based
+    text: Save this guide for your next warfarin review on clinical rounds.
+    refs:
+    - 'CHEST Guideline: Antithrombotic Therapy 9th/10th Ed'
+    - 'Lexicomp Drug Interactions: Warfarin & Antimicrobials'
+    - Horn JR, Hansten PD. Drug Interactions Analysis and Management
+    - 'BNF 86: Oral Anticoagulants and Antibacterials'
+slot: clinical
